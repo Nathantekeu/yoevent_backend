@@ -1,0 +1,26 @@
+package com.yoevent.payment_service.dto;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PaymentRequest {
+    private UUID orderId;
+    private UUID tenantId;
+    private BigDecimal amount;
+    private String currency;
+    private String method;
+    private String provider;
+    private String providerReference;
+    private String status;
+    private LocalDateTime paidAt;
+}

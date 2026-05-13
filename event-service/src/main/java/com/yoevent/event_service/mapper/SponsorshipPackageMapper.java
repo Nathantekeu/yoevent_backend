@@ -1,0 +1,35 @@
+package com.yoevent.event_service.mapper;
+
+import com.yoevent.event_service.dto.SponsorshipPackageRequest;
+import com.yoevent.event_service.dto.SponsorshipPackageResponse;
+import com.yoevent.event_service.entity.SponsorshipPackage;
+
+public class SponsorshipPackageMapper {
+
+    public static SponsorshipPackageResponse toDto(SponsorshipPackage entity) {
+        if (entity == null) return null;
+        SponsorshipPackageResponse dto = new SponsorshipPackageResponse();
+        dto.setPackageId(entity.getPackageId());
+        dto.setEventId(entity.getEvent() != null ? entity.getEvent().getEventId() : null);
+        dto.setName(entity.getName());
+        dto.setPrice(entity.getPrice());
+        dto.setBenefits(entity.getBenefits());
+        dto.setMaxSponsors(entity.getMaxSponsors());
+        return dto;
+    }
+
+    public static SponsorshipPackage toEntity(SponsorshipPackageRequest request) {
+        if (request == null) return null;
+        SponsorshipPackage entity = new SponsorshipPackage();
+        if (request.getEventId() != null) {
+            com.yoevent.event_service.entity.Event related = new com.yoevent.event_service.entity.Event();
+            related.setEventId(request.getEventId());
+            entity.setEvent(related);
+        }
+        entity.setName(request.getName());
+        entity.setPrice(request.getPrice());
+        entity.setBenefits(request.getBenefits());
+        entity.setMaxSponsors(request.getMaxSponsors());
+        return entity;
+    }
+}

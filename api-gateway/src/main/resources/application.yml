@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      mvc:
+        globalcors:
+          corsConfigurations:
+            '[/**]':
+              allowedOrigins: "*"
+              allowedMethods: "*"
+              allowedHeaders: "*"
+        routes:
+          - id: auth-service
+            uri: ${AUTH_SERVICE_URL:http://auth-service:8080}
+            predicates:
+              - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/tenants/**,/api/v1/roles/**,/api/v1/platform/**
+          
+          - id: event-service
+            uri: ${EVENT_SERVICE_URL:http://event-service:8080}
+            predicates:
+              - Path=/api/v1/events/**,/api/v1/categories/**,/api/v1/tracks/**,/api/v1/sessions/**
+              
+          - id: ticketing-service
+            uri: ${TICKETING_SERVICE_URL:http://ticketing-service:8080}
+            predicates:
+              - Path=/api/v1/tickets/**,/api/v1/orders/**,/api/v1/registrations/**,/api/v1/coupons/**
+              
+          - id: payment-service
+            uri: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
+            predicates:
+              - Path=/api/v1/payments/**,/api/v1/refunds/**
+              
+          - id: notification-service
+            uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
+            predicates:
+              - Path=/api/v1/notifications/**,/api/v1/campaigns/**
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Auth Service
+        url: /api/v1/auth/v3/api-docs
+      - name: Event Service
+        url: /api/v1/events/v3/api-docs
+      - name: Ticketing Service
+        url: /api/v1/tickets/v3/api-docs
+      - name: Payment Service
+        url: /api/v1/payments/v3/api-docs
+      - name: Notification Service
+        url: /api/v1/notifications/v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true
+    health:
+      show-details: always

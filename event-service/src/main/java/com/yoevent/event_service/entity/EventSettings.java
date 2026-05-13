@@ -1,0 +1,45 @@
+package com.yoevent.event_service.entity;
+
+import jakarta.persistence.*;
+import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "event_settings")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class EventSettings {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "setting_id")
+    private UUID settingId;
+
+    @ManyToOne
+    @JoinColumn(name = "event_id")
+    private Event event;
+
+    @Column(name = "allow_waitlist")
+    private Boolean allowWaitlist;
+
+    @Column(name = "require_approval")
+    private Boolean requireApproval;
+
+    @Column(name = "show_attendee_count")
+    private Boolean showAttendeeCount;
+
+    @Column(name = "enable_networking")
+    private Boolean enableNetworking;
+
+    @Column(name = "enable_live_stream")
+    private Boolean enableLiveStream;
+
+    @Column(name = "custom_fields")
+    private String customFields;
+
+}

@@ -1,0 +1,50 @@
+package com.yoevent.auth_service.entity;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "subscription_plan")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SubscriptionPlan {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "plan_id")
+    private UUID planId;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "price")
+    private BigDecimal price;
+
+    @Column(name = "billing_cycle")
+    private String billingCycle;
+
+    @Column(name = "max_events")
+    private Integer maxEvents;
+
+    @Column(name = "max_users")
+    private Integer maxUsers;
+
+    @Column(name = "max_attendees_per_event")
+    private Integer maxAttendeesPerEvent;
+
+    @Column(name = "features_enabled")
+    private String featuresEnabled;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+}

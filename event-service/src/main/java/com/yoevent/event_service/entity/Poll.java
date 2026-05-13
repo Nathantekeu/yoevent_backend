@@ -1,6 +1,8 @@
 package com.yoevent.event_service.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -33,6 +35,7 @@ public class Poll {
     @Column(name = "question")
     private String question;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "options")
     private String options;
 

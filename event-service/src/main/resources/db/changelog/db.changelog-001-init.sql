@@ -1,48 +1,48 @@
 -- liquibase formatted sql
 -- changeset yoevent:1-init-schema
 CREATE TABLE event_type (
-    type_id UUID,
-    name VARCHAR(255),
+    type_id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     description VARCHAR(255)
 );
 
 CREATE TABLE event_category (
-    category_id UUID,
-    tenant_id UUID,
-    name VARCHAR(255),
+    category_id UUID PRIMARY KEY,
+    tenant_id UUID, -- Logical link
+    name VARCHAR(255) NOT NULL,
     icon VARCHAR(255)
 );
 
 CREATE TABLE event (
-    event_id UUID,
-    tenant_id UUID,
-    organizer_id UUID,
-    event_type_id UUID,
-    category_id UUID,
-    title VARCHAR(255),
-    description VARCHAR(255),
+    event_id UUID PRIMARY KEY,
+    tenant_id UUID, -- Logical link
+    organizer_id UUID, -- Logical link to users
+    event_type_id UUID REFERENCES event_type(type_id),
+    category_id UUID REFERENCES event_category(category_id),
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
     format VARCHAR(255),
     status VARCHAR(255),
     visibility VARCHAR(255),
     cover_image VARCHAR(255),
     max_capacity INTEGER,
-    is_paid BOOLEAN,
-    currency VARCHAR(255),
-    created_at TIMESTAMP
+    is_paid BOOLEAN DEFAULT FALSE,
+    currency VARCHAR(10),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE event_schedule (
-    schedule_id UUID,
-    event_id UUID,
-    start_datetime TIMESTAMP,
-    end_datetime TIMESTAMP,
-    timezone VARCHAR(255),
+    schedule_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    start_datetime TIMESTAMP NOT NULL,
+    end_datetime TIMESTAMP NOT NULL,
+    timezone VARCHAR(50),
     recurrence_rule VARCHAR(255)
 );
 
 CREATE TABLE event_location (
-    location_id UUID,
-    event_id UUID,
+    location_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     type VARCHAR(255),
     venue_name VARCHAR(255),
     address VARCHAR(255),
@@ -55,67 +55,67 @@ CREATE TABLE event_location (
 );
 
 CREATE TABLE event_settings (
-    setting_id UUID,
-    event_id UUID,
-    allow_waitlist BOOLEAN,
-    require_approval BOOLEAN,
-    show_attendee_count BOOLEAN,
-    enable_networking BOOLEAN,
-    enable_live_stream BOOLEAN,
-    custom_fields VARCHAR(255)
+    setting_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    allow_waitlist BOOLEAN DEFAULT FALSE,
+    require_approval BOOLEAN DEFAULT FALSE,
+    show_attendee_count BOOLEAN DEFAULT TRUE,
+    enable_networking BOOLEAN DEFAULT TRUE,
+    enable_live_stream BOOLEAN DEFAULT FALSE,
+    custom_fields JSONB -- Better for flexible fields
 );
 
 CREATE TABLE event_analytics (
-    analytics_id UUID,
-    event_id UUID,
-    total_registrations INTEGER,
-    total_check_ins INTEGER,
-    total_revenue DECIMAL(19,4),
-    page_views INTEGER,
-    record_date DATE
+    analytics_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    total_registrations INTEGER DEFAULT 0,
+    total_check_ins INTEGER DEFAULT 0,
+    total_revenue DECIMAL(19,4) DEFAULT 0,
+    page_views INTEGER DEFAULT 0,
+    record_date DATE DEFAULT CURRENT_DATE
 );
 
 CREATE TABLE track (
-    track_id UUID,
-    event_id UUID,
-    name VARCHAR(255),
-    description VARCHAR(255),
+    track_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
     capacity INTEGER
 );
 
 CREATE TABLE session (
-    session_id UUID,
-    event_id UUID,
-    track_id UUID,
-    title VARCHAR(255),
-    description VARCHAR(255),
+    session_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    track_id UUID REFERENCES track(track_id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
     type VARCHAR(255),
     start_time TIMESTAMP,
     end_time TIMESTAMP,
     max_capacity INTEGER,
-    is_recorded BOOLEAN,
+    is_recorded BOOLEAN DEFAULT FALSE,
     recording_url VARCHAR(255)
 );
 
 CREATE TABLE session_speaker (
     id UUID PRIMARY KEY,
-    session_id UUID,
-    speaker_id UUID,
+    session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
+    speaker_id UUID, -- Logical link
     role VARCHAR(255)
 );
 
 CREATE TABLE session_attendee (
     id UUID PRIMARY KEY,
-    session_id UUID,
-    registration_id UUID,
-    checked_in BOOLEAN
+    session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
+    registration_id UUID, -- Logical link
+    checked_in BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE exhibitor (
-    exhibitor_id UUID,
-    event_id UUID,
-    user_id UUID,
-    company_name VARCHAR(255),
+    exhibitor_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    user_id UUID, -- Logical link
+    company_name VARCHAR(255) NOT NULL,
     logo VARCHAR(255),
     booth_number VARCHAR(255),
     website VARCHAR(255),
@@ -123,81 +123,81 @@ CREATE TABLE exhibitor (
 );
 
 CREATE TABLE sponsorship_package (
-    package_id UUID,
-    event_id UUID,
-    name VARCHAR(255),
-    price DECIMAL(19,4),
-    benefits VARCHAR(255),
+    package_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(19,4) NOT NULL,
+    benefits TEXT,
     max_sponsors INTEGER
 );
 
 CREATE TABLE sponsor (
-    sponsor_id UUID,
-    event_id UUID,
-    user_id UUID,
-    package_id UUID,
-    company_name VARCHAR(255),
+    sponsor_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    user_id UUID, -- Logical link
+    package_id UUID REFERENCES sponsorship_package(package_id),
+    company_name VARCHAR(255) NOT NULL,
     logo VARCHAR(255),
     sponsorship_amount DECIMAL(19,4),
     status VARCHAR(255)
 );
 
 CREATE TABLE announcement (
-    announcement_id UUID,
-    event_id UUID,
-    author_id UUID,
-    title VARCHAR(255),
-    content VARCHAR(255),
-    published_at TIMESTAMP,
-    is_pinned BOOLEAN
+    announcement_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    author_id UUID, -- Logical link
+    title VARCHAR(255) NOT NULL,
+    content TEXT,
+    published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_pinned BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE qa_question (
-    question_id UUID,
-    session_id UUID,
-    user_id UUID,
-    question_text VARCHAR(255),
-    is_anonymous BOOLEAN,
-    is_answered BOOLEAN,
-    answer_text VARCHAR(255),
-    upvotes INTEGER,
-    created_at TIMESTAMP
+    question_id UUID PRIMARY KEY,
+    session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
+    user_id UUID, -- Logical link
+    question_text TEXT NOT NULL,
+    is_anonymous BOOLEAN DEFAULT FALSE,
+    is_answered BOOLEAN DEFAULT FALSE,
+    answer_text TEXT,
+    upvotes INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE poll (
-    poll_id UUID,
-    event_id UUID,
-    session_id UUID,
-    question VARCHAR(255),
-    options VARCHAR(255),
-    is_active BOOLEAN,
-    created_at TIMESTAMP
+    poll_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
+    question VARCHAR(255) NOT NULL,
+    options JSONB, -- Better for options
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE poll_response (
-    response_id UUID,
-    poll_id UUID,
-    user_id UUID,
-    selected_option VARCHAR(255),
-    responded_at TIMESTAMP
+    response_id UUID PRIMARY KEY,
+    poll_id UUID REFERENCES poll(poll_id) ON DELETE CASCADE,
+    user_id UUID, -- Logical link
+    selected_option VARCHAR(255) NOT NULL,
+    responded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE feedback (
-    feedback_id UUID,
-    event_id UUID,
-    session_id UUID,
-    user_id UUID,
-    rating INTEGER,
-    comment VARCHAR(255),
-    submitted_at TIMESTAMP
+    feedback_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    session_id UUID REFERENCES session(session_id) ON DELETE SET NULL,
+    user_id UUID, -- Logical link
+    rating INTEGER CHECK (rating >= 1 AND rating <= 5),
+    comment TEXT,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE networking (
-    connection_id UUID,
-    event_id UUID,
-    user_id1 UUID,
-    user_id2 UUID,
+    connection_id UUID PRIMARY KEY,
+    event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
+    user_id1 UUID, -- Logical link
+    user_id2 UUID, -- Logical link
     status VARCHAR(255),
-    connected_at TIMESTAMP
+    connected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

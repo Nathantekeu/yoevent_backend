@@ -1,6 +1,8 @@
 package com.yoevent.event_service.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -39,6 +41,7 @@ public class EventSettings {
     @Column(name = "enable_live_stream")
     private Boolean enableLiveStream;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "custom_fields")
     private String customFields;
 

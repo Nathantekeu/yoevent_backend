@@ -3,16 +3,21 @@ services:
     image: postgres:16-alpine
     container_name: yoevent-postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "00000000"
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-00000000}
       POSTGRES_DB: postgres
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -21,6 +26,11 @@ services:
       - "6379:6379"
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   kafka:
     image: apache/kafka:latest
@@ -39,35 +49,21 @@ services:
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
 
   mailpit:
     image: axllent/mailpit
     container_name: yoevent-mailpit
     ports:
-      - "8025:8025" # UI
-      - "1025:1025" # SMTP
-    networks:
-      - yoevent-network
-
-  api-gateway:
-    build: ./api-gateway
-    container_name: yoevent-api-gateway
-    ports:
-      - "8080:8080"
-    environment:
-      - AUTH_SERVICE_URL=http://auth-service:8080
-      - EVENT_SERVICE_URL=http://event-service:8080
-      - TICKETING_SERVICE_URL=http://ticketing-service:8080
-      - PAYMENT_SERVICE_URL=http://payment-service:8080
-      - NOTIFICATION_SERVICE_URL=http://notification-service:8080
-    depends_on:
-      - auth-service
-      - event-service
-      - ticketing-service
-      - payment-service
-      - notification-service
+      - "8025:8025"
+      - "1025:1025"
     networks:
       - yoevent-network
 
@@ -79,11 +75,17 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: "00000000"
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     networks:
       - yoevent-network
 
@@ -95,11 +97,16 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: "00000000"
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     networks:
       - yoevent-network
 
@@ -111,11 +118,13 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticketing_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: "00000000"
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     networks:
       - yoevent-network
 
@@ -127,11 +136,15 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: "00000000"
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     networks:
       - yoevent-network
 
@@ -143,11 +156,36 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: "00000000"
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
     depends_on:
-      - postgres
-      - kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - yoevent-network
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: yoevent-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8080
+      EVENT_SERVICE_URL: http://event-service:8080
+      TICKETING_SERVICE_URL: http://ticketing-service:8080
+      PAYMENT_SERVICE_URL: http://payment-service:8080
+      NOTIFICATION_SERVICE_URL: http://notification-service:8080
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+    depends_on:
+      - auth-service
+      - event-service
+      - ticketing-service
+      - payment-service
+      - notification-service
     networks:
       - yoevent-network
 

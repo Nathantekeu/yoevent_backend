@@ -5,9 +5,9 @@ spring:
   application:
     name: event-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres # Use docker network name 'postgres' when running in container, 'localhost' for local development
+    url: jdbc:postgresql://localhost:5433/event_db
     username: postgres
-    password: 00000000
+    password: ${DB_PASSWORD:00000000}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -23,6 +23,11 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:placeholder}
+  api-key: ${CLOUDINARY_API_KEY:placeholder}
+  api-secret: ${CLOUDINARY_API_SECRET:placeholder}
 
 springdoc:
   api-docs:

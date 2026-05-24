@@ -38,6 +38,12 @@ public class TenantController {
         return ResponseEntity.ok(service.update(id, request));
     }
 
+    /** Upgrade an individual tenant to an organisation type. */
+    @PatchMapping("/{id}/upgrade-to-organization")
+    public ResponseEntity<TenantResponse> upgradeToOrganization(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.upgradeToOrganization(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteById(id);

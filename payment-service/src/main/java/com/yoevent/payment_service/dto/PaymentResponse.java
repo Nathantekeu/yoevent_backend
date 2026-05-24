@@ -24,4 +24,5 @@ public class PaymentResponse {
     private String providerReference;
     private String status;
     private LocalDateTime paidAt;
+    private String clientSecret;
 }

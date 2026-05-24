@@ -1,4 +1,4 @@
-package com.yoevent.paymentservice.config;
+package com.yoevent.payment_service.config;
 
 import com.stripe.Stripe;
 import jakarta.annotation.PostConstruct;

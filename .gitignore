@@ -1,0 +1,18 @@
+# Environment secrets — never commit
+.env
+.env.example
+
+# Maven build outputs
+**/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres-data/

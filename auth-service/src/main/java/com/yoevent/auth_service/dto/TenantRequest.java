@@ -19,6 +19,8 @@ public class TenantRequest {
     private String name;
     private String slug;
     private String logo;
+    private String bannerUrl;
     private String industryType;
+    private String type;
     private String status;
 }

@@ -6,15 +6,19 @@ import com.yoevent.payment_service.entity.Payment;
 import com.yoevent.payment_service.mapper.PaymentMapper;
 import com.yoevent.payment_service.repository.PaymentRepository;
 import com.yoevent.payment_service.exception.ResourceNotFoundException;
+import com.yoevent.payment_service.exception.BadRequestException;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentService {
 
     private final PaymentRepository repository;
@@ -28,13 +32,79 @@ public class PaymentService {
     public PaymentResponse findById(UUID id) {
         Payment entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+
+        // Sync status with Stripe if it is still PENDING
+        if ("stripe".equalsIgnoreCase(entity.getProvider()) && "PENDING".equalsIgnoreCase(entity.getStatus()) && entity.getProviderReference() != null) {
+            try {
+                com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.retrieve(entity.getProviderReference());
+                if ("succeeded".equals(intent.getStatus())) {
+                    entity.setStatus("SUCCESSFUL");
+                    entity.setPaidAt(java.time.LocalDateTime.now());
+                    entity = repository.save(entity);
+                } else if ("canceled".equals(intent.getStatus())) {
+                    entity.setStatus("FAILED");
+                    entity = repository.save(entity);
+                }
+            } catch (Exception e) {
+                log.error("Failed to retrieve PaymentIntent from Stripe for payment: {}", entity.getPaymentId(), e);
+            }
+        }
+
         return PaymentMapper.toDto(entity);
     }
 
     public PaymentResponse save(PaymentRequest request) {
         Payment entity = PaymentMapper.toEntity(request);
+        String clientSecret = null;
+
+        if ("stripe".equalsIgnoreCase(request.getProvider())) {
+            try {
+                if (request.getProviderReference() != null && !request.getProviderReference().trim().isEmpty()) {
+                    // Stripe payment was already initiated/completed elsewhere, verify status
+                    com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.retrieve(request.getProviderReference());
+                    entity.setProviderReference(intent.getId());
+                    if ("succeeded".equals(intent.getStatus())) {
+                        entity.setStatus("SUCCESSFUL");
+                        entity.setPaidAt(java.time.LocalDateTime.now());
+                    } else if ("canceled".equals(intent.getStatus())) {
+                        entity.setStatus("FAILED");
+                    } else {
+                        entity.setStatus("PENDING");
+                    }
+                    clientSecret = intent.getClientSecret();
+                } else {
+                    // Create new PaymentIntent in Stripe
+                    long amountInCents = request.getAmount().multiply(new BigDecimal(100)).longValue();
+                    String currency = request.getCurrency() != null ? request.getCurrency().toLowerCase() : "usd";
+
+                    com.stripe.param.PaymentIntentCreateParams params =
+                        com.stripe.param.PaymentIntentCreateParams.builder()
+                            .setAmount(amountInCents)
+                            .setCurrency(currency)
+                            .putMetadata("orderId", request.getOrderId() != null ? request.getOrderId().toString() : "")
+                            .putMetadata("tenantId", request.getTenantId() != null ? request.getTenantId().toString() : "")
+                            .setAutomaticPaymentMethods(
+                                com.stripe.param.PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
+                                    .setEnabled(true)
+                                    .build()
+                            )
+                            .build();
+
+                    com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.create(params);
+                    entity.setProviderReference(intent.getId());
+                    entity.setStatus("PENDING");
+                    clientSecret = intent.getClientSecret();
+                }
+            } catch (Exception e) {
+                log.error("Stripe integration failed during payment creation", e);
+                throw new BadRequestException("Stripe error: " + e.getMessage());
+            }
+        }
+
         Payment savedEntity = repository.save(entity);
-        return PaymentMapper.toDto(savedEntity);
+        PaymentResponse response = PaymentMapper.toDto(savedEntity);
+        response.setClientSecret(clientSecret);
+        return response;
     }
 
     public PaymentResponse update(UUID id, PaymentRequest request) {
@@ -43,7 +113,6 @@ public class PaymentService {
         
         Payment updatedEntity = PaymentMapper.toEntity(request);
         updatedEntity.setPaymentId(id);
-        // keep old created_at etc.
         
         return PaymentMapper.toDto(repository.save(updatedEntity));
     }

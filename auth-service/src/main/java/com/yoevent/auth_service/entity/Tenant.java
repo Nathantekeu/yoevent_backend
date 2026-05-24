@@ -1,7 +1,6 @@
 package com.yoevent.auth_service.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -33,19 +32,27 @@ public class Tenant {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "slug")
+    @Column(name = "slug", unique = true)
     private String slug;
 
+    /** Cloudinary URL for the tenant logo */
     @Column(name = "logo")
     private String logo;
 
+    /** Cloudinary URL for the tenant banner/hero image */
+    @Column(name = "banner_url")
+    private String bannerUrl;
+
     @Column(name = "industry_type")
     private String industryType;
+
+    /** INDIVIDUAL or ORGANIZATION */
+    @Column(name = "type")
+    private String type;
 
     @Column(name = "status")
     private String status;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
-
 }

@@ -17,7 +17,7 @@ spring:
           - id: auth-service
             uri: ${AUTH_SERVICE_URL:http://auth-service:8080}
             predicates:
-              - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/tenants/**,/api/v1/roles/**,/api/v1/platform/**
+              - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/tenants/**,/api/v1/roles/**,/api/v1/platform/**,/api/v1/media/**
           
           - id: event-service
             uri: ${EVENT_SERVICE_URL:http://event-service:8080}
@@ -38,6 +38,9 @@ spring:
             uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
             predicates:
               - Path=/api/v1/notifications/**,/api/v1/campaigns/**
+
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
 
 springdoc:
   swagger-ui:

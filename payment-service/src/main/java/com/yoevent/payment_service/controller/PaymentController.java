@@ -23,6 +23,11 @@ public class PaymentController {
         return ResponseEntity.ok(service.findAll());
     }
 
+    @GetMapping("/tenant/{tenantId}")
+    public ResponseEntity<List<PaymentResponse>> getByTenantId(@PathVariable UUID tenantId) {
+        return ResponseEntity.ok(service.findByTenantId(tenantId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(service.findById(id));

@@ -2,6 +2,7 @@
 -- changeset yoevent:1-init-schema
 CREATE TABLE ticket_type (
     ticket_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID NOT NULL, -- Logical link to event-service
     name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -28,6 +29,7 @@ CREATE TABLE coupon (
 
 CREATE TABLE registration (
     registration_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID NOT NULL, -- Logical link
     user_id UUID NOT NULL, -- Logical link
     ticket_type_id UUID REFERENCES ticket_type(ticket_id),
@@ -52,6 +54,7 @@ CREATE TABLE orders (
 
 CREATE TABLE order_items (
     item_id UUID PRIMARY KEY,
+    tenant_id UUID,
     order_id UUID REFERENCES orders(order_id) ON DELETE CASCADE,
     ticket_type_id UUID REFERENCES ticket_type(ticket_id),
     quantity INTEGER NOT NULL,

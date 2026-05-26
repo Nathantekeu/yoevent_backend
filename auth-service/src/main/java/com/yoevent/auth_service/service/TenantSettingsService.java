@@ -31,6 +31,12 @@ public class TenantSettingsService {
         return TenantSettingsMapper.toDto(entity);
     }
 
+    public TenantSettingsResponse findByCustomDomain(String domain) {
+        TenantSettings entity = repository.findByCustomDomain(domain)
+                .orElseThrow(() -> new ResourceNotFoundException("TenantSettings not found for domain: " + domain));
+        return TenantSettingsMapper.toDto(entity);
+    }
+
     public TenantSettingsResponse save(TenantSettingsRequest request) {
         TenantSettings entity = TenantSettingsMapper.toEntity(request);
         TenantSettings savedEntity = repository.save(entity);

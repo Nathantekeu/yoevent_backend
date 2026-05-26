@@ -7,4 +7,5 @@ import java.util.UUID;
 
 @Repository
 public interface TenantSettingsRepository extends JpaRepository<TenantSettings, UUID> {
+    java.util.Optional<TenantSettings> findByCustomDomain(String customDomain);
 }

@@ -22,8 +22,14 @@ public class RegisterRequest {
     @Size(min = 8, message = "Password must be at least 8 characters")
     private String password;
 
+    private Boolean isAttendee;
+
     private String phone;
 
     // Optional: create a workspace/tenant immediately on registration
     private String workspaceName;
+
+    private String logo;
+
+    private String bannerUrl;
 }

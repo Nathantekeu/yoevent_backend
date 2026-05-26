@@ -28,6 +28,11 @@ public class TenantSettingsController {
         return ResponseEntity.ok(service.findById(id));
     }
 
+    @GetMapping("/domain/{domain}")
+    public ResponseEntity<TenantSettingsResponse> getByDomain(@PathVariable String domain) {
+        return ResponseEntity.ok(service.findByCustomDomain(domain));
+    }
+
     @PostMapping
     public ResponseEntity<TenantSettingsResponse> create(@RequestBody TenantSettingsRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);

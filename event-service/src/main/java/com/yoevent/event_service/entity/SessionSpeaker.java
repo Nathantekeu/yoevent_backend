@@ -6,6 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 
 @Entity
 @Table(name = "session_speaker")
@@ -13,7 +16,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 public class SessionSpeaker {
+    @Column(name = "tenant_id")
+    private UUID tenantId;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -29,5 +36,8 @@ public class SessionSpeaker {
 
     @Column(name = "role")
     private String role;
+
+    @Column(name = "image_url")
+    private String imageUrl;
 
 }

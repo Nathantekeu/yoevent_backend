@@ -2,6 +2,7 @@
 -- changeset yoevent:1-init-schema
 CREATE TABLE platform (
     uuid UUID PRIMARY KEY,
+    tenant_id UUID,
     name VARCHAR(255) NOT NULL,
     version VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -9,6 +10,7 @@ CREATE TABLE platform (
 
 CREATE TABLE subscription_plan (
     plan_id UUID PRIMARY KEY,
+    tenant_id UUID,
     name VARCHAR(255) NOT NULL,
     price DECIMAL(19,4) NOT NULL,
     billing_cycle VARCHAR(255),
@@ -68,6 +70,7 @@ CREATE TABLE role (
 
 CREATE TABLE permission (
     permission_id UUID PRIMARY KEY,
+    tenant_id UUID,
     name VARCHAR(255) UNIQUE NOT NULL,
     description VARCHAR(255),
     module VARCHAR(255)
@@ -75,12 +78,14 @@ CREATE TABLE permission (
 
 CREATE TABLE role_permission (
     id UUID PRIMARY KEY,
+    tenant_id UUID,
     role_id UUID REFERENCES role(role_id) ON DELETE CASCADE,
     permission_id UUID REFERENCES permission(permission_id) ON DELETE CASCADE
 );
 
 CREATE TABLE user_role (
     id UUID PRIMARY KEY,
+    tenant_id UUID,
     user_id UUID REFERENCES users(user_id) ON DELETE CASCADE,
     role_id UUID REFERENCES role(role_id) ON DELETE CASCADE,
     event_id UUID, -- Logical link to event-service

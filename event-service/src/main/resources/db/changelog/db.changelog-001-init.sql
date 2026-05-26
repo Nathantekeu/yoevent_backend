@@ -2,6 +2,7 @@
 -- changeset yoevent:1-init-schema
 CREATE TABLE event_type (
     type_id UUID PRIMARY KEY,
+    tenant_id UUID,
     name VARCHAR(255) NOT NULL,
     description VARCHAR(255)
 );
@@ -33,6 +34,7 @@ CREATE TABLE event (
 
 CREATE TABLE event_schedule (
     schedule_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     start_datetime TIMESTAMP NOT NULL,
     end_datetime TIMESTAMP NOT NULL,
@@ -42,6 +44,7 @@ CREATE TABLE event_schedule (
 
 CREATE TABLE event_location (
     location_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     type VARCHAR(255),
     venue_name VARCHAR(255),
@@ -56,6 +59,7 @@ CREATE TABLE event_location (
 
 CREATE TABLE event_settings (
     setting_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     allow_waitlist BOOLEAN DEFAULT FALSE,
     require_approval BOOLEAN DEFAULT FALSE,
@@ -67,6 +71,7 @@ CREATE TABLE event_settings (
 
 CREATE TABLE event_analytics (
     analytics_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     total_registrations INTEGER DEFAULT 0,
     total_check_ins INTEGER DEFAULT 0,
@@ -77,6 +82,7 @@ CREATE TABLE event_analytics (
 
 CREATE TABLE track (
     track_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -85,6 +91,7 @@ CREATE TABLE track (
 
 CREATE TABLE session (
     session_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     track_id UUID REFERENCES track(track_id) ON DELETE SET NULL,
     title VARCHAR(255) NOT NULL,
@@ -94,18 +101,22 @@ CREATE TABLE session (
     end_time TIMESTAMP,
     max_capacity INTEGER,
     is_recorded BOOLEAN DEFAULT FALSE,
-    recording_url VARCHAR(255)
+    recording_url VARCHAR(255),
+    cover_image VARCHAR(255)
 );
 
 CREATE TABLE session_speaker (
     id UUID PRIMARY KEY,
+    tenant_id UUID,
     session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
     speaker_id UUID, -- Logical link
-    role VARCHAR(255)
+    role VARCHAR(255),
+    image_url VARCHAR(255)
 );
 
 CREATE TABLE session_attendee (
     id UUID PRIMARY KEY,
+    tenant_id UUID,
     session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
     registration_id UUID, -- Logical link
     checked_in BOOLEAN DEFAULT FALSE
@@ -113,6 +124,7 @@ CREATE TABLE session_attendee (
 
 CREATE TABLE exhibitor (
     exhibitor_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     user_id UUID, -- Logical link
     company_name VARCHAR(255) NOT NULL,
@@ -124,6 +136,7 @@ CREATE TABLE exhibitor (
 
 CREATE TABLE sponsorship_package (
     package_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     price DECIMAL(19,4) NOT NULL,
@@ -133,6 +146,7 @@ CREATE TABLE sponsorship_package (
 
 CREATE TABLE sponsor (
     sponsor_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     user_id UUID, -- Logical link
     package_id UUID REFERENCES sponsorship_package(package_id),
@@ -144,6 +158,7 @@ CREATE TABLE sponsor (
 
 CREATE TABLE announcement (
     announcement_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     author_id UUID, -- Logical link
     title VARCHAR(255) NOT NULL,
@@ -154,6 +169,7 @@ CREATE TABLE announcement (
 
 CREATE TABLE qa_question (
     question_id UUID PRIMARY KEY,
+    tenant_id UUID,
     session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
     user_id UUID, -- Logical link
     question_text TEXT NOT NULL,
@@ -166,6 +182,7 @@ CREATE TABLE qa_question (
 
 CREATE TABLE poll (
     poll_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     session_id UUID REFERENCES session(session_id) ON DELETE CASCADE,
     question VARCHAR(255) NOT NULL,
@@ -176,6 +193,7 @@ CREATE TABLE poll (
 
 CREATE TABLE poll_response (
     response_id UUID PRIMARY KEY,
+    tenant_id UUID,
     poll_id UUID REFERENCES poll(poll_id) ON DELETE CASCADE,
     user_id UUID, -- Logical link
     selected_option VARCHAR(255) NOT NULL,
@@ -184,6 +202,7 @@ CREATE TABLE poll_response (
 
 CREATE TABLE feedback (
     feedback_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     session_id UUID REFERENCES session(session_id) ON DELETE SET NULL,
     user_id UUID, -- Logical link
@@ -194,6 +213,7 @@ CREATE TABLE feedback (
 
 CREATE TABLE networking (
     connection_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID REFERENCES event(event_id) ON DELETE CASCADE,
     user_id1 UUID, -- Logical link
     user_id2 UUID, -- Logical link

@@ -23,6 +23,11 @@ public class OrderController {
         return ResponseEntity.ok(service.findAll());
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<OrderResponse>> getByUserId(@PathVariable UUID userId) {
+        return ResponseEntity.ok(service.findByUserId(userId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(service.findById(id));

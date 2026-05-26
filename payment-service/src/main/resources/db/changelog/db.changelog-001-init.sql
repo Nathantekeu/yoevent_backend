@@ -15,6 +15,7 @@ CREATE TABLE payment (
 
 CREATE TABLE refund (
     refund_id UUID PRIMARY KEY,
+    tenant_id UUID,
     payment_id UUID REFERENCES payment(payment_id) ON DELETE CASCADE,
     amount DECIMAL(19,4) NOT NULL,
     reason TEXT,
@@ -22,3 +23,17 @@ CREATE TABLE refund (
     processed_at TIMESTAMP
 );
 
+CREATE TABLE subscription_payment (
+    id UUID PRIMARY KEY,
+    tenant_id UUID,
+    plan_id UUID,
+    amount DECIMAL(19,4),
+    currency VARCHAR(10),
+    provider VARCHAR(50),
+    stripe_customer_id VARCHAR(255),
+    stripe_subscription_id VARCHAR(255),
+    status VARCHAR(20),
+    current_period_start TIMESTAMP,
+    current_period_end TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

@@ -51,6 +51,28 @@ public class AuthenticationService {
         return buildAuthResponse(user);
     }
 
+    public AuthResponse superAdminLogin(LoginRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            throw new UnauthorizedException("Invalid credentials");
+        }
+
+        if (!"ACTIVE".equals(user.getStatus())) {
+            throw new UnauthorizedException("Account is not active");
+        }
+
+        boolean isSuperAdmin = userRoleRepository.findByUserId(user.getUserId()).stream()
+                .anyMatch(ur -> "SUPER_ADMIN".equals(ur.getRole().getName()));
+
+        if (!isSuperAdmin) {
+            throw new UnauthorizedException("User is not a super admin");
+        }
+
+        return buildAuthResponse(user);
+    }
+
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -60,8 +82,10 @@ public class AuthenticationService {
         SubscriptionPlan freePlan = subscriptionPlanRepository.findByName("FREE")
                 .orElseThrow(() -> new BadRequestException("FREE plan not configured — system not fully initialised"));
 
+        boolean isAttendee = Boolean.TRUE.equals(request.getIsAttendee());
+
         Tenant tenant = null;
-        if (request.getWorkspaceName() != null && !request.getWorkspaceName().isBlank()) {
+        if (!isAttendee && request.getWorkspaceName() != null && !request.getWorkspaceName().isBlank()) {
             String slug = slugify(request.getWorkspaceName());
             if (tenantRepository.existsBySlug(slug)) {
                 slug = slug + "-" + System.currentTimeMillis();
@@ -69,7 +93,9 @@ public class AuthenticationService {
             tenant = tenantRepository.save(Tenant.builder()
                     .name(request.getWorkspaceName())
                     .slug(slug)
-                    .type("INDIVIDUAL")
+                    .logo(request.getLogo())
+                    .bannerUrl(request.getBannerUrl())
+                    .type("ORGANIZATION") // assuming workspace implies organization
                     .subscriptionPlan(freePlan)
                     .status("ACTIVE")
                     .createdAt(LocalDateTime.now())
@@ -83,11 +109,12 @@ public class AuthenticationService {
                     .build());
         }
 
-        Role memberRole = roleRepository.findByName("TENANT_OWNER").orElseGet(() ->
+        String roleName = isAttendee ? "ATTENDEE" : "TENANT_OWNER";
+        Role memberRole = roleRepository.findByName(roleName).orElseGet(() ->
                 roleRepository.save(Role.builder()
-                        .name("TENANT_OWNER")
-                        .description("Tenant owner with full access")
-                        .level("TENANT")
+                        .name(roleName)
+                        .description(isAttendee ? "Normal user / Attendee" : "Tenant owner with full access")
+                        .level(isAttendee ? "USER" : "TENANT")
                         .build()));
 
         User user = userRepository.save(User.builder()
@@ -111,6 +138,66 @@ public class AuthenticationService {
         return buildAuthResponse(user);
     }
 
+    @Transactional
+    public AuthResponse upgradeToOrganizer(java.util.UUID userId, String workspaceName, String type) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("User not found"));
+
+        if (user.getTenant() != null) {
+            throw new BadRequestException("User is already part of a tenant");
+        }
+
+        SubscriptionPlan freePlan = subscriptionPlanRepository.findByName("FREE")
+                .orElseThrow(() -> new BadRequestException("FREE plan not configured"));
+
+        String slug = slugify(workspaceName);
+        if (tenantRepository.existsBySlug(slug)) {
+            slug = slug + "-" + System.currentTimeMillis();
+        }
+
+        Tenant tenant = tenantRepository.save(Tenant.builder()
+                .name(workspaceName)
+                .slug(slug)
+                .type(type != null ? type : "INDIVIDUAL")
+                .subscriptionPlan(freePlan)
+                .status("ACTIVE")
+                .createdAt(LocalDateTime.now())
+                .build());
+
+        tenantSettingsRepository.save(TenantSettings.builder()
+                .tenant(tenant)
+                .timezone("UTC")
+                .language("en")
+                .currency("USD")
+                .build());
+
+        user.setTenant(tenant);
+        userRepository.save(user);
+
+        // Change role from ATTENDEE to TENANT_OWNER
+        List<UserRole> existingRoles = userRoleRepository.findByUserId(userId);
+        for (UserRole ur : existingRoles) {
+            if ("ATTENDEE".equals(ur.getRole().getName())) {
+                userRoleRepository.delete(ur);
+            }
+        }
+
+        Role ownerRole = roleRepository.findByName("TENANT_OWNER").orElseGet(() ->
+                roleRepository.save(Role.builder()
+                        .name("TENANT_OWNER")
+                        .description("Tenant owner with full access")
+                        .level("TENANT")
+                        .build()));
+
+        userRoleRepository.save(UserRole.builder()
+                .user(user)
+                .role(ownerRole)
+                .assignedAt(LocalDateTime.now())
+                .build());
+
+        return buildAuthResponse(user);
+    }
+
     public AuthResponse buildAuthResponse(User user) {
         List<UserRole> userRoles = userRoleRepository.findByUserId(user.getUserId());
 
@@ -124,17 +211,23 @@ public class AuthenticationService {
         }
 
         Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .issuer("yoevent-auth-service")
                 .issuedAt(now)
                 .expiresAt(now.plus(10, ChronoUnit.HOURS))
                 .subject(user.getUserId().toString())
                 .claim("email", user.getEmail())
-                .claim("tenantId", user.getTenant() != null ? user.getTenant().getTenantId().toString() : null)
-                .claim("tenantType", user.getTenant() != null ? user.getTenant().getType() : null)
                 .claim("planTier", planTier)
-                .claim("scope", scope)
-                .build();
+                .claim("scope", scope);
+
+        if (user.getTenant() != null) {
+            builder.claim("tenantId", user.getTenant().getTenantId().toString());
+            if (user.getTenant().getType() != null) {
+                builder.claim("tenantType", user.getTenant().getType());
+            }
+        }
+
+        JwtClaimsSet claims = builder.build();
 
         JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();

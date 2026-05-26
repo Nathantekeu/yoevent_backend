@@ -30,6 +30,12 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
+    public List<OrderResponse> findByUserId(UUID userId) {
+        return orderRepository.findByUserId(userId).stream()
+                .map(OrderMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
     public OrderResponse findById(UUID id) {
         Order entity = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));

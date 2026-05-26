@@ -2,6 +2,7 @@ package com.yoevent.auth_service.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -25,6 +26,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/api/v1/auth/**", "/actuator/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/subscriptionplans", "/api/v1/subscriptionplans/**").permitAll()
                 .requestMatchers("/api/v1/platform/**").hasAuthority("SCOPE_SUPER_ADMIN")
                 .anyRequest().authenticated()
             )

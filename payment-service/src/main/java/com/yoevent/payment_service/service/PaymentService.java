@@ -23,8 +23,17 @@ public class PaymentService {
 
     private final PaymentRepository repository;
 
+    @org.springframework.beans.factory.annotation.Value("${stripe.api.key}")
+    private String stripeApiKey;
+
     public List<PaymentResponse> findAll() {
         return repository.findAll().stream()
+                .map(PaymentMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<PaymentResponse> findByTenantId(UUID tenantId) {
+        return repository.findByTenantId(tenantId).stream()
                 .map(PaymentMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -33,8 +42,16 @@ public class PaymentService {
         Payment entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
 
-        // Sync status with Stripe if it is still PENDING
-        if ("stripe".equalsIgnoreCase(entity.getProvider()) && "PENDING".equalsIgnoreCase(entity.getStatus()) && entity.getProviderReference() != null) {
+        boolean isMockStripe = stripeApiKey == null || 
+                               stripeApiKey.trim().isEmpty() || 
+                               "mock_key".equalsIgnoreCase(stripeApiKey);
+
+        // Sync status with Stripe if it is still PENDING and is a real Stripe intent
+        if ("stripe".equalsIgnoreCase(entity.getProvider()) && 
+            "PENDING".equalsIgnoreCase(entity.getStatus()) && 
+            entity.getProviderReference() != null && 
+            !isMockStripe && 
+            entity.getProviderReference().startsWith("pi_")) {
             try {
                 com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.retrieve(entity.getProviderReference());
                 if ("succeeded".equals(intent.getStatus())) {
@@ -55,49 +72,73 @@ public class PaymentService {
 
     public PaymentResponse save(PaymentRequest request) {
         Payment entity = PaymentMapper.toEntity(request);
+        if (entity.getOrderId() == null) {
+            entity.setOrderId(UUID.randomUUID());
+        }
         String clientSecret = null;
 
         if ("stripe".equalsIgnoreCase(request.getProvider())) {
-            try {
-                if (request.getProviderReference() != null && !request.getProviderReference().trim().isEmpty()) {
-                    // Stripe payment was already initiated/completed elsewhere, verify status
-                    com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.retrieve(request.getProviderReference());
-                    entity.setProviderReference(intent.getId());
-                    if ("succeeded".equals(intent.getStatus())) {
-                        entity.setStatus("SUCCESSFUL");
-                        entity.setPaidAt(java.time.LocalDateTime.now());
-                    } else if ("canceled".equals(intent.getStatus())) {
-                        entity.setStatus("FAILED");
+            boolean isMockStripe = stripeApiKey == null || 
+                                   stripeApiKey.trim().isEmpty() || 
+                                   "mock_key".equalsIgnoreCase(stripeApiKey);
+
+            if (isMockStripe) {
+                log.warn("Stripe API key is empty or mock. Simulating Stripe checkout...");
+                entity.setProviderReference(request.getProviderReference() != null && !request.getProviderReference().trim().isEmpty()
+                        ? request.getProviderReference()
+                        : "mock_ch_" + UUID.randomUUID().toString().substring(0, 8));
+                entity.setStatus("SUCCESSFUL");
+                entity.setPaidAt(java.time.LocalDateTime.now());
+                clientSecret = "mock_client_secret_" + UUID.randomUUID().toString();
+            } else {
+                try {
+                    if (request.getProviderReference() != null && !request.getProviderReference().trim().isEmpty()) {
+                        if (request.getProviderReference().startsWith("pi_")) {
+                            // Real Stripe PaymentIntent, verify status
+                            com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.retrieve(request.getProviderReference());
+                            entity.setProviderReference(intent.getId());
+                            if ("succeeded".equals(intent.getStatus())) {
+                                entity.setStatus("SUCCESSFUL");
+                                entity.setPaidAt(java.time.LocalDateTime.now());
+                            } else if ("canceled".equals(intent.getStatus())) {
+                                entity.setStatus("FAILED");
+                            } else {
+                                entity.setStatus("PENDING");
+                            }
+                            clientSecret = intent.getClientSecret();
+                        } else {
+                            // Client-side simulated mock reference (e.g. starting with "ch_")
+                            entity.setProviderReference(request.getProviderReference());
+                            entity.setStatus("SUCCESSFUL");
+                            entity.setPaidAt(java.time.LocalDateTime.now());
+                        }
                     } else {
+                        // Create new PaymentIntent in Stripe
+                        long amountInCents = request.getAmount().multiply(new BigDecimal(100)).longValue();
+                        String currency = request.getCurrency() != null ? request.getCurrency().toLowerCase() : "usd";
+
+                        com.stripe.param.PaymentIntentCreateParams params =
+                            com.stripe.param.PaymentIntentCreateParams.builder()
+                                .setAmount(amountInCents)
+                                .setCurrency(currency)
+                                .putMetadata("orderId", request.getOrderId() != null ? request.getOrderId().toString() : "")
+                                .putMetadata("tenantId", request.getTenantId() != null ? request.getTenantId().toString() : "")
+                                .setAutomaticPaymentMethods(
+                                    com.stripe.param.PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
+                                        .setEnabled(true)
+                                        .build()
+                                )
+                                .build();
+
+                        com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.create(params);
+                        entity.setProviderReference(intent.getId());
                         entity.setStatus("PENDING");
+                        clientSecret = intent.getClientSecret();
                     }
-                    clientSecret = intent.getClientSecret();
-                } else {
-                    // Create new PaymentIntent in Stripe
-                    long amountInCents = request.getAmount().multiply(new BigDecimal(100)).longValue();
-                    String currency = request.getCurrency() != null ? request.getCurrency().toLowerCase() : "usd";
-
-                    com.stripe.param.PaymentIntentCreateParams params =
-                        com.stripe.param.PaymentIntentCreateParams.builder()
-                            .setAmount(amountInCents)
-                            .setCurrency(currency)
-                            .putMetadata("orderId", request.getOrderId() != null ? request.getOrderId().toString() : "")
-                            .putMetadata("tenantId", request.getTenantId() != null ? request.getTenantId().toString() : "")
-                            .setAutomaticPaymentMethods(
-                                com.stripe.param.PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
-                                    .setEnabled(true)
-                                    .build()
-                            )
-                            .build();
-
-                    com.stripe.model.PaymentIntent intent = com.stripe.model.PaymentIntent.create(params);
-                    entity.setProviderReference(intent.getId());
-                    entity.setStatus("PENDING");
-                    clientSecret = intent.getClientSecret();
+                } catch (Exception e) {
+                    log.error("Stripe integration failed during payment creation", e);
+                    throw new BadRequestException("Stripe error: " + e.getMessage());
                 }
-            } catch (Exception e) {
-                log.error("Stripe integration failed during payment creation", e);
-                throw new BadRequestException("Stripe error: " + e.getMessage());
             }
         }
 

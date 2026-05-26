@@ -24,6 +24,7 @@ CREATE TABLE email_campaign (
 
 CREATE TABLE invitation (
     invitation_id UUID PRIMARY KEY,
+    tenant_id UUID,
     event_id UUID NOT NULL, -- Logical link
     sent_by UUID, -- Logical link
     email VARCHAR(255) NOT NULL,

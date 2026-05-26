@@ -10,24 +10,29 @@ spring:
         globalcors:
           corsConfigurations:
             '[/**]':
-              allowedOrigins: "*"
+              allowedOrigins:
+                - "http://localhost:3000"
+                - "http://192.168.137.1:3000"
+                - "*"
+                - "http://localhost:8080/swagger-ui.html"
+                
               allowedMethods: "*"
               allowedHeaders: "*"
         routes:
           - id: auth-service
             uri: ${AUTH_SERVICE_URL:http://auth-service:8080}
             predicates:
-              - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/tenants/**,/api/v1/roles/**,/api/v1/platform/**,/api/v1/media/**
+              - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/tenants/**,/api/v1/roles/**,/api/v1/platform/**,/api/v1/platforms/**,/api/v1/media/**,/api/v1/subscriptionplans/**,/api/v1/tenantsettingss/**,/api/v1/permissions/**,/api/v1/rolepermissions/**,/api/v1/userroles/**
           
           - id: event-service
             uri: ${EVENT_SERVICE_URL:http://event-service:8080}
             predicates:
-              - Path=/api/v1/events/**,/api/v1/categories/**,/api/v1/tracks/**,/api/v1/sessions/**
+              - Path=/api/v1/events/**,/api/v1/categories/**,/api/v1/eventcategorys/**,/api/v1/tracks/**,/api/v1/sessions/**,/api/v1/sponsorshippackages/**,/api/v1/sponsors/**,/api/v1/sessionspeakers/**,/api/v1/sessionattendees/**,/api/v1/qaquestions/**,/api/v1/poll-responses/**,/api/v1/polls/**,/api/v1/networkings/**,/api/v1/feedbacks/**,/api/v1/exhibitors/**,/api/v1/eventtypes/**,/api/v1/eventsettingss/**,/api/v1/eventschedules/**,/api/v1/eventlocations/**,/api/v1/eventanalyticss/**,/api/v1/announcements/**
               
           - id: ticketing-service
             uri: ${TICKETING_SERVICE_URL:http://ticketing-service:8080}
             predicates:
-              - Path=/api/v1/tickets/**,/api/v1/orders/**,/api/v1/registrations/**,/api/v1/coupons/**
+              - Path=/api/v1/tickets/**,/api/v1/tickettypes/**,/api/v1/orders/**,/api/v1/orderitems/**,/api/v1/registrations/**,/api/v1/coupons/**
               
           - id: payment-service
             uri: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
@@ -37,7 +42,7 @@ spring:
           - id: notification-service
             uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
             predicates:
-              - Path=/api/v1/notifications/**,/api/v1/campaigns/**
+              - Path=/api/v1/notifications/**,/api/v1/campaigns/**,/api/v1/emailcampaigns/**,/api/v1/invitations/**,/api/v1/auditlogs/**
 
 jwt:
   secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}

@@ -51,6 +51,7 @@ public class JwtHeaderFilter implements Filter {
                 mutable.addHeader("X-Tenant-Id", jwt.getClaimAsString("tenantId"));
                 mutable.addHeader("X-Plan-Tier", jwt.getClaimAsString("planTier"));
                 mutable.addHeader("X-Tenant-Type", jwt.getClaimAsString("tenantType"));
+                mutable.addHeader("X-User-Roles", jwt.getClaimAsString("scope"));
                 chain.doFilter(mutable, response);
                 return;
             } catch (JwtException e) {

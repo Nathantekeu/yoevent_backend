@@ -1,0 +1,13 @@
+package com.yoevent.auth_service.domain.port.in;
+
+import com.yoevent.auth_service.domain.model.User;
+import java.util.List;
+import java.util.UUID;
+
+public interface UserUseCase {
+    List<User> findAll();
+    User findById(UUID id);
+    User save(User user);
+    User update(UUID id, User user);
+    void deleteById(UUID id);
+}

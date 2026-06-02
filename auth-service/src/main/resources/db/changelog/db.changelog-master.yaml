@@ -3,3 +3,13 @@ databaseChangeLog:
       file: db/changelog/db.changelog-001-init.sql
   - include:
       file: db/changelog/db.changelog-002-tenant-type.sql
+  - include:
+      file: db/changelog/db.changelog-003-tenant-scoped-email.sql
+  - include:
+      file: db/changelog/db.changelog-004-branding-fields.sql
+  - include:
+      file: db/changelog/db.changelog-005-premium-settings.sql
+  - include:
+      file: db/changelog/db.changelog-006-commission-settings.sql
+  - include:
+      file: db/changelog/db.changelog-007-stripe-connect.sql

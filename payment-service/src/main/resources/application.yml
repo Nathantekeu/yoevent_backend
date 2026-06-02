@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:dotenv:../.env"
   application:
     name: payment-service
   datasource:
@@ -20,6 +22,15 @@ springdoc:
 
 stripe:
   api:
-    key: ${STRIPE_API_KEY:mock_key}
+    key: ${STRIPE_API_KEY:}
   webhook:
-    secret: ${STRIPE_WEBHOOK_SECRET:whsec_placeholder}
+    secret: ${STRIPE_WEBHOOK_SECRET:}
+
+services:
+  auth:
+    url: ${AUTH_SERVICE_URL:http://auth-service:8080}
+
+campay:
+  app-username: ${CAMPAY_APP_USERNAME:}
+  app-password: ${CAMPAY_APP_PASSWORD:}
+  base-url: ${CAMPAY_BASE_URL:https://demo.campay.net/api}

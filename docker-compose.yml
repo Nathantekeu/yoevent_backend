@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgis/postgis:16-3.4-alpine
     container_name: yoevent-postgres
     ports:
       - "5433:5432"
@@ -120,6 +120,7 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
     depends_on:
       postgres:
         condition: service_healthy
@@ -179,6 +180,7 @@ services:
       TICKETING_SERVICE_URL: http://ticketing-service:8080
       PAYMENT_SERVICE_URL: http://payment-service:8080
       NOTIFICATION_SERVICE_URL: http://notification-service:8080
+      SEARCH_SERVICE_URL: http://search-service:8080
       JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
     depends_on:
       - auth-service
@@ -186,6 +188,41 @@ services:
       - ticketing-service
       - payment-service
       - notification-service
+      - search-service
+    networks:
+      - yoevent-network
+
+  elasticsearch:
+    image: elasticsearch:8.11.1
+    container_name: yoevent-elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    networks:
+      - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q 'status'"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  search-service:
+    build: ./search-service
+    container_name: yoevent-search-service
+    ports:
+      - "8086:8080"
+    environment:
+      ELASTICSEARCH_URIS: http://elasticsearch:9200
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     networks:
       - yoevent-network
 

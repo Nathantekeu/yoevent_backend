@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:dotenv:../.env"
   application:
     name: auth-service
   datasource:
@@ -22,6 +24,13 @@ cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:placeholder}
   api-key: ${CLOUDINARY_API_KEY:placeholder}
   api-secret: ${CLOUDINARY_API_SECRET:placeholder}
+
+stripe:
+  api:
+    key: ${STRIPE_API_KEY:}
+
+frontend:
+  url: ${FRONTEND_URL:http://localhost:3000}
 
 springdoc:
   api-docs:

@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:dotenv:../.env"
   application:
     name: ticketing-service
   datasource:
@@ -13,6 +15,23 @@ spring:
     change-log: classpath:/db/changelog/db.changelog-master.yaml
   kafka:
     bootstrap-servers: localhost:9094
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+services:
+  payment:
+    url: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
+  auth:
+    url: ${AUTH_SERVICE_URL:http://auth-service:8080}
 
 
 springdoc:

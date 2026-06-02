@@ -1,0 +1,47 @@
+package com.yoevent.event_service.infrastructure.web.controller;
+
+import com.yoevent.event_service.infrastructure.web.dto.NetworkingRequest;
+import com.yoevent.event_service.infrastructure.web.dto.NetworkingResponse;
+import com.yoevent.event_service.application.service.NetworkingService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.UUID;
+
+
+
+@RestController
+@RequestMapping("/api/v1/networkings")
+@RequiredArgsConstructor
+public class NetworkingController {
+
+    private final NetworkingService service;
+
+    @GetMapping
+    public ResponseEntity<List<NetworkingResponse>> getAll() {
+        return ResponseEntity.ok(service.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<NetworkingResponse> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<NetworkingResponse> create(@RequestBody NetworkingRequest request) {
+        return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<NetworkingResponse> update(@PathVariable UUID id, @RequestBody NetworkingRequest request) {
+        return ResponseEntity.ok(service.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        service.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}

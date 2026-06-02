@@ -1,3 +1,7 @@
 databaseChangeLog:
   - include:
       file: db/changelog/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/db.changelog-002-platform-fee.sql
+  - include:
+      file: db/changelog/db.changelog-003-platform-withdrawal.sql

@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.SponsorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorResponse;
-import com.yoevent.event_service.application.service.SponsorService;
+import com.yoevent.event_service.domain.port.in.SponsorUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class SponsorController {
 
-    private final SponsorService service;
+    private final SponsorUseCase service;
 
     @GetMapping
     public ResponseEntity<List<SponsorResponse>> getAll() {

@@ -13,4 +13,5 @@ import java.util.UUID;
 public interface SubscriptionPaymentRepository extends JpaRepository<SubscriptionPayment, UUID> {
     List<SubscriptionPayment> findByTenantId(UUID tenantId);
     Optional<SubscriptionPayment> findByStripeSubscriptionId(String stripeSubscriptionId);
+    List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, java.time.LocalDateTime now);
 }

@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/db.changelog-002-platform-fee.sql
   - include:
       file: db/changelog/db.changelog-003-platform-withdrawal.sql
+  - include:
+      file: db/changelog/db.changelog-004-remediation.sql

@@ -1,33 +1,43 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.PollResponseUseCase;
+import com.yoevent.event_service.domain.port.out.PollResponseRepositoryPort;
 import com.yoevent.event_service.infrastructure.persistence.entity.PollResponse;
-import com.yoevent.event_service.infrastructure.persistence.repository.PollResponseRepository;
-import org.springframework.stereotype.Service;
+import com.yoevent.event_service.infrastructure.persistence.mapper.PollResponseEntityMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class PollResponseService {
+public class PollResponseService implements PollResponseUseCase {
 
-    private final PollResponseRepository poll_response_repository;
+    private final PollResponseRepositoryPort repository;
 
+    @Override
     public List<PollResponse> findAll() {
-        return poll_response_repository.findAll();
+        return repository.findAll().stream()
+                .map(PollResponseEntityMapper::toEntity)
+                .collect(Collectors.toList());
     }
 
+    @Override
     public Optional<PollResponse> findById(UUID id) {
-        return poll_response_repository.findById(id);
+        return repository.findById(id).map(PollResponseEntityMapper::toEntity);
     }
 
-    public PollResponse save(PollResponse poll_response) {
-        return poll_response_repository.save(poll_response);
+    @Override
+    public PollResponse save(PollResponse pollResponse) {
+        var domain = PollResponseEntityMapper.toDomain(pollResponse);
+        return PollResponseEntityMapper.toEntity(repository.save(domain));
     }
 
+    @Override
     public void deleteById(UUID id) {
-        poll_response_repository.deleteById(id);
+        repository.deleteById(id);
     }
 }

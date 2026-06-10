@@ -75,4 +75,15 @@ public class TenantSettings {
     @Column(name = "custom_css", columnDefinition = "TEXT")
     private String customCss;
 
+    @Column(name = "payout_momo_number")
+    private String payoutMomoNumber;
+
+    @Column(name = "payout_momo_provider")
+    private String payoutMomoProvider;
+
+    @Column(name = "stripe_payout_enabled")
+    private Boolean stripePayoutEnabled;
+
+    @Column(name = "updated_at")
+    private java.time.LocalDateTime updatedAt;
 }

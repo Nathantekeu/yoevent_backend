@@ -44,4 +44,10 @@ public class Refund {
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "provider_reference")
+    private String providerReference;
+
 }

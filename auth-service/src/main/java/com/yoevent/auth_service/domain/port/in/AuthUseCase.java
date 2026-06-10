@@ -9,4 +9,5 @@ public interface AuthUseCase {
     AuthResult superAdminLogin(String email, String password);
     AuthResult register(RegisterCommand command);
     AuthResult upgradeToOrganizer(UUID userId, String workspaceName, String type, String planName);
+    AuthResult downgradeToIndividual(UUID userId);
 }

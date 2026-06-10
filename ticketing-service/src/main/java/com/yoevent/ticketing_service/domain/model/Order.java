@@ -28,6 +28,8 @@ public class Order {
 
     private String status;
 
+    private BigDecimal platformFee;
+
     private LocalDateTime createdAt;
 
 }

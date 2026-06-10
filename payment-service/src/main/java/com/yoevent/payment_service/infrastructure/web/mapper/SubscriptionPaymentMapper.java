@@ -1,46 +1,40 @@
 package com.yoevent.payment_service.infrastructure.web.mapper;
 
+import com.yoevent.payment_service.domain.model.SubscriptionPayment;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentResponse;
-import com.yoevent.payment_service.infrastructure.persistence.entity.SubscriptionPayment;
-import java.time.LocalDateTime;
 
+import java.time.LocalDateTime;
 
 public class SubscriptionPaymentMapper {
 
-    public static SubscriptionPayment toEntity(SubscriptionPaymentRequest dto) {
-        if (dto == null) {
-            return null;
-        }
-
+    public static SubscriptionPayment toDomain(SubscriptionPaymentRequest request) {
+        if (request == null) return null;
         return SubscriptionPayment.builder()
-                .tenantId(dto.getTenantId())
-                .planId(dto.getPlanId())
-                .amount(dto.getAmount())
-                .currency(dto.getCurrency() != null ? dto.getCurrency() : "USD")
-                .provider(dto.getProvider() != null ? dto.getProvider() : "stripe")
+                .tenantId(request.getTenantId())
+                .planId(request.getPlanId())
+                .amount(request.getAmount())
+                .currency(request.getCurrency() != null ? request.getCurrency() : "USD")
+                .provider(request.getProvider() != null ? request.getProvider() : "stripe")
                 .createdAt(LocalDateTime.now())
                 .status("PENDING")
                 .build();
     }
 
-    public static SubscriptionPaymentResponse toDto(SubscriptionPayment entity) {
-        if (entity == null) {
-            return null;
-        }
-
+    public static SubscriptionPaymentResponse toResponse(SubscriptionPayment domain) {
+        if (domain == null) return null;
         return SubscriptionPaymentResponse.builder()
-                .id(entity.getId())
-                .tenantId(entity.getTenantId())
-                .planId(entity.getPlanId())
-                .amount(entity.getAmount())
-                .currency(entity.getCurrency())
-                .provider(entity.getProvider())
-                .status(entity.getStatus())
-                .stripeSubscriptionId(entity.getStripeSubscriptionId())
-                .currentPeriodStart(entity.getCurrentPeriodStart())
-                .currentPeriodEnd(entity.getCurrentPeriodEnd())
-                .createdAt(entity.getCreatedAt())
+                .id(domain.getId())
+                .tenantId(domain.getTenantId())
+                .planId(domain.getPlanId())
+                .amount(domain.getAmount())
+                .currency(domain.getCurrency())
+                .provider(domain.getProvider())
+                .status(domain.getStatus())
+                .stripeSubscriptionId(domain.getStripeSubscriptionId())
+                .currentPeriodStart(domain.getCurrentPeriodStart())
+                .currentPeriodEnd(domain.getCurrentPeriodEnd())
+                .createdAt(domain.getCreatedAt())
                 .build();
     }
 }

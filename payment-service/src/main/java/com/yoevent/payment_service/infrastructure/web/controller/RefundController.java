@@ -1,47 +1,54 @@
 package com.yoevent.payment_service.infrastructure.web.controller;
 
+import com.yoevent.payment_service.domain.port.in.RefundUseCase;
 import com.yoevent.payment_service.infrastructure.web.dto.RefundRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.RefundResponse;
-import com.yoevent.payment_service.application.service.RefundService;
+import com.yoevent.payment_service.infrastructure.web.mapper.RefundMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.UUID;
-
-
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/refunds")
 @RequiredArgsConstructor
 public class RefundController {
 
-    private final RefundService service;
+    private final RefundUseCase refundUseCase;
 
     @GetMapping
     public ResponseEntity<List<RefundResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+        return ResponseEntity.ok(refundUseCase.findAll().stream()
+                .map(RefundMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RefundResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(service.findById(id));
+        return ResponseEntity.ok(RefundMapper.toResponse(refundUseCase.findById(id)));
     }
 
     @PostMapping
     public ResponseEntity<RefundResponse> create(@RequestBody RefundRequest request) {
-        return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                RefundMapper.toResponse(refundUseCase.save(
+                        request.getPaymentId(), request.getAmount(), request.getReason())),
+                HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<RefundResponse> update(@PathVariable UUID id, @RequestBody RefundRequest request) {
-        return ResponseEntity.ok(service.update(id, request));
+        return ResponseEntity.ok(RefundMapper.toResponse(
+                refundUseCase.update(id, RefundMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        service.deleteById(id);
+        refundUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

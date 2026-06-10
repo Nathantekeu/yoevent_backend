@@ -1,40 +1,39 @@
 package com.yoevent.payment_service.infrastructure.web.mapper;
 
+import com.yoevent.payment_service.domain.model.Payment;
 import com.yoevent.payment_service.infrastructure.web.dto.PaymentRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.PaymentResponse;
-import com.yoevent.payment_service.infrastructure.persistence.entity.Payment;
-
 
 public class PaymentMapper {
 
-    public static PaymentResponse toDto(Payment entity) {
-        if (entity == null) return null;
+    public static PaymentResponse toResponse(Payment domain) {
+        if (domain == null) return null;
         PaymentResponse dto = new PaymentResponse();
-        dto.setPaymentId(entity.getPaymentId());
-        dto.setOrderId(entity.getOrderId());
-        dto.setTenantId(entity.getTenantId());
-        dto.setAmount(entity.getAmount());
-        dto.setCurrency(entity.getCurrency());
-        dto.setMethod(entity.getMethod());
-        dto.setProvider(entity.getProvider());
-        dto.setProviderReference(entity.getProviderReference());
-        dto.setStatus(entity.getStatus());
-        dto.setPaidAt(entity.getPaidAt());
+        dto.setPaymentId(domain.getPaymentId());
+        dto.setOrderId(domain.getOrderId());
+        dto.setTenantId(domain.getTenantId());
+        dto.setAmount(domain.getAmount());
+        dto.setCurrency(domain.getCurrency());
+        dto.setMethod(domain.getMethod());
+        dto.setProvider(domain.getProvider());
+        dto.setProviderReference(domain.getProviderReference());
+        dto.setStatus(domain.getStatus());
+        dto.setPaidAt(domain.getPaidAt());
         return dto;
     }
 
-    public static Payment toEntity(PaymentRequest request) {
+    public static Payment toDomain(PaymentRequest request) {
         if (request == null) return null;
-        Payment entity = new Payment();
-        entity.setOrderId(request.getOrderId());
-        entity.setTenantId(request.getTenantId());
-        entity.setAmount(request.getAmount());
-        entity.setCurrency(request.getCurrency());
-        entity.setMethod(request.getMethod());
-        entity.setProvider(request.getProvider());
-        entity.setProviderReference(request.getProviderReference());
-        entity.setStatus(request.getStatus());
-        entity.setPaidAt(request.getPaidAt());
-        return entity;
+        return Payment.builder()
+                .orderId(request.getOrderId())
+                .tenantId(request.getTenantId())
+                .amount(request.getAmount())
+                .currency(request.getCurrency())
+                .method(request.getMethod())
+                .provider(request.getProvider())
+                .providerReference(request.getProviderReference())
+                .status(request.getStatus())
+                .paidAt(request.getPaidAt())
+                .build();
     }
 }

@@ -5,4 +5,10 @@ databaseChangeLog:
       file: db/changelog/db.changelog-002-saved-events.sql
   - include:
       file: db/changelog/db.changelog-003-postgis.sql
+  - include:
+      file: db/changelog/db.changelog-004-additions.sql
+  - include:
+      file: db/changelog/db.changelog-005-remediation.sql
+  - include:
+      file: db/changelog/db.changelog-006-outbox.sql
 

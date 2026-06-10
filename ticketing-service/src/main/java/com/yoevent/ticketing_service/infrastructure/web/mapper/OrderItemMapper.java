@@ -1,40 +1,41 @@
 package com.yoevent.ticketing_service.infrastructure.web.mapper;
 
+import com.yoevent.ticketing_service.domain.model.Order;
+import com.yoevent.ticketing_service.domain.model.OrderItem;
+import com.yoevent.ticketing_service.domain.model.TicketType;
 import com.yoevent.ticketing_service.infrastructure.web.dto.OrderItemRequest;
 import com.yoevent.ticketing_service.infrastructure.web.dto.OrderItemResponse;
-import com.yoevent.ticketing_service.infrastructure.persistence.entity.OrderItem;
-
 
 public class OrderItemMapper {
 
-    public static OrderItemResponse toDto(OrderItem entity) {
-        if (entity == null) return null;
+    public static OrderItemResponse toResponse(OrderItem domain) {
+        if (domain == null) return null;
         OrderItemResponse dto = new OrderItemResponse();
-        dto.setItemId(entity.getItemId());
-        dto.setOrderId(entity.getOrder() != null ? entity.getOrder().getOrderId() : null);
-        dto.setTicketTypeId(entity.getTicketType() != null ? entity.getTicketType().getTicketId() : null);
-        dto.setQuantity(entity.getQuantity());
-        dto.setUnitPrice(entity.getUnitPrice());
-        dto.setSubtotal(entity.getSubtotal());
+        dto.setItemId(domain.getItemId());
+        dto.setOrderId(domain.getOrder() != null ? domain.getOrder().getOrderId() : null);
+        dto.setTicketTypeId(domain.getTicketType() != null ? domain.getTicketType().getTicketId() : null);
+        dto.setQuantity(domain.getQuantity());
+        dto.setUnitPrice(domain.getUnitPrice());
+        dto.setSubtotal(domain.getSubtotal());
         return dto;
     }
 
-    public static OrderItem toEntity(OrderItemRequest request) {
+    public static OrderItem toDomain(OrderItemRequest request) {
         if (request == null) return null;
-        OrderItem entity = new OrderItem();
+        Order order = null;
         if (request.getOrderId() != null) {
-            com.yoevent.ticketing_service.infrastructure.persistence.entity.Order related = new com.yoevent.ticketing_service.infrastructure.persistence.entity.Order();
-            related.setOrderId(request.getOrderId());
-            entity.setOrder(related);
+            order = Order.builder().orderId(request.getOrderId()).build();
         }
+        TicketType ticketType = null;
         if (request.getTicketTypeId() != null) {
-            com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType related = new com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType();
-            related.setTicketId(request.getTicketTypeId());
-            entity.setTicketType(related);
+            ticketType = TicketType.builder().ticketId(request.getTicketTypeId()).build();
         }
-        entity.setQuantity(request.getQuantity());
-        entity.setUnitPrice(request.getUnitPrice());
-        entity.setSubtotal(request.getSubtotal());
-        return entity;
+        return OrderItem.builder()
+                .order(order)
+                .ticketType(ticketType)
+                .quantity(request.getQuantity())
+                .unitPrice(request.getUnitPrice())
+                .subtotal(request.getSubtotal())
+                .build();
     }
 }

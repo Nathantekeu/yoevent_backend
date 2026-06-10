@@ -1,11 +1,19 @@
 server:
   port: 8080
 
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+
 spring:
   config:
     import: "optional:dotenv:../.env"
   application:
     name: event-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   datasource:
     url: jdbc:postgresql://localhost:5433/event_db
     username: postgres
@@ -30,6 +38,18 @@ cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME:placeholder}
   api-key: ${CLOUDINARY_API_KEY:placeholder}
   api-secret: ${CLOUDINARY_API_SECRET:placeholder}
+
+services:
+  auth:
+    url: ${AUTH_SERVICE_URL:http://auth-service:8080}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
 
 springdoc:
   api-docs:

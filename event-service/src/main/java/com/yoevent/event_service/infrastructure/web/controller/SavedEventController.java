@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventResponse;
-import com.yoevent.event_service.application.service.SavedEventService;
+import com.yoevent.event_service.domain.port.in.SavedEventUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class SavedEventController {
 
-    private final SavedEventService service;
+    private final SavedEventUseCase service;
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<SavedEventResponse>> getByUserId(@PathVariable UUID userId) {

@@ -1,6 +1,7 @@
 package com.yoevent.auth_service.infrastructure.web.controller;
 
 import com.yoevent.auth_service.domain.port.in.TenantSettingsUseCase;
+import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.auth_service.infrastructure.exception.BadRequestException;
 import com.yoevent.auth_service.infrastructure.web.dto.TenantSettingsRequest;
 import com.yoevent.auth_service.infrastructure.web.dto.TenantSettingsResponse;
@@ -38,8 +39,15 @@ public class TenantSettingsController {
         return ResponseEntity.ok(TenantSettingsMapper.toResponse(tenantSettingsUseCase.findByCustomDomain(domain)));
     }
 
+    @GetMapping("/mine")
+    public ResponseEntity<TenantSettingsResponse> getMyTenantSettings() {
+        return ResponseEntity.ok(TenantSettingsMapper.toResponse(
+                tenantSettingsUseCase.findByTenantId(TenantGuard.currentTenantUuid())));
+    }
+
     @GetMapping("/by-tenant/{tenantId}")
     public ResponseEntity<TenantSettingsResponse> getByTenantId(@PathVariable UUID tenantId) {
+        TenantGuard.requireTenantAccess(tenantId);
         return ResponseEntity.ok(TenantSettingsMapper.toResponse(tenantSettingsUseCase.findByTenantId(tenantId)));
     }
 

@@ -1,9 +1,9 @@
 package com.yoevent.ticketing_service.application.service;
 
-import com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType;
-import com.yoevent.ticketing_service.infrastructure.persistence.repository.TicketTypeRepository;
-import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.ticketing_service.domain.model.TicketType;
+import com.yoevent.ticketing_service.domain.port.out.TicketTypeRepositoryPort;
 import com.yoevent.ticketing_service.infrastructure.exception.BadRequestException;
+import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -14,20 +14,13 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.UUID;
 
-/**
- * Service to manage ticket capacities using Redis atomic operations.
- * Prevents concurrent overselling of event tickets.
- *
- * @author Thomas Djotio Ndié
- * @since 2026-05-27
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class TicketCapacityService {
 
     private final StringRedisTemplate redisTemplate;
-    private final TicketTypeRepository ticketTypeRepository;
+    private final TicketTypeRepositoryPort ticketTypeRepository;
 
     private static final String CAPACITY_KEY_PREFIX = "ticket:capacity:";
 
@@ -51,14 +44,6 @@ public class TicketCapacityService {
             "    return 0\n" +
             "end";
 
-    /**
-     * Atomically check and reserve ticket capacity in Redis.
-     *
-     * @param ticketTypeId ID of the ticket type
-     * @param quantity number of tickets to reserve
-     * @throws ResourceNotFoundException if ticket type does not exist
-     * @throws BadRequestException if sale has not started, has ended, or capacity is insufficient
-     */
     public void reserveCapacity(UUID ticketTypeId, int quantity) {
         if (quantity <= 0) {
             throw new BadRequestException("Quantity must be greater than zero");
@@ -67,7 +52,6 @@ public class TicketCapacityService {
         TicketType ticketType = ticketTypeRepository.findById(ticketTypeId)
                 .orElseThrow(() -> new ResourceNotFoundException("TicketType not found with id: " + ticketTypeId));
 
-        // Validate ticket sale dates
         LocalDateTime now = LocalDateTime.now();
         if (ticketType.getSaleStart() != null && now.isBefore(ticketType.getSaleStart())) {
             throw new BadRequestException("Ticket sales have not started yet");
@@ -97,12 +81,6 @@ public class TicketCapacityService {
         log.info("Successfully reserved {} tickets for type {} in Redis", quantity, ticketTypeId);
     }
 
-    /**
-     * Release previously reserved capacity in Redis (e.g. if purchase fails or is cancelled).
-     *
-     * @param ticketTypeId ID of the ticket type
-     * @param quantity number of tickets to release
-     */
     public void releaseCapacity(UUID ticketTypeId, int quantity) {
         if (quantity <= 0) return;
 
@@ -115,11 +93,6 @@ public class TicketCapacityService {
         }
     }
 
-    /**
-     * Invalidate cached capacity in Redis (e.g. when ticket type capacity is updated).
-     *
-     * @param ticketTypeId ID of the ticket type
-     */
     public void invalidateCache(UUID ticketTypeId) {
         String key = CAPACITY_KEY_PREFIX + ticketTypeId;
         redisTemplate.delete(key);

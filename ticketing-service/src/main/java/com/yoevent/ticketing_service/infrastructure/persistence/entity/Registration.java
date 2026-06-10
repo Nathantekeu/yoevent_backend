@@ -55,4 +55,10 @@ public class Registration {
     @Column(name = "qr_code")
     private String qrCode;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+
 }

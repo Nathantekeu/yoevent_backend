@@ -68,10 +68,10 @@ services:
       - yoevent-network
 
   auth-service:
-    build: ./auth-service
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
     container_name: yoevent-auth-service
-    ports:
-      - "8081:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -88,13 +88,20 @@ services:
         condition: service_healthy
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
 
   event-service:
-    build: ./event-service
+    build:
+      context: .
+      dockerfile: event-service/Dockerfile
     container_name: yoevent-event-service
-    ports:
-      - "8082:8080"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
@@ -109,13 +116,20 @@ services:
         condition: service_healthy
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
 
   ticketing-service:
-    build: ./ticketing-service
+    build:
+      context: .
+      dockerfile: ticketing-service/Dockerfile
     container_name: yoevent-ticketing-service
-    ports:
-      - "8083:8080"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticketing_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
@@ -128,19 +142,29 @@ services:
         condition: service_healthy
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
 
   payment-service:
-    build: ./payment-service
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
     container_name: yoevent-payment-service
-    ports:
-      - "8084:8080"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+      CAMPAY_APP_USERNAME: ${CAMPAY_APP_USERNAME:-}
+      CAMPAY_APP_PASSWORD: ${CAMPAY_APP_PASSWORD:-}
+      CAMPAY_BASE_URL: ${CAMPAY_BASE_URL:-https://demo.campay.net/api}
     depends_on:
       postgres:
         condition: service_healthy
@@ -148,19 +172,28 @@ services:
         condition: service_healthy
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
 
   notification-service:
-    build: ./notification-service
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
     container_name: yoevent-notification-service
-    ports:
-      - "8085:8080"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
+      MAIL_FROM: ${MAIL_FROM:-noreply@yoevent.com}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     depends_on:
       postgres:
         condition: service_healthy
@@ -168,9 +201,17 @@ services:
         condition: service_healthy
     networks:
       - yoevent-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
 
   api-gateway:
-    build: ./api-gateway
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
     container_name: yoevent-api-gateway
     ports:
       - "8080:8080"
@@ -183,12 +224,18 @@ services:
       SEARCH_SERVICE_URL: http://search-service:8080
       JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
     depends_on:
-      - auth-service
-      - event-service
-      - ticketing-service
-      - payment-service
-      - notification-service
-      - search-service
+      auth-service:
+        condition: service_healthy
+      event-service:
+        condition: service_healthy
+      ticketing-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      search-service:
+        condition: service_started
     networks:
       - yoevent-network
 
@@ -200,7 +247,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
     networks:
       - yoevent-network
     healthcheck:
@@ -211,11 +258,12 @@ services:
       start_period: 40s
 
   search-service:
-    build: ./search-service
+    build:
+      context: .
+      dockerfile: search-service/Dockerfile
     container_name: yoevent-search-service
-    ports:
-      - "8086:8080"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
       ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:

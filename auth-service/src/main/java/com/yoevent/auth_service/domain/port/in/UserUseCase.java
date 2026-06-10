@@ -9,5 +9,7 @@ public interface UserUseCase {
     User findById(UUID id);
     User save(User user);
     User update(UUID id, User user);
+    User blockUser(UUID id);
+    User unblockUser(UUID id);
     void deleteById(UUID id);
 }

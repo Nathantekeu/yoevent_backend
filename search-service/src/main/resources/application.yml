@@ -16,6 +16,9 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+
 springdoc:
   api-docs:
     path: /api/v1/search/v3/api-docs

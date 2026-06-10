@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.EventCategoryRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventCategoryResponse;
-import com.yoevent.event_service.application.service.EventCategoryService;
+import com.yoevent.event_service.domain.port.in.EventCategoryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EventCategoryController {
 
-    private final EventCategoryService service;
+    private final EventCategoryUseCase service;
 
     @GetMapping
     public ResponseEntity<List<EventCategoryResponse>> getAll() {

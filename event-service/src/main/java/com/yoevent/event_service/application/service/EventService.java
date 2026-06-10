@@ -1,99 +1,107 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.event_service.domain.model.Event;
+import com.yoevent.event_service.domain.model.EventSchedule;
+import com.yoevent.event_service.domain.port.in.CloudinaryUseCase;
+import com.yoevent.event_service.domain.port.in.EventUseCase;
+import com.yoevent.event_service.domain.port.out.AuthServicePort;
+import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
+import com.yoevent.event_service.domain.port.out.EventScheduleRepositoryPort;
+import com.yoevent.event_service.domain.port.out.EventSectionRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.BadRequestException;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.entity.OutboxEvent;
+import com.yoevent.event_service.infrastructure.persistence.mapper.EventEntityMapper;
+import com.yoevent.event_service.infrastructure.persistence.repository.OutboxEventRepository;
+import com.yoevent.event_service.infrastructure.persistence.mapper.EventSectionEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.EventRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Event;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import com.yoevent.event_service.infrastructure.exception.UnauthorizedException;
 import com.yoevent.event_service.infrastructure.web.mapper.EventMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.EventRepository;
-import com.yoevent.event_service.infrastructure.config.TenantContext;
+import com.yoevent.event_service.infrastructure.web.mapper.EventSectionMapper;
+import com.yoevent.events.EventCancelledEvent;
+import com.yoevent.events.EventJsonMapper;
+import com.yoevent.events.EventLifecycleEvent;
+import com.yoevent.events.KafkaTopics;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * Service managing events lifecycle, publishing changes to Kafka for Search indexing.
- *
- * @author Thomas Djotio Ndié
- * @since 2026-05-27
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class EventService {
+public class EventService implements EventUseCase {
 
-    private final EventRepository repository;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final EventRepositoryPort repository;
+    private final EventScheduleRepositoryPort eventScheduleRepository;
+    private final EventSectionRepositoryPort eventSectionRepository;
+    private final CloudinaryUseCase cloudinaryUseCase;
+    private final OutboxEventRepository outboxRepository;
+    private final AuthServicePort authServicePort;
 
-    private static final String TOPIC = "event-lifecycle";
-
-    // Tier limits
-    private static final int FREE_MAX_EVENTS = 3;
-    private static final int BASIC_MAX_EVENTS = 20;
-
+    @Override
     public List<EventResponse> findAll() {
         return repository.findAll().stream()
-                .map(EventMapper::toDto)
+                .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
+    @Override
     public List<EventResponse> findByTenantId(UUID tenantId) {
         return repository.findByTenantId(tenantId).stream()
-                .map(EventMapper::toDto)
+                .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
+    @Override
     public EventResponse findById(UUID id) {
-        Event entity = repository.findById(id)
+        Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
-        return EventMapper.toDto(entity);
+        return mapToResponse(event);
     }
 
-    /**
-     * @param plan_tier comes from X-Plan-Tier gateway header (FREE, BASIC, PREMIUM)
-     */
+    @Override
     @Transactional
-    public EventResponse save(EventRequest request, String plan_tier) {
+    public EventResponse save(EventRequest request, String planTier) {
         assertTenantOwnership(request.getTenantId());
-        enforceTierLimits(request, plan_tier);
+        enforceTierLimits(request, planTier);
 
-        Event entity = EventMapper.toEntity(request);
-        entity.setCreatedAt(LocalDateTime.now());
-        EventResponse response = EventMapper.toDto(repository.save(entity));
+        Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
+        domain.setCreatedAt(LocalDateTime.now());
+        EventResponse response = mapToResponse(repository.save(domain));
 
         publishLifecycleEvent("CREATE", response);
-
         return response;
     }
 
+    @Override
     @Transactional
-    public EventResponse update(UUID id, EventRequest request, String plan_tier) {
+    public EventResponse update(UUID id, EventRequest request, String planTier) {
         repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
         assertTenantOwnership(request.getTenantId());
 
         if (Boolean.TRUE.equals(request.getIsPaid())) {
-            requireAtLeastBasic(plan_tier, "Paid events require BASIC or PREMIUM plan");
+            requireAtLeastBasic(planTier, "Paid events require BASIC or PREMIUM plan");
         }
 
-        Event updated_entity = EventMapper.toEntity(request);
-        updated_entity.setEventId(id);
-        EventResponse response = EventMapper.toDto(repository.save(updated_entity));
+        Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
+        domain.setEventId(id);
+        EventResponse response = mapToResponse(repository.save(domain));
 
         publishLifecycleEvent("UPDATE", response);
-
         return response;
     }
 
+    @Override
     @Transactional
     public EventResponse cancelEvent(UUID id) {
         Event event = repository.findById(id)
@@ -102,18 +110,18 @@ public class EventService {
         assertTenantOwnership(event.getTenantId());
 
         if ("CANCELLED".equals(event.getStatus())) {
-            throw new com.yoevent.event_service.infrastructure.exception.BadRequestException("Event is already cancelled");
+            throw new BadRequestException("Event is already cancelled");
         }
 
         event.setStatus("CANCELLED");
-        EventResponse response = EventMapper.toDto(repository.save(event));
+        EventResponse response = mapToResponse(repository.save(event));
 
         publishCancelledEvent(response);
         publishLifecycleEvent("UPDATE", response);
-
         return response;
     }
 
+    @Override
     @Transactional
     public void deleteById(UUID id) {
         Event event = repository.findById(id)
@@ -122,23 +130,65 @@ public class EventService {
         assertTenantOwnership(event.getTenantId());
         repository.deleteById(id);
 
-        publishLifecycleEvent("DELETE", EventMapper.toDto(event));
+        publishLifecycleEvent("DELETE", mapToResponse(event));
+    }
+
+    @Override
+    @Transactional
+    public String uploadCoverImage(UUID id, InputStream inputStream, String originalFilename) {
+        Event event = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found: " + id));
+
+        assertTenantOwnership(event.getTenantId());
+
+        String url = cloudinaryUseCase.upload(inputStream, originalFilename, "events/covers");
+        event.setCoverImage(url);
+        repository.save(event);
+        return url;
+    }
+
+    private EventResponse mapToResponse(Event event) {
+        if (event == null) {
+            return null;
+        }
+        EventResponse response = EventMapper.toDto(EventEntityMapper.toEntity(event));
+        if (event.getEventId() != null) {
+            List<EventSchedule> schedules = eventScheduleRepository.findByEventId(event.getEventId());
+            if (schedules != null && !schedules.isEmpty()) {
+                LocalDateTime minStart = null;
+                LocalDateTime maxEnd = null;
+                for (EventSchedule schedule : schedules) {
+                    if (schedule.getStartDatetime() != null
+                            && (minStart == null || schedule.getStartDatetime().isBefore(minStart))) {
+                        minStart = schedule.getStartDatetime();
+                    }
+                    if (schedule.getEndDatetime() != null
+                            && (maxEnd == null || schedule.getEndDatetime().isAfter(maxEnd))) {
+                        maxEnd = schedule.getEndDatetime();
+                    }
+                }
+                response.setStartDate(minStart);
+                response.setEndDate(maxEnd);
+            }
+            response.setSections(eventSectionRepository.findByEventId(event.getEventId()).stream()
+                    .map(section -> EventSectionMapper.toDto(EventSectionEntityMapper.toEntity(section)))
+                    .collect(Collectors.toList()));
+        }
+        return response;
     }
 
     private void publishLifecycleEvent(String action, EventResponse event) {
         try {
             log.info("Publishing event-lifecycle event: action={}, id={}", action, event.getEventId());
-            // Build a simple payload containing action and event details
-            String payload = String.format(
-                    "{\"action\":\"%s\", \"eventId\":\"%s\", \"tenantId\":\"%s\", \"title\":\"%s\", \"description\":\"%s\", \"isPaid\":%b}",
-                    action,
-                    event.getEventId(),
-                    event.getTenantId() != null ? event.getTenantId() : "",
-                    event.getTitle() != null ? event.getTitle().replace("\"", "\\\"") : "",
-                    event.getDescription() != null ? event.getDescription().replace("\"", "\\\"") : "",
-                    event.getIsPaid() != null ? event.getIsPaid() : false
-            );
-            kafkaTemplate.send(TOPIC, event.getEventId().toString(), payload);
+            EventLifecycleEvent payload = EventLifecycleEvent.builder()
+                    .action(action)
+                    .eventId(event.getEventId().toString())
+                    .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
+                    .title(event.getTitle())
+                    .description(event.getDescription())
+                    .isPaid(event.getIsPaid())
+                    .build();
+            enqueueOutbox(KafkaTopics.EVENT_LIFECYCLE, event.getEventId().toString(), EventJsonMapper.toJson(payload));
         } catch (Exception e) {
             log.error("Failed to publish event lifecycle Kafka event for event ID {}", event.getEventId(), e);
         }
@@ -147,59 +197,54 @@ public class EventService {
     private void publishCancelledEvent(EventResponse event) {
         try {
             log.info("Publishing event-cancelled for event: {}", event.getEventId());
-            String payload = String.format(
-                    "{\"eventId\":\"%s\", \"tenantId\":\"%s\", \"isPaid\":%b, \"title\":\"%s\"}",
-                    event.getEventId(),
-                    event.getTenantId() != null ? event.getTenantId() : "",
-                    event.getIsPaid() != null ? event.getIsPaid() : false,
-                    event.getTitle() != null ? event.getTitle().replace("\"", "\\\"") : ""
-            );
-            kafkaTemplate.send("event-cancelled", event.getEventId().toString(), payload);
+            EventCancelledEvent payload = EventCancelledEvent.builder()
+                    .eventId(event.getEventId().toString())
+                    .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
+                    .isPaid(event.getIsPaid())
+                    .title(event.getTitle())
+                    .build();
+            enqueueOutbox(KafkaTopics.EVENT_CANCELLED, event.getEventId().toString(), EventJsonMapper.toJson(payload));
         } catch (Exception e) {
             log.error("Failed to publish event-cancelled for event ID {}", event.getEventId(), e);
         }
     }
 
-    private void enforceTierLimits(EventRequest request, String plan_tier) {
-        String tier = plan_tier != null ? plan_tier.toUpperCase() : "FREE";
+    private void enforceTierLimits(EventRequest request, String planTier) {
+        String tier = planTier != null ? planTier.toUpperCase() : "FREE";
 
-        if ("FREE".equals(tier)) {
-            if (Boolean.TRUE.equals(request.getIsPaid())) {
-                throw new IllegalStateException("FREE plan cannot create paid events. Upgrade to BASIC or PREMIUM.");
-            }
-            if (request.getTenantId() != null) {
+        if ("FREE".equals(tier) && Boolean.TRUE.equals(request.getIsPaid())) {
+            throw new IllegalStateException("FREE plan cannot create paid events. Upgrade to BASIC or PREMIUM.");
+        }
+        if (request.getTenantId() != null) {
+            AuthServicePort.TenantLimits limits = authServicePort.getTenantLimits(request.getTenantId());
+            if (limits.maxEvents() != null) {
                 long current = repository.countByTenantId(request.getTenantId());
-                if (current >= FREE_MAX_EVENTS) {
+                if (current >= limits.maxEvents()) {
                     throw new IllegalStateException(
-                            "FREE plan is limited to " + FREE_MAX_EVENTS + " events. Upgrade to create more.");
-                }
-            }
-        } else if ("BASIC".equals(tier)) {
-            if (request.getTenantId() != null) {
-                long current = repository.countByTenantId(request.getTenantId());
-                if (current >= BASIC_MAX_EVENTS) {
-                    throw new IllegalStateException(
-                            "BASIC plan is limited to " + BASIC_MAX_EVENTS + " events. Upgrade to PREMIUM.");
+                            limits.planName() + " plan is limited to " + limits.maxEvents() + " events. Upgrade to create more.");
                 }
             }
         }
-        // PREMIUM: no limits
     }
 
-    private void requireAtLeastBasic(String plan_tier, String message) {
-        String tier = plan_tier != null ? plan_tier.toUpperCase() : "FREE";
+    private void requireAtLeastBasic(String planTier, String message) {
+        String tier = planTier != null ? planTier.toUpperCase() : "FREE";
         if ("FREE".equals(tier)) {
             throw new IllegalStateException(message);
         }
     }
 
     private void assertTenantOwnership(UUID requestedTenantId) {
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId == null || contextTenantId.isBlank()) {
-            return; // super-admin or internal call — allow
-        }
-        if (requestedTenantId == null || !contextTenantId.equals(requestedTenantId.toString())) {
-            throw new UnauthorizedException("You are not authorized to manage events for this tenant");
-        }
+        TenantGuard.requireTenantAccess(requestedTenantId);
+    }
+
+    private void enqueueOutbox(String topic, String key, String payload) {
+        outboxRepository.save(OutboxEvent.builder()
+                .topic(topic)
+                .messageKey(key)
+                .payload(payload)
+                .status("PENDING")
+                .createdAt(LocalDateTime.now())
+                .build());
     }
 }

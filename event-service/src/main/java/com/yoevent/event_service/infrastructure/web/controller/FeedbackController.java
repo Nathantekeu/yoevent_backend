@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackRequest;
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackResponse;
-import com.yoevent.event_service.application.service.FeedbackService;
+import com.yoevent.event_service.domain.port.in.FeedbackUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FeedbackController {
 
-    private final FeedbackService service;
+    private final FeedbackUseCase service;
 
     @GetMapping
     public ResponseEntity<List<FeedbackResponse>> getAll() {

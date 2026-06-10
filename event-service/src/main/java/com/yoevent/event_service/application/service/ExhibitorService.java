@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.ExhibitorUseCase;
+import com.yoevent.event_service.domain.port.out.ExhibitorRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.ExhibitorEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.ExhibitorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.ExhibitorResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Exhibitor;
 import com.yoevent.event_service.infrastructure.web.mapper.ExhibitorMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.ExhibitorRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class ExhibitorService {
+public class ExhibitorService implements ExhibitorUseCase {
 
-    private final ExhibitorRepository repository;
+    private final ExhibitorRepositoryPort repository;
 
+    @Override
     public List<ExhibitorResponse> findAll() {
         return repository.findAll().stream()
-                .map(ExhibitorMapper::toDto)
+                .map(d -> ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public ExhibitorResponse findById(UUID id) {
-        Exhibitor entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Exhibitor not found with id: " + id));
-        return ExhibitorMapper.toDto(entity);
     }
 
+    @Override
     public ExhibitorResponse save(ExhibitorRequest request) {
-        Exhibitor entity = ExhibitorMapper.toEntity(request);
-        Exhibitor saved_entity = repository.save(entity);
-        return ExhibitorMapper.toDto(saved_entity);
+        var domain = ExhibitorEntityMapper.toDomain(ExhibitorMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(saved));
     }
 
+    @Override
     public ExhibitorResponse update(UUID id, ExhibitorRequest request) {
-        Exhibitor existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Exhibitor not found with id: " + id));
-        
-        Exhibitor updated_entity = ExhibitorMapper.toEntity(request);
-        updated_entity.setExhibitorId(id);
-        // keep old createdAt etc.
-        
-        return ExhibitorMapper.toDto(repository.save(updated_entity));
+        var domain = ExhibitorEntityMapper.toDomain(ExhibitorMapper.toEntity(request));
+        domain.setExhibitorId(id);
+        return ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Exhibitor not found with id: " + id);

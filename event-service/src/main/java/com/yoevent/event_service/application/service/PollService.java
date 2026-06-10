@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.PollUseCase;
+import com.yoevent.event_service.domain.port.out.PollRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.PollEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.PollRequest;
 import com.yoevent.event_service.infrastructure.web.dto.PollResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Poll;
 import com.yoevent.event_service.infrastructure.web.mapper.PollMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.PollRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class PollService {
+public class PollService implements PollUseCase {
 
-    private final PollRepository repository;
+    private final PollRepositoryPort repository;
 
+    @Override
     public List<PollResponse> findAll() {
         return repository.findAll().stream()
-                .map(PollMapper::toDto)
+                .map(d -> PollMapper.toDto(PollEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public PollResponse findById(UUID id) {
-        Poll entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> PollMapper.toDto(PollEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Poll not found with id: " + id));
-        return PollMapper.toDto(entity);
     }
 
+    @Override
     public PollResponse save(PollRequest request) {
-        Poll entity = PollMapper.toEntity(request);
-        Poll saved_entity = repository.save(entity);
-        return PollMapper.toDto(saved_entity);
+        var domain = PollEntityMapper.toDomain(PollMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return PollMapper.toDto(PollEntityMapper.toEntity(saved));
     }
 
+    @Override
     public PollResponse update(UUID id, PollRequest request) {
-        Poll existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Poll not found with id: " + id));
-        
-        Poll updated_entity = PollMapper.toEntity(request);
-        updated_entity.setPollId(id);
-        // keep old createdAt etc.
-        
-        return PollMapper.toDto(repository.save(updated_entity));
+        var domain = PollEntityMapper.toDomain(PollMapper.toEntity(request));
+        domain.setPollId(id);
+        return PollMapper.toDto(PollEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Poll not found with id: " + id);

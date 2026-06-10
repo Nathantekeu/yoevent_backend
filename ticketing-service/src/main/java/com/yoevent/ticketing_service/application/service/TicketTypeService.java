@@ -1,64 +1,62 @@
 package com.yoevent.ticketing_service.application.service;
 
-import com.yoevent.ticketing_service.infrastructure.web.dto.TicketTypeRequest;
-import com.yoevent.ticketing_service.infrastructure.web.dto.TicketTypeResponse;
-import com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType;
-import com.yoevent.ticketing_service.infrastructure.web.mapper.TicketTypeMapper;
-import com.yoevent.ticketing_service.infrastructure.persistence.repository.TicketTypeRepository;
+import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.ticketing_service.domain.model.TicketType;
+import com.yoevent.ticketing_service.domain.port.in.TicketTypeUseCase;
+import com.yoevent.ticketing_service.domain.port.out.TicketTypeRepositoryPort;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
+
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
-/**
- * Service managing ticket types, coordinating with Redis capacity cache invalidation.
- *
- * @author Thomas Djotio Ndié
- * @since 2026-05-27
- */
 @Service
 @RequiredArgsConstructor
-public class TicketTypeService {
+public class TicketTypeService implements TicketTypeUseCase {
 
-    private final TicketTypeRepository repository;
+    private final TicketTypeRepositoryPort repository;
     private final TicketCapacityService ticketCapacityService;
 
-    public List<TicketTypeResponse> findAll() {
-        return repository.findAll().stream()
-                .map(TicketTypeMapper::toDto)
-                .collect(Collectors.toList());
+    @Override
+    public List<TicketType> findAll() {
+        return repository.findAll();
     }
 
-    public TicketTypeResponse findById(UUID id) {
-        TicketType entity = repository.findById(id)
+    @Override
+    public List<TicketType> findByEventId(UUID eventId) {
+        return repository.findByEventId(eventId);
+    }
+
+    @Override
+    public TicketType findById(UUID id) {
+        return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("TicketType not found with id: " + id));
-        return TicketTypeMapper.toDto(entity);
     }
 
+    @Override
     @Transactional
-    public TicketTypeResponse save(TicketTypeRequest request) {
-        TicketType entity = TicketTypeMapper.toEntity(request);
-        TicketType saved_entity = repository.save(entity);
-        ticketCapacityService.invalidateCache(saved_entity.getTicketId());
-        return TicketTypeMapper.toDto(saved_entity);
+    public TicketType save(TicketType ticketType) {
+        applyTenantContext(ticketType);
+        TicketType saved = repository.save(ticketType);
+        ticketCapacityService.invalidateCache(saved.getTicketId());
+        return saved;
     }
 
+    @Override
     @Transactional
-    public TicketTypeResponse update(UUID id, TicketTypeRequest request) {
+    public TicketType update(UUID id, TicketType ticketType) {
         repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("TicketType not found with id: " + id));
-        
-        TicketType updated_entity = TicketTypeMapper.toEntity(request);
-        updated_entity.setTicketId(id);
-        
-        TicketType saved = repository.save(updated_entity);
+        ticketType.setTicketId(id);
+        applyTenantContext(ticketType);
+        TicketType saved = repository.save(ticketType);
         ticketCapacityService.invalidateCache(id);
-        return TicketTypeMapper.toDto(saved);
+        return saved;
     }
 
+    @Override
     @Transactional
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
@@ -66,5 +64,12 @@ public class TicketTypeService {
         }
         repository.deleteById(id);
         ticketCapacityService.invalidateCache(id);
+    }
+
+    private void applyTenantContext(TicketType ticketType) {
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            ticketType.setTenantId(UUID.fromString(contextTenantId));
+        }
     }
 }

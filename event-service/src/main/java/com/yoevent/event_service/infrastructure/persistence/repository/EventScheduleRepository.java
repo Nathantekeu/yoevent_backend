@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 
+import java.util.List;
+
 @Repository
 public interface EventScheduleRepository extends JpaRepository<EventSchedule, UUID> {
+    List<EventSchedule> findByEvent_EventId(UUID eventId);
 }

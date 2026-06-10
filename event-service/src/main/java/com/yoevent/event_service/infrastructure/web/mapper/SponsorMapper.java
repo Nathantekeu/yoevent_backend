@@ -18,6 +18,10 @@ public class SponsorMapper {
         dto.setLogo(entity.getLogo());
         dto.setSponsorshipAmount(entity.getSponsorshipAmount());
         dto.setStatus(entity.getStatus());
+        dto.setContactName(entity.getContactName());
+        dto.setEmail(entity.getEmail());
+        dto.setPhone(entity.getPhone());
+        dto.setMessage(entity.getMessage());
         return dto;
     }
 
@@ -39,6 +43,10 @@ public class SponsorMapper {
         entity.setLogo(request.getLogo());
         entity.setSponsorshipAmount(request.getSponsorshipAmount());
         entity.setStatus(request.getStatus());
+        entity.setContactName(request.getContactName());
+        entity.setEmail(request.getEmail());
+        entity.setPhone(request.getPhone());
+        entity.setMessage(request.getMessage());
         return entity;
     }
 }

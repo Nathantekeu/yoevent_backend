@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/db.changelog-006-commission-settings.sql
   - include:
       file: db/changelog/db.changelog-007-stripe-connect.sql
+  - include:
+      file: db/changelog/db.changelog-008-payouts.sql
+  - include:
+      file: db/changelog/db.changelog-009-remediation.sql

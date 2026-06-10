@@ -1,8 +1,16 @@
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+
 spring:
   config:
     import: "optional:dotenv:../.env"
   application:
     name: payment-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   datasource:
     url: jdbc:postgresql://localhost:5433/payment_db
     username: postgres
@@ -29,6 +37,20 @@ stripe:
 services:
   auth:
     url: ${AUTH_SERVICE_URL:http://auth-service:8080}
+  ticketing:
+    url: ${TICKETING_SERVICE_URL:http://ticketing-service:8080}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      ticketing-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
 
 campay:
   app-username: ${CAMPAY_APP_USERNAME:}

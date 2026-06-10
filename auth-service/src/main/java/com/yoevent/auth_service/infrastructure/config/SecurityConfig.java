@@ -1,5 +1,6 @@
 package com.yoevent.auth_service.infrastructure.config;
 
+import com.yoevent.common.security.ResourceServerJwtConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,13 +26,22 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/v1/auth/**", "/actuator/**", "/error").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/subscriptionplans", "/api/v1/subscriptionplans/**").permitAll()
-                .requestMatchers("/api/v1/platform/**").hasAuthority("SCOPE_SUPER_ADMIN")
-                .anyRequest().authenticated()
-            )
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+            .authorizeHttpRequests(authz -> {
+                ResourceServerJwtConfigurer.permitSharedPublicEndpoints(authz);
+                authz.requestMatchers(HttpMethod.POST, "/api/v1/auth/upgrade-to-organizer").authenticated()
+                    .requestMatchers(
+                            "/api/v1/auth/v3/api-docs",
+                            "/api/v1/auth/v3/api-docs/**"
+                    ).permitAll()
+                    .requestMatchers("/api/v1/auth/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/subscriptionplans/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/tenants/by-slug/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/tenantsettingss/domain/**").permitAll()
+                    .requestMatchers("/api/v1/admin/**").hasAuthority("SCOPE_SUPER_ADMIN")
+                    .requestMatchers("/api/v1/platform/**").hasAuthority("SCOPE_SUPER_ADMIN")
+                    .anyRequest().authenticated();
+            });
+        ResourceServerJwtConfigurer.applyJwt(http);
         return http.build();
     }
 

@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.NetworkingUseCase;
+import com.yoevent.event_service.domain.port.out.NetworkingRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.NetworkingEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingRequest;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Networking;
 import com.yoevent.event_service.infrastructure.web.mapper.NetworkingMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.NetworkingRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class NetworkingService {
+public class NetworkingService implements NetworkingUseCase {
 
-    private final NetworkingRepository repository;
+    private final NetworkingRepositoryPort repository;
 
+    @Override
     public List<NetworkingResponse> findAll() {
         return repository.findAll().stream()
-                .map(NetworkingMapper::toDto)
+                .map(d -> NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public NetworkingResponse findById(UUID id) {
-        Networking entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Networking not found with id: " + id));
-        return NetworkingMapper.toDto(entity);
     }
 
+    @Override
     public NetworkingResponse save(NetworkingRequest request) {
-        Networking entity = NetworkingMapper.toEntity(request);
-        Networking saved_entity = repository.save(entity);
-        return NetworkingMapper.toDto(saved_entity);
+        var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(saved));
     }
 
+    @Override
     public NetworkingResponse update(UUID id, NetworkingRequest request) {
-        Networking existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Networking not found with id: " + id));
-        
-        Networking updated_entity = NetworkingMapper.toEntity(request);
-        updated_entity.setConnectionId(id);
-        // keep old createdAt etc.
-        
-        return NetworkingMapper.toDto(repository.save(updated_entity));
+        var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
+        domain.setConnectionId(id);
+        return NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Networking not found with id: " + id);

@@ -11,5 +11,7 @@ public interface TenantUseCase {
     Tenant save(Tenant tenant);
     Tenant update(UUID id, Tenant tenant);
     Tenant upgradeToOrganization(UUID id);
+    Tenant updatePlan(UUID id, UUID planId, String planName);
+    Tenant downgradeToFree(UUID id);
     void deleteById(UUID id);
 }

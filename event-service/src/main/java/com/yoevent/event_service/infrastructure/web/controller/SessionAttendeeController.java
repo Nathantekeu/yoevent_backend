@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.SessionAttendeeRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SessionAttendeeResponse;
-import com.yoevent.event_service.application.service.SessionAttendeeService;
+import com.yoevent.event_service.domain.port.in.SessionAttendeeUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class SessionAttendeeController {
 
-    private final SessionAttendeeService service;
+    private final SessionAttendeeUseCase service;
 
     @GetMapping
     public ResponseEntity<List<SessionAttendeeResponse>> getAll() {

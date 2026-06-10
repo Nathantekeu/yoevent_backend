@@ -1,42 +1,41 @@
 package com.yoevent.ticketing_service.infrastructure.web.mapper;
 
+import com.yoevent.ticketing_service.domain.model.TicketType;
 import com.yoevent.ticketing_service.infrastructure.web.dto.TicketTypeRequest;
 import com.yoevent.ticketing_service.infrastructure.web.dto.TicketTypeResponse;
-import com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType;
-
 
 public class TicketTypeMapper {
 
-    public static TicketTypeResponse toDto(TicketType entity) {
-        if (entity == null) return null;
+    public static TicketTypeResponse toResponse(TicketType domain) {
+        if (domain == null) return null;
         TicketTypeResponse dto = new TicketTypeResponse();
-        dto.setTicketId(entity.getTicketId());
-        dto.setEventId(entity.getEventId());
-        dto.setName(entity.getName());
-        dto.setDescription(entity.getDescription());
-        dto.setPrice(entity.getPrice());
-        dto.setCurrency(entity.getCurrency());
-        dto.setQuantityAvailable(entity.getQuantityAvailable());
-        dto.setQuantitySold(entity.getQuantitySold());
-        dto.setSaleStart(entity.getSaleStart());
-        dto.setSaleEnd(entity.getSaleEnd());
-        dto.setMaxPerOrder(entity.getMaxPerOrder());
+        dto.setTicketId(domain.getTicketId());
+        dto.setEventId(domain.getEventId());
+        dto.setName(domain.getName());
+        dto.setDescription(domain.getDescription());
+        dto.setPrice(domain.getPrice());
+        dto.setCurrency(domain.getCurrency());
+        dto.setQuantityAvailable(domain.getQuantityAvailable());
+        dto.setQuantitySold(domain.getQuantitySold());
+        dto.setSaleStart(domain.getSaleStart());
+        dto.setSaleEnd(domain.getSaleEnd());
+        dto.setMaxPerOrder(domain.getMaxPerOrder());
         return dto;
     }
 
-    public static TicketType toEntity(TicketTypeRequest request) {
+    public static TicketType toDomain(TicketTypeRequest request) {
         if (request == null) return null;
-        TicketType entity = new TicketType();
-        entity.setEventId(request.getEventId());
-        entity.setName(request.getName());
-        entity.setDescription(request.getDescription());
-        entity.setPrice(request.getPrice());
-        entity.setCurrency(request.getCurrency());
-        entity.setQuantityAvailable(request.getQuantityAvailable());
-        entity.setQuantitySold(request.getQuantitySold());
-        entity.setSaleStart(request.getSaleStart());
-        entity.setSaleEnd(request.getSaleEnd());
-        entity.setMaxPerOrder(request.getMaxPerOrder());
-        return entity;
+        return TicketType.builder()
+                .eventId(request.getEventId())
+                .name(request.getName())
+                .description(request.getDescription())
+                .price(request.getPrice())
+                .currency(request.getCurrency())
+                .quantityAvailable(request.getQuantityAvailable())
+                .quantitySold(request.getQuantitySold())
+                .saleStart(request.getSaleStart())
+                .saleEnd(request.getSaleEnd())
+                .maxPerOrder(request.getMaxPerOrder())
+                .build();
     }
 }

@@ -53,6 +53,22 @@ public class UserService implements UserUseCase {
     }
 
     @Override
+    public User blockUser(UUID id) {
+        User user = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        user.setStatus("BLOCKED");
+        return repository.save(user);
+    }
+
+    @Override
+    public User unblockUser(UUID id) {
+        User user = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        user.setStatus("ACTIVE");
+        return repository.save(user);
+    }
+
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("User not found with id: " + id);

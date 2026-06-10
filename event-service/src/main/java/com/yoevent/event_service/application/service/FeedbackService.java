@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.FeedbackUseCase;
+import com.yoevent.event_service.domain.port.out.FeedbackRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.FeedbackEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackRequest;
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Feedback;
 import com.yoevent.event_service.infrastructure.web.mapper.FeedbackMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.FeedbackRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class FeedbackService {
+public class FeedbackService implements FeedbackUseCase {
 
-    private final FeedbackRepository repository;
+    private final FeedbackRepositoryPort repository;
 
+    @Override
     public List<FeedbackResponse> findAll() {
         return repository.findAll().stream()
-                .map(FeedbackMapper::toDto)
+                .map(d -> FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public FeedbackResponse findById(UUID id) {
-        Feedback entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Feedback not found with id: " + id));
-        return FeedbackMapper.toDto(entity);
     }
 
+    @Override
     public FeedbackResponse save(FeedbackRequest request) {
-        Feedback entity = FeedbackMapper.toEntity(request);
-        Feedback saved_entity = repository.save(entity);
-        return FeedbackMapper.toDto(saved_entity);
+        var domain = FeedbackEntityMapper.toDomain(FeedbackMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(saved));
     }
 
+    @Override
     public FeedbackResponse update(UUID id, FeedbackRequest request) {
-        Feedback existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Feedback not found with id: " + id));
-        
-        Feedback updated_entity = FeedbackMapper.toEntity(request);
-        updated_entity.setFeedbackId(id);
-        // keep old createdAt etc.
-        
-        return FeedbackMapper.toDto(repository.save(updated_entity));
+        var domain = FeedbackEntityMapper.toDomain(FeedbackMapper.toEntity(request));
+        domain.setFeedbackId(id);
+        return FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Feedback not found with id: " + id);

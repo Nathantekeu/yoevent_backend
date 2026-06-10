@@ -1,21 +1,19 @@
 package com.yoevent.payment_service.domain.port.out;
 
 import com.yoevent.payment_service.domain.model.SubscriptionPayment;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Output port (SPI) for SubscriptionPayment persistence.
- * Implemented by the infrastructure adapter (SubscriptionPaymentRepositoryAdapter).
- */
 public interface SubscriptionPaymentRepositoryPort {
 
     Optional<SubscriptionPayment> findById(UUID id);
 
     List<SubscriptionPayment> findAll();
 
-    SubscriptionPayment save(SubscriptionPayment entity);
+    SubscriptionPayment save(SubscriptionPayment subscriptionPayment);
 
     void deleteById(UUID id);
 
@@ -24,4 +22,6 @@ public interface SubscriptionPaymentRepositoryPort {
     List<SubscriptionPayment> findByTenantId(UUID tenantId);
 
     Optional<SubscriptionPayment> findByStripeSubscriptionId(String stripeSubscriptionId);
+
+    List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, LocalDateTime now);
 }

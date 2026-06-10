@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.SessionUseCase;
+import com.yoevent.event_service.domain.port.out.SessionRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.SessionEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.SessionRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SessionResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Session;
 import com.yoevent.event_service.infrastructure.web.mapper.SessionMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.SessionRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class SessionService {
+public class SessionService implements SessionUseCase {
 
-    private final SessionRepository repository;
+    private final SessionRepositoryPort repository;
 
+    @Override
     public List<SessionResponse> findAll() {
         return repository.findAll().stream()
-                .map(SessionMapper::toDto)
+                .map(d -> SessionMapper.toDto(SessionEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public SessionResponse findById(UUID id) {
-        Session entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> SessionMapper.toDto(SessionEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Session not found with id: " + id));
-        return SessionMapper.toDto(entity);
     }
 
+    @Override
     public SessionResponse save(SessionRequest request) {
-        Session entity = SessionMapper.toEntity(request);
-        Session saved_entity = repository.save(entity);
-        return SessionMapper.toDto(saved_entity);
+        var domain = SessionEntityMapper.toDomain(SessionMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return SessionMapper.toDto(SessionEntityMapper.toEntity(saved));
     }
 
+    @Override
     public SessionResponse update(UUID id, SessionRequest request) {
-        Session existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Session not found with id: " + id));
-        
-        Session updated_entity = SessionMapper.toEntity(request);
-        updated_entity.setSessionId(id);
-        // keep old createdAt etc.
-        
-        return SessionMapper.toDto(repository.save(updated_entity));
+        var domain = SessionEntityMapper.toDomain(SessionMapper.toEntity(request));
+        domain.setSessionId(id);
+        return SessionMapper.toDto(SessionEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Session not found with id: " + id);

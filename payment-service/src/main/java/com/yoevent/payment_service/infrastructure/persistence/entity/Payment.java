@@ -52,4 +52,26 @@ public class Payment {
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "event_id")
+    private UUID eventId;
+
+    @Column(name = "user_id")
+    private UUID userId;
+
+    @Column(name = "idempotency_key")
+    private String idempotencyKey;
+
+    @Column(name = "failure_reason")
+    private String failureReason;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
+
 }

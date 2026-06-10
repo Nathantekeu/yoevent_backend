@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.EventScheduleRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventScheduleResponse;
-import com.yoevent.event_service.application.service.EventScheduleService;
+import com.yoevent.event_service.domain.port.in.EventScheduleUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EventScheduleController {
 
-    private final EventScheduleService service;
+    private final EventScheduleUseCase service;
 
     @GetMapping
     public ResponseEntity<List<EventScheduleResponse>> getAll() {

@@ -43,4 +43,24 @@ public class Networking {
     @Column(name = "connected_at")
     private LocalDateTime connectedAt;
 
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "email")
+    private String email;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "role")
+    private String role;
+
+    @Column(name = "skills")
+    private String skills;
+
+    @Column(name = "availability")
+    private String availability;
+
+    @Column(name = "photo_url")
+    private String photoUrl;
 }

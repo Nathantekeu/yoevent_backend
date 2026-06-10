@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.EventSettingsUseCase;
+import com.yoevent.event_service.domain.port.out.EventSettingsRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.EventSettingsEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.EventSettingsRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventSettingsResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.EventSettings;
 import com.yoevent.event_service.infrastructure.web.mapper.EventSettingsMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.EventSettingsRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class EventSettingsService {
+public class EventSettingsService implements EventSettingsUseCase {
 
-    private final EventSettingsRepository repository;
+    private final EventSettingsRepositoryPort repository;
 
+    @Override
     public List<EventSettingsResponse> findAll() {
         return repository.findAll().stream()
-                .map(EventSettingsMapper::toDto)
+                .map(d -> EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public EventSettingsResponse findById(UUID id) {
-        EventSettings entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("EventSettings not found with id: " + id));
-        return EventSettingsMapper.toDto(entity);
     }
 
+    @Override
     public EventSettingsResponse save(EventSettingsRequest request) {
-        EventSettings entity = EventSettingsMapper.toEntity(request);
-        EventSettings saved_entity = repository.save(entity);
-        return EventSettingsMapper.toDto(saved_entity);
+        var domain = EventSettingsEntityMapper.toDomain(EventSettingsMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(saved));
     }
 
+    @Override
     public EventSettingsResponse update(UUID id, EventSettingsRequest request) {
-        EventSettings existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventSettings not found with id: " + id));
-        
-        EventSettings updated_entity = EventSettingsMapper.toEntity(request);
-        updated_entity.setSettingId(id);
-        // keep old createdAt etc.
-        
-        return EventSettingsMapper.toDto(repository.save(updated_entity));
+        var domain = EventSettingsEntityMapper.toDomain(EventSettingsMapper.toEntity(request));
+        domain.setSettingId(id);
+        return EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("EventSettings not found with id: " + id);

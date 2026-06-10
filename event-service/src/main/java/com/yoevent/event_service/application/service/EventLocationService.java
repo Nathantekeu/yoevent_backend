@@ -1,58 +1,110 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.model.EventLocation;
+import com.yoevent.event_service.domain.port.in.EventLocationUseCase;
+import com.yoevent.event_service.domain.port.out.EventLocationRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.EventLocationEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.EventLocationRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventLocationResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.EventLocation;
+import com.yoevent.event_service.infrastructure.web.dto.GeoSearchResult;
 import com.yoevent.event_service.infrastructure.web.mapper.EventLocationMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.EventLocationRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class EventLocationService {
+public class EventLocationService implements EventLocationUseCase {
 
-    private final EventLocationRepository repository;
+    private final EventLocationRepositoryPort repository;
 
+    @Override
     public List<EventLocationResponse> findAll() {
         return repository.findAll().stream()
-                .map(EventLocationMapper::toDto)
+                .map(location -> EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(location)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public EventLocationResponse findById(UUID id) {
-        EventLocation entity = repository.findById(id)
+        return repository.findById(id)
+                .map(location -> EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(location)))
                 .orElseThrow(() -> new ResourceNotFoundException("EventLocation not found with id: " + id));
-        return EventLocationMapper.toDto(entity);
     }
 
+    @Override
     public EventLocationResponse save(EventLocationRequest request) {
-        EventLocation entity = EventLocationMapper.toEntity(request);
-        EventLocation saved_entity = repository.save(entity);
-        return EventLocationMapper.toDto(saved_entity);
+        var domain = EventLocationEntityMapper.toDomain(EventLocationMapper.toEntity(request));
+        var saved = repository.save(domain);
+        syncGeoPointIfNeeded(saved);
+        return EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(saved));
     }
 
+    @Override
     public EventLocationResponse update(UUID id, EventLocationRequest request) {
-        EventLocation existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventLocation not found with id: " + id));
-        
-        EventLocation updated_entity = EventLocationMapper.toEntity(request);
-        updated_entity.setLocationId(id);
-        // keep old createdAt etc.
-        
-        return EventLocationMapper.toDto(repository.save(updated_entity));
+
+        var domain = EventLocationEntityMapper.toDomain(EventLocationMapper.toEntity(request));
+        domain.setLocationId(id);
+        var saved = repository.save(domain);
+        syncGeoPointIfNeeded(saved);
+        return EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(saved));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("EventLocation not found with id: " + id);
         }
         repository.deleteById(id);
+    }
+
+    @Override
+    public List<GeoSearchResult> searchNearby(double lat, double lon, double radiusKm) {
+        double radiusMeters = radiusKm * 1000.0;
+        return repository.findWithinRadius(lat, lon, radiusMeters).stream()
+                .map(location -> {
+                    double distKm = haversineKm(lat, lon,
+                            location.getLatitude() != null ? location.getLatitude() : 0,
+                            location.getLongitude() != null ? location.getLongitude() : 0);
+                    return GeoSearchResult.builder()
+                            .locationId(location.getLocationId())
+                            .eventId(location.getEvent() != null ? location.getEvent().getEventId() : null)
+                            .venueName(location.getVenueName())
+                            .address(location.getAddress())
+                            .city(location.getCity())
+                            .country(location.getCountry())
+                            .latitude(location.getLatitude())
+                            .longitude(location.getLongitude())
+                            .distanceKm(Math.round(distKm * 100.0) / 100.0)
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+    private void syncGeoPointIfNeeded(EventLocation location) {
+        if (location.getLocationId() != null
+                && location.getLatitude() != null
+                && location.getLongitude() != null) {
+            repository.syncGeoPoint(
+                    location.getLocationId(),
+                    location.getLatitude(),
+                    location.getLongitude());
+        }
+    }
+
+    private static double haversineKm(double lat1, double lon1, double lat2, double lon2) {
+        final double earthRadiusKm = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 }

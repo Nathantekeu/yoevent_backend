@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.EventAnalyticsUseCase;
+import com.yoevent.event_service.domain.port.out.EventAnalyticsRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.EventAnalyticsEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.EventAnalytics;
 import com.yoevent.event_service.infrastructure.web.mapper.EventAnalyticsMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.EventAnalyticsRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class EventAnalyticsService {
+public class EventAnalyticsService implements EventAnalyticsUseCase {
 
-    private final EventAnalyticsRepository repository;
+    private final EventAnalyticsRepositoryPort repository;
 
+    @Override
     public List<EventAnalyticsResponse> findAll() {
         return repository.findAll().stream()
-                .map(EventAnalyticsMapper::toDto)
+                .map(d -> EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public EventAnalyticsResponse findById(UUID id) {
-        EventAnalytics entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("EventAnalytics not found with id: " + id));
-        return EventAnalyticsMapper.toDto(entity);
     }
 
+    @Override
     public EventAnalyticsResponse save(EventAnalyticsRequest request) {
-        EventAnalytics entity = EventAnalyticsMapper.toEntity(request);
-        EventAnalytics saved_entity = repository.save(entity);
-        return EventAnalyticsMapper.toDto(saved_entity);
+        var domain = EventAnalyticsEntityMapper.toDomain(EventAnalyticsMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(saved));
     }
 
+    @Override
     public EventAnalyticsResponse update(UUID id, EventAnalyticsRequest request) {
-        EventAnalytics existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventAnalytics not found with id: " + id));
-        
-        EventAnalytics updated_entity = EventAnalyticsMapper.toEntity(request);
-        updated_entity.setAnalyticsId(id);
-        // keep old createdAt etc.
-        
-        return EventAnalyticsMapper.toDto(repository.save(updated_entity));
+        var domain = EventAnalyticsEntityMapper.toDomain(EventAnalyticsMapper.toEntity(request));
+        domain.setAnalyticsId(id);
+        return EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("EventAnalytics not found with id: " + id);

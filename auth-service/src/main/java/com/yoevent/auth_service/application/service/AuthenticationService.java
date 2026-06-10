@@ -222,6 +222,60 @@ public class AuthenticationService implements AuthUseCase {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public AuthResult downgradeToIndividual(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("User not found"));
+
+        UUID tenantId = user.getTenantId();
+        if (tenantId == null) {
+            throw new BadRequestException("User is not an organizer/tenant member");
+        }
+
+        // 1. Clear user tenantId
+        user.setTenantId(null);
+        userRepository.save(user);
+
+        // 2. Remove TENANT_OWNER role from this user
+        List<UserRole> existingRoles = userRoleRepository.findByUserId(userId);
+        existingRoles.stream()
+                .filter(ur -> "TENANT_OWNER".equals(ur.getRoleName()))
+                .forEach(userRoleRepository::delete);
+
+        // 3. Add ATTENDEE role to this user
+        Role attendeeRole = roleRepository.findByName("ATTENDEE").orElseGet(() ->
+                roleRepository.save(Role.builder()
+                        .name("ATTENDEE")
+                        .description("Normal user / Attendee")
+                        .level("USER")
+                        .tenantId(null)
+                        .build()));
+
+        userRoleRepository.save(UserRole.builder()
+                .userId(user.getUserId())
+                .roleId(attendeeRole.getRoleId())
+                .roleName(attendeeRole.getName())
+                .tenantId(null)
+                .assignedAt(LocalDateTime.now())
+                .build());
+
+        // 4. Delete TenantSettings and Tenant records
+        try {
+            tenantSettingsRepository.findByTenantId(tenantId)
+                    .ifPresent(settings -> tenantSettingsRepository.deleteById(settings.getSettingId()));
+        } catch (Exception e) {
+            // log error or ignore
+        }
+        try {
+            tenantRepository.deleteById(tenantId);
+        } catch (Exception e) {
+            // log error or ignore
+        }
+
+        return buildAuthResult(user);
+    }
+
     private String slugify(String name) {
         return name.toLowerCase()
                 .replaceAll("[^a-z0-9\\s-]", "")

@@ -20,4 +20,8 @@ public interface EventLocationRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+
+    List<EventLocation> findWithinRadius(double lat, double lon, double radiusMeters);
+
+    void syncGeoPoint(UUID locationId, double lat, double lon);
 }

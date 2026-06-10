@@ -45,4 +45,13 @@ public class EmailCampaign {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "sent_at")
+    private LocalDateTime sentAt;
+
+    @Column(name = "created_by")
+    private UUID createdBy;
+
 }

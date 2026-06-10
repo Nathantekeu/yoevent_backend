@@ -1,0 +1,3 @@
+com.yoevent.common.tenant.TenantAutoConfiguration
+com.yoevent.common.web.CorrelationIdAutoConfiguration
+com.yoevent.common.security.JwtDecoderAutoConfiguration

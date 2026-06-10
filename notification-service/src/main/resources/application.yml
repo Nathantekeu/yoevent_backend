@@ -1,8 +1,16 @@
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+
 spring:
   config:
     import: "optional:dotenv:../.env"
   application:
     name: notification-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   datasource:
     url: jdbc:postgresql://localhost:5433/notification_db
     username: postgres

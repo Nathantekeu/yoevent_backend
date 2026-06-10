@@ -20,4 +20,8 @@ public class SponsorRequest {
     private String logo;
     private BigDecimal sponsorshipAmount;
     private String status;
+    private String contactName;
+    private String email;
+    private String phone;
+    private String message;
 }

@@ -1,8 +1,16 @@
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+
 spring:
   config:
     import: "optional:dotenv:../.env"
   application:
     name: ticketing-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   datasource:
     url: jdbc:postgresql://localhost:5433/ticketing_db
     username: postgres
@@ -26,12 +34,28 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      repositories:
+        enabled: false
 
 services:
   payment:
     url: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
   auth:
     url: ${AUTH_SERVICE_URL:http://auth-service:8080}
+  event:
+    url: ${EVENT_SERVICE_URL:http://event-service:8080}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      payment-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
 
 
 springdoc:

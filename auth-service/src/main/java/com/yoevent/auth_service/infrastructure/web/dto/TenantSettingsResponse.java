@@ -29,4 +29,7 @@ public class TenantSettingsResponse {
     private String backgroundImageUrl;
     private String socialLinks;
     private String customCss;
+    private String payoutMomoNumber;
+    private String payoutMomoProvider;
+    private Boolean stripePayoutEnabled;
 }

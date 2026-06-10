@@ -45,4 +45,13 @@ public class Notification {
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
 
+    @Column(name = "channel")
+    private String channel;
+
+    @Column(name = "read_at")
+    private LocalDateTime readAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
 }

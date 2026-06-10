@@ -60,6 +60,17 @@ public class AuthController {
                 authUseCase.upgradeToOrganizer(userId, request.getWorkspaceName(), request.getType(), request.getPlanName())));
     }
 
+    @PostMapping("/downgrade-to-individual")
+    public ResponseEntity<AuthResponse> downgradeToIndividual(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) UUID userId) {
+        UUID finalUserId = userId != null ? userId : (jwt != null ? UUID.fromString(jwt.getSubject()) : null);
+        if (finalUserId == null) {
+            throw new com.yoevent.auth_service.infrastructure.exception.BadRequestException("User ID is required");
+        }
+        return ResponseEntity.ok(toResponse(authUseCase.downgradeToIndividual(finalUserId)));
+    }
+
     private AuthResponse toResponse(AuthResult result) {
         return AuthResponse.builder()
                 .token(result.getToken())

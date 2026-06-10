@@ -1,8 +1,10 @@
 package com.yoevent.auth_service.infrastructure.web.controller;
 
+import com.yoevent.auth_service.application.service.PlanLimitService;
 import com.yoevent.auth_service.domain.port.in.UserUseCase;
 import com.yoevent.auth_service.infrastructure.exception.BadRequestException;
 import com.yoevent.auth_service.infrastructure.persistence.repository.UserRepository;
+import com.yoevent.auth_service.infrastructure.web.dto.TenantLimitsResponse;
 import com.yoevent.auth_service.infrastructure.web.dto.UserRequest;
 import com.yoevent.auth_service.infrastructure.web.dto.UserResponse;
 import com.yoevent.auth_service.infrastructure.web.mapper.UserMapper;
@@ -21,10 +23,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserController {
 
-    private static final int BASIC_MAX_USERS = 5;
-
     private final UserUseCase userUseCase;
     private final UserRepository userRepository;
+    private final PlanLimitService planLimitService;
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAll() {
@@ -44,7 +45,8 @@ public class UserController {
 
         UUID tenantId = request.getTenantId();
         if (tenantId != null) {
-            String tier = planTier != null ? planTier.toUpperCase() : "FREE";
+            TenantLimitsResponse limits = planLimitService.getLimitsForTenant(tenantId);
+            String tier = limits.getPlanName() != null ? limits.getPlanName().toUpperCase() : "FREE";
 
             if ("FREE".equals(tier)) {
                 throw new BadRequestException(
@@ -52,9 +54,9 @@ public class UserController {
             }
 
             long current = userRepository.countByTenantId(tenantId);
-            if ("BASIC".equals(tier) && current >= BASIC_MAX_USERS) {
+            if (limits.getMaxUsers() != null && current >= limits.getMaxUsers()) {
                 throw new BadRequestException(
-                        "BASIC plan is limited to " + BASIC_MAX_USERS + " team members. Upgrade to PREMIUM.");
+                        tier + " plan is limited to " + limits.getMaxUsers() + " team members. Upgrade to continue.");
             }
         }
 
@@ -65,6 +67,16 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> update(@PathVariable UUID id, @RequestBody UserRequest request) {
         return ResponseEntity.ok(UserMapper.toResponse(userUseCase.update(id, UserMapper.toDomain(request))));
+    }
+
+    @PatchMapping("/{id}/block")
+    public ResponseEntity<UserResponse> block(@PathVariable UUID id) {
+        return ResponseEntity.ok(UserMapper.toResponse(userUseCase.blockUser(id)));
+    }
+
+    @PatchMapping("/{id}/unblock")
+    public ResponseEntity<UserResponse> unblock(@PathVariable UUID id) {
+        return ResponseEntity.ok(UserMapper.toResponse(userUseCase.unblockUser(id)));
     }
 
     @DeleteMapping("/{id}")

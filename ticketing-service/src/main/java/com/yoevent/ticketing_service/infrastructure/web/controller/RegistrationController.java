@@ -1,61 +1,76 @@
 package com.yoevent.ticketing_service.infrastructure.web.controller;
 
+import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.ticketing_service.domain.port.in.RegistrationUseCase;
 import com.yoevent.ticketing_service.infrastructure.web.dto.RegistrationRequest;
 import com.yoevent.ticketing_service.infrastructure.web.dto.RegistrationResponse;
-import com.yoevent.ticketing_service.application.service.RegistrationService;
+import com.yoevent.ticketing_service.infrastructure.web.mapper.RegistrationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.UUID;
-
-
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/registrations")
 @RequiredArgsConstructor
 public class RegistrationController {
 
-    private final RegistrationService service;
+    private final RegistrationUseCase registrationUseCase;
 
     @GetMapping
     public ResponseEntity<List<RegistrationResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+        return ResponseEntity.ok(registrationUseCase.findAll().stream()
+                .map(RegistrationMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(service.findById(id));
+        return ResponseEntity.ok(RegistrationMapper.toResponse(registrationUseCase.findById(id)));
     }
 
-    /** All registrations for a tenant — lets the admin see every attendee across all their events. */
-    @GetMapping("/tenant/{tenantId}")
-    public ResponseEntity<List<RegistrationResponse>> getByTenantId(@PathVariable UUID tenantId) {
-        return ResponseEntity.ok(service.findByTenantId(tenantId));
+    @GetMapping("/mine")
+    public ResponseEntity<List<RegistrationResponse>> getMyTenantRegistrations() {
+        return ResponseEntity.ok(registrationUseCase.findByTenantId(TenantGuard.currentTenantUuid()).stream()
+                .map(RegistrationMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
-    /** All registrations for a user — lets an attendee see every event they've registered for. */
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<RegistrationResponse>> getByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(service.findByUserId(userId));
+    @GetMapping("/me")
+    public ResponseEntity<List<RegistrationResponse>> getMyRegistrations() {
+        String userId = TenantContext.getUserId();
+        if (userId == null || userId.isBlank()) {
+            throw new com.yoevent.common.exception.TenantAccessDeniedException("User context is required");
+        }
+        return ResponseEntity.ok(registrationUseCase.findByUserId(UUID.fromString(userId)).stream()
+                .map(RegistrationMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
     @PostMapping
     public ResponseEntity<RegistrationResponse> create(
             @RequestBody RegistrationRequest request,
             @RequestHeader(value = "X-Plan-Tier", required = false) String planTier) {
-        return new ResponseEntity<>(service.save(request, planTier), HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                RegistrationMapper.toResponse(
+                        registrationUseCase.save(RegistrationMapper.toDomain(request), planTier)),
+                HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<RegistrationResponse> update(@PathVariable UUID id, @RequestBody RegistrationRequest request) {
-        return ResponseEntity.ok(service.update(id, request));
+        return ResponseEntity.ok(RegistrationMapper.toResponse(
+                registrationUseCase.update(id, RegistrationMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        service.deleteById(id);
+        registrationUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

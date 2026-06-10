@@ -16,10 +16,10 @@ import org.hibernate.annotations.Filter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Filter(name = "tenantFilter", condition = "tenant_id = :tenant_id")
+@Filter(name = "tenantFilter", condition = "event_tenant_id = :tenant_id")
 public class SavedEvent {
-    @Column(name = "tenant_id")
-    private UUID tenantId;
+    @Column(name = "event_tenant_id")
+    private UUID eventTenantId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -49,4 +49,20 @@ public class Order {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "idempotency_key")
+    private String idempotencyKey;
+
+    @Column(name = "payment_id")
+    private UUID paymentId;
+
+    @Column(name = "coupon_id")
+    private UUID couponId;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
+
 }

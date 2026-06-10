@@ -50,4 +50,15 @@ public class Sponsor {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "contact_name")
+    private String contactName;
+
+    @Column(name = "email")
+    private String email;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "message")
+    private String message;
 }

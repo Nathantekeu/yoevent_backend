@@ -28,4 +28,7 @@ public class EventResponse {
     private Boolean isPaid;
     private String currency;
     private LocalDateTime createdAt;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
+    private java.util.List<EventSectionResponse> sections;
 }

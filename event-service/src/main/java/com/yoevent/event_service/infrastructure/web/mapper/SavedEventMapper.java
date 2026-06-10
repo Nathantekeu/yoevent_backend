@@ -9,7 +9,7 @@ import com.yoevent.event_service.infrastructure.persistence.entity.Event;
 public class SavedEventMapper {
     public static SavedEvent toEntity(SavedEventRequest request, Event event) {
         return SavedEvent.builder()
-                .tenantId(request.getTenantId())
+                .eventTenantId(request.getTenantId())
                 .userId(request.getUserId())
                 .event(event)
                 .build();
@@ -18,7 +18,7 @@ public class SavedEventMapper {
     public static SavedEventResponse toDto(SavedEvent entity) {
         return SavedEventResponse.builder()
                 .id(entity.getId())
-                .tenantId(entity.getTenantId())
+                .tenantId(entity.getEventTenantId())
                 .userId(entity.getUserId())
                 .eventId(entity.getEvent() != null ? entity.getEvent().getEventId() : null)
                 .eventTitle(entity.getEvent() != null ? entity.getEvent().getTitle() : null)

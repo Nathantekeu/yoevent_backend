@@ -49,4 +49,7 @@ public class Coupon {
     @Column(name = "expiry_date")
     private LocalDateTime expiryDate;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
 }

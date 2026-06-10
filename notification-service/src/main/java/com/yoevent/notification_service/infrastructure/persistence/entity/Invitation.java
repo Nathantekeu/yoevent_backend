@@ -45,4 +45,10 @@ public class Invitation {
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "accepted_at")
+    private LocalDateTime acceptedAt;
+
 }

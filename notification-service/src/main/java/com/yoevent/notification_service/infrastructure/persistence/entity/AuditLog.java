@@ -45,4 +45,10 @@ public class AuditLog {
     @Column(name = "timestamp")
     private LocalDateTime timestamp;
 
+    @Column(name = "ip_address")
+    private String ipAddress;
+
+    @Column(name = "correlation_id")
+    private String correlationId;
+
 }

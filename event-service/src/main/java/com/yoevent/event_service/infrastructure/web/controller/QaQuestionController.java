@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.QaQuestionRequest;
 import com.yoevent.event_service.infrastructure.web.dto.QaQuestionResponse;
-import com.yoevent.event_service.application.service.QaQuestionService;
+import com.yoevent.event_service.domain.port.in.QaQuestionUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class QaQuestionController {
 
-    private final QaQuestionService service;
+    private final QaQuestionUseCase service;
 
     @GetMapping
     public ResponseEntity<List<QaQuestionResponse>> getAll() {

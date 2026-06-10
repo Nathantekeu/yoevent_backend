@@ -1,45 +1,45 @@
 package com.yoevent.ticketing_service.infrastructure.web.mapper;
 
+import com.yoevent.ticketing_service.domain.model.Registration;
+import com.yoevent.ticketing_service.domain.model.TicketType;
 import com.yoevent.ticketing_service.infrastructure.web.dto.RegistrationRequest;
 import com.yoevent.ticketing_service.infrastructure.web.dto.RegistrationResponse;
-import com.yoevent.ticketing_service.infrastructure.persistence.entity.Registration;
-
 
 public class RegistrationMapper {
 
-    public static RegistrationResponse toDto(Registration entity) {
-        if (entity == null) return null;
+    public static RegistrationResponse toResponse(Registration domain) {
+        if (domain == null) return null;
         RegistrationResponse dto = new RegistrationResponse();
-        dto.setRegistrationId(entity.getRegistrationId());
-        dto.setTenantId(entity.getTenantId());
-        dto.setEventId(entity.getEventId());
-        dto.setUserId(entity.getUserId());
-        dto.setTicketTypeId(entity.getTicketType() != null ? entity.getTicketType().getTicketId() : null);
-        dto.setStatus(entity.getStatus());
-        dto.setRegisteredAt(entity.getRegisteredAt());
-        dto.setConfirmationCode(entity.getConfirmationCode());
-        dto.setCheckedIn(entity.getCheckedIn());
-        dto.setCheckedInAt(entity.getCheckedInAt());
-        dto.setQrCode(entity.getQrCode());
+        dto.setRegistrationId(domain.getRegistrationId());
+        dto.setTenantId(domain.getTenantId());
+        dto.setEventId(domain.getEventId());
+        dto.setUserId(domain.getUserId());
+        dto.setTicketTypeId(domain.getTicketType() != null ? domain.getTicketType().getTicketId() : null);
+        dto.setStatus(domain.getStatus());
+        dto.setRegisteredAt(domain.getRegisteredAt());
+        dto.setConfirmationCode(domain.getConfirmationCode());
+        dto.setCheckedIn(domain.getCheckedIn());
+        dto.setCheckedInAt(domain.getCheckedInAt());
+        dto.setQrCode(domain.getQrCode());
         return dto;
     }
 
-    public static Registration toEntity(RegistrationRequest request) {
+    public static Registration toDomain(RegistrationRequest request) {
         if (request == null) return null;
-        Registration entity = new Registration();
-        entity.setEventId(request.getEventId());
-        entity.setUserId(request.getUserId());
+        TicketType ticketType = null;
         if (request.getTicketTypeId() != null) {
-            com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType related = new com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType();
-            related.setTicketId(request.getTicketTypeId());
-            entity.setTicketType(related);
+            ticketType = TicketType.builder().ticketId(request.getTicketTypeId()).build();
         }
-        entity.setStatus(request.getStatus());
-        entity.setRegisteredAt(request.getRegisteredAt());
-        entity.setConfirmationCode(request.getConfirmationCode());
-        entity.setCheckedIn(request.getCheckedIn());
-        entity.setCheckedInAt(request.getCheckedInAt());
-        entity.setQrCode(request.getQrCode());
-        return entity;
+        return Registration.builder()
+                .eventId(request.getEventId())
+                .userId(request.getUserId())
+                .ticketType(ticketType)
+                .status(request.getStatus())
+                .registeredAt(request.getRegisteredAt())
+                .confirmationCode(request.getConfirmationCode())
+                .checkedIn(request.getCheckedIn())
+                .checkedInAt(request.getCheckedInAt())
+                .qrCode(request.getQrCode())
+                .build();
     }
 }

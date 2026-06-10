@@ -1,6 +1,9 @@
 package com.yoevent.auth_service.infrastructure.web.controller;
 
+import com.yoevent.auth_service.application.service.PlanLimitService;
 import com.yoevent.auth_service.domain.port.in.TenantUseCase;
+import com.yoevent.auth_service.infrastructure.web.dto.TenantLimitsResponse;
+import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.auth_service.infrastructure.web.dto.TenantRequest;
 import com.yoevent.auth_service.infrastructure.web.dto.TenantResponse;
 import com.yoevent.auth_service.infrastructure.web.mapper.TenantMapper;
@@ -20,6 +23,18 @@ import java.util.stream.Collectors;
 public class TenantController {
 
     private final TenantUseCase tenantUseCase;
+    private final PlanLimitService planLimitService;
+
+    @GetMapping("/me/limits")
+    public ResponseEntity<TenantLimitsResponse> getMyLimits() {
+        return ResponseEntity.ok(planLimitService.getLimitsForTenant(TenantGuard.currentTenantUuid()));
+    }
+
+    @GetMapping("/{id}/limits")
+    public ResponseEntity<TenantLimitsResponse> getLimits(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(id);
+        return ResponseEntity.ok(planLimitService.getLimitsForTenant(id));
+    }
 
     @GetMapping
     public ResponseEntity<List<TenantResponse>> getAll() {
@@ -50,6 +65,21 @@ public class TenantController {
     @PatchMapping("/{id}/upgrade-to-organization")
     public ResponseEntity<TenantResponse> upgradeToOrganization(@PathVariable UUID id) {
         return ResponseEntity.ok(TenantMapper.toResponse(tenantUseCase.upgradeToOrganization(id)));
+    }
+
+    @RequestMapping(value = "/{id}/plan", method = {RequestMethod.POST, RequestMethod.PATCH})
+    public ResponseEntity<TenantResponse> updatePlan(
+            @PathVariable UUID id,
+            @RequestBody java.util.Map<String, String> body) {
+        String planIdStr = body.get("planId");
+        String planName = body.get("planName");
+        UUID planId = (planIdStr != null && !planIdStr.isBlank()) ? UUID.fromString(planIdStr) : null;
+        return ResponseEntity.ok(TenantMapper.toResponse(tenantUseCase.updatePlan(id, planId, planName)));
+    }
+
+    @RequestMapping(value = "/{id}/downgrade-to-free", method = {RequestMethod.POST, RequestMethod.PATCH})
+    public ResponseEntity<TenantResponse> downgradeToFree(@PathVariable UUID id) {
+        return ResponseEntity.ok(TenantMapper.toResponse(tenantUseCase.downgradeToFree(id)));
     }
 
     @DeleteMapping("/{id}")

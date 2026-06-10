@@ -1,37 +1,44 @@
 package com.yoevent.payment_service.infrastructure.web.controller;
 
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.payment_service.domain.port.in.SubscriptionPaymentUseCase;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentResponse;
-import com.yoevent.payment_service.application.service.SubscriptionPaymentService;
-import jakarta.validation.Valid;
+import com.yoevent.payment_service.infrastructure.web.mapper.SubscriptionPaymentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.UUID;
-
-
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/subscriptions")
 @RequiredArgsConstructor
 public class SubscriptionPaymentController {
 
-    private final SubscriptionPaymentService subscription_payment_service;
+    private final SubscriptionPaymentUseCase subscriptionPaymentUseCase;
 
-    @GetMapping("/tenant/{tenantId}")
-    public ResponseEntity<List<SubscriptionPaymentResponse>> getSubscriptionsByTenant(@PathVariable UUID tenantId) {
-        return ResponseEntity.ok(subscription_payment_service.findByTenantId(tenantId));
-    }
-
-    @PostMapping
-    public ResponseEntity<SubscriptionPaymentResponse> createSubscription(@Valid @RequestBody SubscriptionPaymentRequest request) {
-        return new ResponseEntity<>(subscription_payment_service.subscribe(request), HttpStatus.CREATED);
+    @GetMapping("/mine")
+    public ResponseEntity<List<SubscriptionPaymentResponse>> getMySubscriptions() {
+        return ResponseEntity.ok(subscriptionPaymentUseCase.findByTenantId(TenantGuard.currentTenantUuid()).stream()
+                .map(SubscriptionPaymentMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SubscriptionPaymentResponse> getSubscriptionById(@PathVariable UUID id) {
-        return ResponseEntity.ok(subscription_payment_service.findById(id));
+    public ResponseEntity<SubscriptionPaymentResponse> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(SubscriptionPaymentMapper.toResponse(subscriptionPaymentUseCase.findById(id)));
+    }
+
+    @PostMapping
+    public ResponseEntity<SubscriptionPaymentResponse> subscribe(@RequestBody SubscriptionPaymentRequest request) {
+        SubscriptionPaymentUseCase.SubscriptionResult result = subscriptionPaymentUseCase.subscribe(
+                SubscriptionPaymentMapper.toDomain(request), request.getPaymentMethodId());
+        SubscriptionPaymentResponse response = SubscriptionPaymentMapper.toResponse(result.subscriptionPayment());
+        response.setClientSecret(result.clientSecret());
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 }

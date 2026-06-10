@@ -72,6 +72,9 @@ public class JpaTenantSettingsRepositoryAdapter implements TenantSettingsReposit
                 .backgroundImageUrl(e.getBackgroundImageUrl())
                 .socialLinks(e.getSocialLinks())
                 .customCss(e.getCustomCss())
+                .payoutMomoNumber(e.getPayoutMomoNumber())
+                .payoutMomoProvider(e.getPayoutMomoProvider())
+                .stripePayoutEnabled(e.getStripePayoutEnabled())
                 .build();
     }
 
@@ -99,6 +102,9 @@ public class JpaTenantSettingsRepositoryAdapter implements TenantSettingsReposit
                 .backgroundImageUrl(d.getBackgroundImageUrl())
                 .socialLinks(d.getSocialLinks())
                 .customCss(d.getCustomCss())
+                .payoutMomoNumber(d.getPayoutMomoNumber())
+                .payoutMomoProvider(d.getPayoutMomoProvider())
+                .stripePayoutEnabled(d.getStripePayoutEnabled())
                 .build();
     }
 }

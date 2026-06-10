@@ -6,6 +6,11 @@ spring:
     import: "optional:dotenv:../.env"
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   cloud:
     gateway:
       server:
@@ -16,8 +21,7 @@ spring:
                 allowedOrigins:
                   - "http://localhost:3000"
                   - "http://192.168.137.1:3000"
-                  - "*"
-                  - "http://localhost:8080/swagger-ui.html"
+                  - "http://localhost:8080"
                   
                 allowedMethods: "*"
                 allowedHeaders: "*"
@@ -30,7 +34,7 @@ spring:
             - id: event-service
               uri: ${EVENT_SERVICE_URL:http://event-service:8080}
               predicates:
-                - Path=/api/v1/events/**,/api/v1/categories/**,/api/v1/eventcategorys/**,/api/v1/tracks/**,/api/v1/sessions/**,/api/v1/sponsorshippackages/**,/api/v1/sponsors/**,/api/v1/sessionspeakers/**,/api/v1/sessionattendees/**,/api/v1/qaquestions/**,/api/v1/poll-responses/**,/api/v1/polls/**,/api/v1/networkings/**,/api/v1/feedbacks/**,/api/v1/exhibitors/**,/api/v1/eventtypes/**,/api/v1/eventsettingss/**,/api/v1/eventschedules/**,/api/v1/eventlocations/**,/api/v1/eventanalyticss/**,/api/v1/announcements/**,/api/v1/saved-events/**
+                - Path=/api/v1/events/**,/api/v1/event-sections/**,/api/v1/categories/**,/api/v1/eventcategorys/**,/api/v1/tracks/**,/api/v1/sessions/**,/api/v1/sponsorshippackages/**,/api/v1/sponsors/**,/api/v1/sessionspeakers/**,/api/v1/sessionattendees/**,/api/v1/qaquestions/**,/api/v1/poll-responses/**,/api/v1/polls/**,/api/v1/networkings/**,/api/v1/feedbacks/**,/api/v1/exhibitors/**,/api/v1/eventtypes/**,/api/v1/eventsettingss/**,/api/v1/eventschedules/**,/api/v1/eventlocations/**,/api/v1/eventanalyticss/**,/api/v1/announcements/**,/api/v1/saved-events/**
                 
             - id: ticketing-service
               uri: ${TICKETING_SERVICE_URL:http://ticketing-service:8080}
@@ -40,7 +44,7 @@ spring:
             - id: payment-service
               uri: ${PAYMENT_SERVICE_URL:http://payment-service:8080}
               predicates:
-                - Path=/api/v1/payments/**,/api/v1/refunds/**
+                - Path=/api/v1/payments/**,/api/v1/refunds/**,/api/v1/subscriptions/**,/api/v1/platform/**
                 
             - id: notification-service
               uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
@@ -76,7 +80,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: health,info,gateway
   endpoint:
     gateway:
       enabled: true

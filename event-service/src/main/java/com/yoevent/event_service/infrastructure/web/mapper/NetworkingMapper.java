@@ -16,6 +16,13 @@ public class NetworkingMapper {
         dto.setUserId2(entity.getUserId2());
         dto.setStatus(entity.getStatus());
         dto.setConnectedAt(entity.getConnectedAt());
+        dto.setName(entity.getName());
+        dto.setEmail(entity.getEmail());
+        dto.setPhone(entity.getPhone());
+        dto.setRole(entity.getRole());
+        dto.setSkills(entity.getSkills());
+        dto.setAvailability(entity.getAvailability());
+        dto.setPhotoUrl(entity.getPhotoUrl());
         return dto;
     }
 
@@ -31,6 +38,13 @@ public class NetworkingMapper {
         entity.setUserId2(request.getUserId2());
         entity.setStatus(request.getStatus());
         entity.setConnectedAt(request.getConnectedAt());
+        entity.setName(request.getName());
+        entity.setEmail(request.getEmail());
+        entity.setPhone(request.getPhone());
+        entity.setRole(request.getRole());
+        entity.setSkills(request.getSkills());
+        entity.setAvailability(request.getAvailability());
+        entity.setPhotoUrl(request.getPhotoUrl());
         return entity;
     }
 }

@@ -7,16 +7,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Filter;
-
-
 @Entity
 @Table(name = "tenant")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Filter(name = "tenantFilter", condition = "tenant_id = :tenant_id")
 public class Tenant {
 
     @Id
@@ -38,13 +34,27 @@ public class Tenant {
     @Column(name = "slug", unique = true)
     private String slug;
 
-    /** Cloudinary URL for the tenant logo */
-    @Column(name = "logo")
-    private String logo;
+    @Column(name = "logo_url", length = 512)
+    private String logoUrl;
+
+    @Column(name = "logo_public_id")
+    private String logoPublicId;
 
     /** Cloudinary URL for the tenant banner/hero image */
-    @Column(name = "banner_url")
+    @Column(name = "banner_url", length = 512)
     private String bannerUrl;
+
+    @Column(name = "banner_public_id")
+    private String bannerPublicId;
+
+    @Column(name = "owner_user_id")
+    private UUID ownerUserId;
+
+    @Column(name = "contact_email")
+    private String contactEmail;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     @Column(name = "industry_type")
     private String industryType;

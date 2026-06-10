@@ -8,4 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface RefundRepository extends JpaRepository<Refund, UUID> {
+    java.util.List<Refund> findByTenantIdAndStatus(UUID tenantId, String status);
 }

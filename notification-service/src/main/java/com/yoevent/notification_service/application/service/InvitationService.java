@@ -1,11 +1,12 @@
 package com.yoevent.notification_service.application.service;
 
+import com.yoevent.notification_service.domain.model.Invitation;
+import com.yoevent.notification_service.domain.port.in.InvitationUseCase;
+import com.yoevent.notification_service.domain.port.out.InvitationRepositoryPort;
+import com.yoevent.notification_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.notification_service.infrastructure.web.dto.InvitationRequest;
 import com.yoevent.notification_service.infrastructure.web.dto.InvitationResponse;
-import com.yoevent.notification_service.infrastructure.persistence.entity.Invitation;
 import com.yoevent.notification_service.infrastructure.web.mapper.InvitationMapper;
-import com.yoevent.notification_service.infrastructure.persistence.repository.InvitationRepository;
-import com.yoevent.notification_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,9 +21,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class InvitationService {
+public class InvitationService implements InvitationUseCase {
 
-    private final InvitationRepository repository;
+    private final InvitationRepositoryPort repository;
     private final JavaMailSender mailSender;
 
     @Value("${mail.from:noreply@yoevent.com}")
@@ -31,38 +32,39 @@ public class InvitationService {
     @Value("${frontend.url:http://localhost:3000}")
     private String frontendUrl;
 
+    @Override
     public List<InvitationResponse> findAll() {
         return repository.findAll().stream()
                 .map(InvitationMapper::toDto)
                 .collect(Collectors.toList());
     }
 
+    @Override
     public InvitationResponse findById(UUID id) {
-        Invitation entity = repository.findById(id)
+        Invitation invitation = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found with id: " + id));
-        return InvitationMapper.toDto(entity);
+        return InvitationMapper.toDto(invitation);
     }
 
+    @Override
     public InvitationResponse save(InvitationRequest request) {
-        Invitation entity = InvitationMapper.toEntity(request);
-        Invitation saved = repository.save(entity);
-
-        // Send invitation email if a recipient address is present
+        Invitation saved = repository.save(InvitationMapper.toDomain(request));
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
             sendInvitationEmail(request);
         }
-
         return InvitationMapper.toDto(saved);
     }
 
+    @Override
     public InvitationResponse update(UUID id, InvitationRequest request) {
         repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found with id: " + id));
-        Invitation updated = InvitationMapper.toEntity(request);
+        Invitation updated = InvitationMapper.toDomain(request);
         updated.setInvitationId(id);
         return InvitationMapper.toDto(repository.save(updated));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Invitation not found with id: " + id);

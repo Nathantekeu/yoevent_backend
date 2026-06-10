@@ -1,54 +1,55 @@
 package com.yoevent.notification_service.application.service;
 
+import com.yoevent.notification_service.domain.model.EmailCampaign;
+import com.yoevent.notification_service.domain.port.in.EmailCampaignUseCase;
+import com.yoevent.notification_service.domain.port.out.EmailCampaignRepositoryPort;
+import com.yoevent.notification_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.notification_service.infrastructure.web.dto.EmailCampaignRequest;
 import com.yoevent.notification_service.infrastructure.web.dto.EmailCampaignResponse;
-import com.yoevent.notification_service.infrastructure.persistence.entity.EmailCampaign;
 import com.yoevent.notification_service.infrastructure.web.mapper.EmailCampaignMapper;
-import com.yoevent.notification_service.infrastructure.persistence.repository.EmailCampaignRepository;
-import com.yoevent.notification_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class EmailCampaignService {
+public class EmailCampaignService implements EmailCampaignUseCase {
 
-    private final EmailCampaignRepository repository;
+    private final EmailCampaignRepositoryPort repository;
 
+    @Override
     public List<EmailCampaignResponse> findAll() {
         return repository.findAll().stream()
                 .map(EmailCampaignMapper::toDto)
                 .collect(Collectors.toList());
     }
 
+    @Override
     public EmailCampaignResponse findById(UUID id) {
-        EmailCampaign entity = repository.findById(id)
+        EmailCampaign campaign = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EmailCampaign not found with id: " + id));
-        return EmailCampaignMapper.toDto(entity);
+        return EmailCampaignMapper.toDto(campaign);
     }
 
+    @Override
     public EmailCampaignResponse save(EmailCampaignRequest request) {
-        EmailCampaign entity = EmailCampaignMapper.toEntity(request);
-        EmailCampaign saved_entity = repository.save(entity);
-        return EmailCampaignMapper.toDto(saved_entity);
+        EmailCampaign saved = repository.save(EmailCampaignMapper.toDomain(request));
+        return EmailCampaignMapper.toDto(saved);
     }
 
+    @Override
     public EmailCampaignResponse update(UUID id, EmailCampaignRequest request) {
-        EmailCampaign existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EmailCampaign not found with id: " + id));
-        
-        EmailCampaign updated_entity = EmailCampaignMapper.toEntity(request);
-        updated_entity.setCampaignId(id);
-        // keep old created_at etc.
-        
-        return EmailCampaignMapper.toDto(repository.save(updated_entity));
+        EmailCampaign updated = EmailCampaignMapper.toDomain(request);
+        updated.setCampaignId(id);
+        return EmailCampaignMapper.toDto(repository.save(updated));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("EmailCampaign not found with id: " + id);

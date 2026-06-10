@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsResponse;
-import com.yoevent.event_service.application.service.EventAnalyticsService;
+import com.yoevent.event_service.domain.port.in.EventAnalyticsUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EventAnalyticsController {
 
-    private final EventAnalyticsService service;
+    private final EventAnalyticsUseCase service;
 
     @GetMapping
     public ResponseEntity<List<EventAnalyticsResponse>> getAll() {

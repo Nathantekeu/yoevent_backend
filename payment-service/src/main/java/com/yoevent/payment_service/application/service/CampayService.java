@@ -79,4 +79,26 @@ public class CampayService {
                 HttpMethod.GET, request, Map.class);
         return response.getBody() != null ? (Map<String, Object>) response.getBody() : Map.of();
     }
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> withdraw(String phone, BigDecimal amount, String currency, String externalRef, String description) {
+        String token = getToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(token);
+
+        Map<String, Object> body = Map.of(
+                "amount", amount.toBigInteger().toString(),
+                "currency", currency != null ? currency.toUpperCase() : "XAF",
+                "to", phone,
+                "description", description,
+                "external_reference", externalRef
+        );
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+        log.info("Sending Campay withdraw request to {}/withdraw/", baseUrl);
+        ResponseEntity<Map> response = restTemplate.exchange(
+                baseUrl + "/withdraw/", HttpMethod.POST, request, Map.class);
+        return response.getBody() != null ? (Map<String, Object>) response.getBody() : Map.of();
+    }
 }

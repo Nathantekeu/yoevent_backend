@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.SponsorshipPackageUseCase;
+import com.yoevent.event_service.domain.port.out.SponsorshipPackageRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.SponsorshipPackageEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorshipPackageRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorshipPackageResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.SponsorshipPackage;
 import com.yoevent.event_service.infrastructure.web.mapper.SponsorshipPackageMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.SponsorshipPackageRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class SponsorshipPackageService {
+public class SponsorshipPackageService implements SponsorshipPackageUseCase {
 
-    private final SponsorshipPackageRepository repository;
+    private final SponsorshipPackageRepositoryPort repository;
 
+    @Override
     public List<SponsorshipPackageResponse> findAll() {
         return repository.findAll().stream()
-                .map(SponsorshipPackageMapper::toDto)
+                .map(d -> SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public SponsorshipPackageResponse findById(UUID id) {
-        SponsorshipPackage entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("SponsorshipPackage not found with id: " + id));
-        return SponsorshipPackageMapper.toDto(entity);
     }
 
+    @Override
     public SponsorshipPackageResponse save(SponsorshipPackageRequest request) {
-        SponsorshipPackage entity = SponsorshipPackageMapper.toEntity(request);
-        SponsorshipPackage saved_entity = repository.save(entity);
-        return SponsorshipPackageMapper.toDto(saved_entity);
+        var domain = SponsorshipPackageEntityMapper.toDomain(SponsorshipPackageMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(saved));
     }
 
+    @Override
     public SponsorshipPackageResponse update(UUID id, SponsorshipPackageRequest request) {
-        SponsorshipPackage existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SponsorshipPackage not found with id: " + id));
-        
-        SponsorshipPackage updated_entity = SponsorshipPackageMapper.toEntity(request);
-        updated_entity.setPackageId(id);
-        // keep old createdAt etc.
-        
-        return SponsorshipPackageMapper.toDto(repository.save(updated_entity));
+        var domain = SponsorshipPackageEntityMapper.toDomain(SponsorshipPackageMapper.toEntity(request));
+        domain.setPackageId(id);
+        return SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("SponsorshipPackage not found with id: " + id);

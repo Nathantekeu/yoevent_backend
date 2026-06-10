@@ -1,5 +1,4 @@
 services:
-  # 1. API Gateway (Public Web Service)
   - type: web
     name: api-gateway
     env: docker
@@ -8,6 +7,8 @@ services:
     plan: starter
     healthCheckPath: /actuator/health
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: AUTH_SERVICE_URL
         value: http://auth-service:8080
       - key: EVENT_SERVICE_URL
@@ -18,8 +19,9 @@ services:
         value: http://payment-service:8080
       - key: NOTIFICATION_SERVICE_URL
         value: http://notification-service:8080
+      - key: SEARCH_SERVICE_URL
+        value: http://search-service:8080
 
-  # 2. Auth Service (Private Service)
   - type: pservice
     name: auth-service
     env: docker
@@ -27,22 +29,15 @@ services:
     dockerfilePath: auth-service/Dockerfile
     plan: starter
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: SPRING_DATASOURCE_URL
         fromDatabase:
-          name: yoevent-db
+          name: yoevent-auth-db
           property: connectionString
-      - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: yoevent-db
-          property: user
-      - key: SPRING_DATASOURCE_PASSWORD
-        fromDatabase:
-          name: yoevent-db
-          property: password
       - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
-        sync: false # Connect to external Kafka provider like Upstash
+        sync: false
 
-  # 3. Event Service (Private Service)
   - type: pservice
     name: event-service
     env: docker
@@ -50,14 +45,17 @@ services:
     dockerfilePath: event-service/Dockerfile
     plan: starter
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: SPRING_DATASOURCE_URL
         fromDatabase:
-          name: yoevent-db
+          name: yoevent-event-db
           property: connectionString
       - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
         sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://auth-service:8080
 
-  # 4. Ticketing Service (Private Service)
   - type: pservice
     name: ticketing-service
     env: docker
@@ -65,14 +63,19 @@ services:
     dockerfilePath: ticketing-service/Dockerfile
     plan: starter
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: SPRING_DATASOURCE_URL
         fromDatabase:
-          name: yoevent-db
+          name: yoevent-ticketing-db
           property: connectionString
       - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
         sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://auth-service:8080
+      - key: EVENT_SERVICE_URL
+        value: http://event-service:8080
 
-  # 5. Payment Service (Private Service)
   - type: pservice
     name: payment-service
     env: docker
@@ -80,14 +83,21 @@ services:
     dockerfilePath: payment-service/Dockerfile
     plan: starter
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: SPRING_DATASOURCE_URL
         fromDatabase:
-          name: yoevent-db
+          name: yoevent-payment-db
           property: connectionString
-      - key: STRIPE_SECRET_KEY
-        generateValue: true # Set this in Render Dashboard
+      - key: STRIPE_API_KEY
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://auth-service:8080
+      - key: TICKETING_SERVICE_URL
+        value: http://ticketing-service:8080
 
-  # 6. Notification Service (Private Service)
   - type: pservice
     name: notification-service
     env: docker
@@ -95,21 +105,44 @@ services:
     dockerfilePath: notification-service/Dockerfile
     plan: starter
     envVars:
+      - key: JWT_SECRET
+        sync: false
       - key: SPRING_DATASOURCE_URL
         fromDatabase:
-          name: yoevent-db
+          name: yoevent-notification-db
           property: connectionString
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: AUTH_SERVICE_URL
+        value: http://auth-service:8080
 
-# Managed PostgreSQL Database
-databases:
-  - name: yoevent-db
-    databaseName: yoevent
-    user: yoevent_user
+  - type: pservice
+    name: search-service
+    env: docker
+    dockerContext: .
+    dockerfilePath: search-service/Dockerfile
     plan: starter
+    envVars:
+      - key: JWT_SECRET
+        sync: false
+      - key: ELASTICSEARCH_URIS
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
 
-# Managed Redis
 databases:
-  - name: yoevent-redis
-    type: redis
+  - name: yoevent-auth-db
+    databaseName: auth_db
     plan: starter
-    ipAllowList: [] # Only allow internal access
+  - name: yoevent-event-db
+    databaseName: event_db
+    plan: starter
+  - name: yoevent-ticketing-db
+    databaseName: ticketing_db
+    plan: starter
+  - name: yoevent-payment-db
+    databaseName: payment_db
+    plan: starter
+  - name: yoevent-notification-db
+    databaseName: notification_db
+    plan: starter

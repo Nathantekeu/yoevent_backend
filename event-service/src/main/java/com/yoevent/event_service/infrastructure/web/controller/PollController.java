@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.PollRequest;
 import com.yoevent.event_service.infrastructure.web.dto.PollResponse;
-import com.yoevent.event_service.application.service.PollService;
+import com.yoevent.event_service.domain.port.in.PollUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PollController {
 
-    private final PollService service;
+    private final PollUseCase service;
 
     @GetMapping
     public ResponseEntity<List<PollResponse>> getAll() {

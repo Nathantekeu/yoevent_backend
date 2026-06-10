@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.SessionSpeakerUseCase;
+import com.yoevent.event_service.domain.port.out.SessionSpeakerRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.SessionSpeakerEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.SessionSpeakerRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SessionSpeakerResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.SessionSpeaker;
 import com.yoevent.event_service.infrastructure.web.mapper.SessionSpeakerMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.SessionSpeakerRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class SessionSpeakerService {
+public class SessionSpeakerService implements SessionSpeakerUseCase {
 
-    private final SessionSpeakerRepository repository;
+    private final SessionSpeakerRepositoryPort repository;
 
+    @Override
     public List<SessionSpeakerResponse> findAll() {
         return repository.findAll().stream()
-                .map(SessionSpeakerMapper::toDto)
+                .map(d -> SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public SessionSpeakerResponse findById(UUID id) {
-        SessionSpeaker entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("SessionSpeaker not found with id: " + id));
-        return SessionSpeakerMapper.toDto(entity);
     }
 
+    @Override
     public SessionSpeakerResponse save(SessionSpeakerRequest request) {
-        SessionSpeaker entity = SessionSpeakerMapper.toEntity(request);
-        SessionSpeaker saved_entity = repository.save(entity);
-        return SessionSpeakerMapper.toDto(saved_entity);
+        var domain = SessionSpeakerEntityMapper.toDomain(SessionSpeakerMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(saved));
     }
 
+    @Override
     public SessionSpeakerResponse update(UUID id, SessionSpeakerRequest request) {
-        SessionSpeaker existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SessionSpeaker not found with id: " + id));
-        
-        SessionSpeaker updated_entity = SessionSpeakerMapper.toEntity(request);
-        updated_entity.setId(id);
-        // keep old createdAt etc.
-        
-        return SessionSpeakerMapper.toDto(repository.save(updated_entity));
+        var domain = SessionSpeakerEntityMapper.toDomain(SessionSpeakerMapper.toEntity(request));
+        domain.setId(id);
+        return SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("SessionSpeaker not found with id: " + id);

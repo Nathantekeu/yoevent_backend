@@ -3,6 +3,11 @@ spring:
     import: "optional:dotenv:../.env"
   application:
     name: auth-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
   datasource:
     url: jdbc:postgresql://localhost:5433/auth_db
     username: postgres

@@ -27,6 +27,9 @@ public class TenantSettingsMapper {
                 .backgroundImageUrl(domain.getBackgroundImageUrl())
                 .socialLinks(domain.getSocialLinks())
                 .customCss(domain.getCustomCss())
+                .payoutMomoNumber(domain.getPayoutMomoNumber())
+                .payoutMomoProvider(domain.getPayoutMomoProvider())
+                .stripePayoutEnabled(domain.getStripePayoutEnabled())
                 .build();
     }
 
@@ -49,6 +52,9 @@ public class TenantSettingsMapper {
                 .backgroundImageUrl(request.getBackgroundImageUrl())
                 .socialLinks(request.getSocialLinks())
                 .customCss(request.getCustomCss())
+                .payoutMomoNumber(request.getPayoutMomoNumber())
+                .payoutMomoProvider(request.getPayoutMomoProvider())
+                .stripePayoutEnabled(request.getStripePayoutEnabled())
                 .build();
     }
 }

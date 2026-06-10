@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingRequest;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingResponse;
-import com.yoevent.event_service.application.service.NetworkingService;
+import com.yoevent.event_service.domain.port.in.NetworkingUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class NetworkingController {
 
-    private final NetworkingService service;
+    private final NetworkingUseCase service;
 
     @GetMapping
     public ResponseEntity<List<NetworkingResponse>> getAll() {

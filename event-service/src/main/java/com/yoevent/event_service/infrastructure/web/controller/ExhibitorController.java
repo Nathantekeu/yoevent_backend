@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.ExhibitorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.ExhibitorResponse;
-import com.yoevent.event_service.application.service.ExhibitorService;
+import com.yoevent.event_service.domain.port.in.ExhibitorUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ExhibitorController {
 
-    private final ExhibitorService service;
+    private final ExhibitorUseCase service;
 
     @GetMapping
     public ResponseEntity<List<ExhibitorResponse>> getAll() {

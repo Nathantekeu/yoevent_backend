@@ -58,4 +58,10 @@ public class TicketType {
     @Column(name = "max_per_order")
     private Integer maxPerOrder;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+
 }

@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementRequest;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementResponse;
-import com.yoevent.event_service.application.service.AnnouncementService;
+import com.yoevent.event_service.domain.port.in.AnnouncementUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AnnouncementController {
 
-    private final AnnouncementService service;
+    private final AnnouncementUseCase service;
 
     @GetMapping
     public ResponseEntity<List<AnnouncementResponse>> getAll() {

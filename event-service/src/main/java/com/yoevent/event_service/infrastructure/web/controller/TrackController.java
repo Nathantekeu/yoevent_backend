@@ -2,7 +2,7 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.infrastructure.web.dto.TrackRequest;
 import com.yoevent.event_service.infrastructure.web.dto.TrackResponse;
-import com.yoevent.event_service.application.service.TrackService;
+import com.yoevent.event_service.domain.port.in.TrackUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TrackController {
 
-    private final TrackService service;
+    private final TrackUseCase service;
 
     @GetMapping
     public ResponseEntity<List<TrackResponse>> getAll() {

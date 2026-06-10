@@ -1,54 +1,56 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.port.in.AnnouncementUseCase;
+import com.yoevent.event_service.domain.port.out.AnnouncementRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.infrastructure.persistence.mapper.AnnouncementEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementRequest;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementResponse;
-import com.yoevent.event_service.infrastructure.persistence.entity.Announcement;
 import com.yoevent.event_service.infrastructure.web.mapper.AnnouncementMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.AnnouncementRepository;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
-
 @Service
 @RequiredArgsConstructor
-public class AnnouncementService {
+public class AnnouncementService implements AnnouncementUseCase {
 
-    private final AnnouncementRepository repository;
+    private final AnnouncementRepositoryPort repository;
 
+    @Override
     public List<AnnouncementResponse> findAll() {
         return repository.findAll().stream()
-                .map(AnnouncementMapper::toDto)
+                .map(d -> AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
     }
 
+    @Override
     public AnnouncementResponse findById(UUID id) {
-        Announcement entity = repository.findById(id)
+        return repository.findById(id)
+                .map(d -> AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(d)))
                 .orElseThrow(() -> new ResourceNotFoundException("Announcement not found with id: " + id));
-        return AnnouncementMapper.toDto(entity);
     }
 
+    @Override
     public AnnouncementResponse save(AnnouncementRequest request) {
-        Announcement entity = AnnouncementMapper.toEntity(request);
-        Announcement saved_entity = repository.save(entity);
-        return AnnouncementMapper.toDto(saved_entity);
+        var domain = AnnouncementEntityMapper.toDomain(AnnouncementMapper.toEntity(request));
+        var saved = repository.save(domain);
+        return AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(saved));
     }
 
+    @Override
     public AnnouncementResponse update(UUID id, AnnouncementRequest request) {
-        Announcement existing = repository.findById(id)
+        repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Announcement not found with id: " + id));
-        
-        Announcement updated_entity = AnnouncementMapper.toEntity(request);
-        updated_entity.setAnnouncementId(id);
-        // keep old createdAt etc.
-        
-        return AnnouncementMapper.toDto(repository.save(updated_entity));
+        var domain = AnnouncementEntityMapper.toDomain(AnnouncementMapper.toEntity(request));
+        domain.setAnnouncementId(id);
+        return AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(repository.save(domain)));
     }
 
+    @Override
     public void deleteById(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Announcement not found with id: " + id);

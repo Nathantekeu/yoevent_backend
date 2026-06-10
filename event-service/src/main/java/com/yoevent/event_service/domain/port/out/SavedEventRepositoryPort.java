@@ -23,7 +23,9 @@ public interface SavedEventRepositoryPort {
 
     List<SavedEvent> findByUserId(UUID userId);
 
-    Optional<SavedEvent> findByUserIdAndEvent_EventId(UUID userId, UUID eventId);
+    Optional<SavedEvent> findByUserIdAndEventId(UUID userId, UUID eventId);
 
-    boolean existsByUserIdAndEvent_EventId(UUID userId, UUID eventId);
+    boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
+
+    void delete(SavedEvent savedEvent);
 }

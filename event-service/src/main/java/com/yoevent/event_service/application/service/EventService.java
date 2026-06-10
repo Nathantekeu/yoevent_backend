@@ -147,6 +147,12 @@ public class EventService implements EventUseCase {
         return url;
     }
 
+    @Override
+    @Transactional
+    public String uploadImage(InputStream inputStream, String originalFilename) {
+        return cloudinaryUseCase.upload(inputStream, originalFilename, "general");
+    }
+
     private EventResponse mapToResponse(Event event) {
         if (event == null) {
             return null;

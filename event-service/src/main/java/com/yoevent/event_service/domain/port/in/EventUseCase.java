@@ -15,4 +15,5 @@ public interface EventUseCase {
     EventResponse cancelEvent(UUID id);
     void deleteById(UUID id);
     String uploadCoverImage(UUID id, InputStream inputStream, String originalFilename);
+    String uploadImage(InputStream inputStream, String originalFilename);
 }

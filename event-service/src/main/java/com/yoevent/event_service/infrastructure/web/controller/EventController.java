@@ -78,4 +78,18 @@ public class EventController {
 
         return ResponseEntity.ok(Map.of("url", url));
     }
+
+    @PostMapping("/upload-image")
+    public ResponseEntity<Map<String, String>> uploadImage(
+            @RequestParam("file") MultipartFile file) {
+
+        String url;
+        try {
+            url = eventUseCase.uploadImage(file.getInputStream(), file.getOriginalFilename());
+        } catch (IOException e) {
+            throw new BadRequestException("Cannot read uploaded file: " + e.getMessage());
+        }
+
+        return ResponseEntity.ok(Map.of("url", url));
+    }
 }

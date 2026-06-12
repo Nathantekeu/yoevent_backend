@@ -34,10 +34,5 @@ jobs:
 
       - name: Build and Verify
         run: |
-          cd ${{ matrix.service }}
-          if [ -f mvnw ]; then
-            chmod +x mvnw
-            ./mvnw clean verify -DskipTests
-          else
-            mvn clean verify -DskipTests
-          fi
+          mvn -pl ${{ matrix.service }} -am clean verify -DskipTests
+

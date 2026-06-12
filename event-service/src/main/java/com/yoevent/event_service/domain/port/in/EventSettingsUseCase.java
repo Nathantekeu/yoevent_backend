@@ -7,8 +7,14 @@ import java.util.UUID;
 
 public interface EventSettingsUseCase {
     List<EventSettingsResponse> findAll();
+
     EventSettingsResponse findById(UUID id);
+
+    EventSettingsResponse findByEventId(UUID eventId);
+
     EventSettingsResponse save(EventSettingsRequest request);
+
     EventSettingsResponse update(UUID id, EventSettingsRequest request);
+
     void deleteById(UUID id);
 }

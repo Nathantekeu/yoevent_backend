@@ -20,4 +20,5 @@ public class ExhibitorResponse {
     private String boothNumber;
     private String website;
     private String status;
+    private UUID locationId;
 }

@@ -20,4 +20,7 @@ public interface RegistrationUseCase {
     Registration update(UUID id, Registration registration);
 
     void deleteById(UUID id);
+
+    Registration checkIn(UUID id);
+    List<Registration> findByLocationId(UUID locationId);
 }

@@ -11,4 +11,5 @@ public interface ExhibitorUseCase {
     ExhibitorResponse save(ExhibitorRequest request);
     ExhibitorResponse update(UUID id, ExhibitorRequest request);
     void deleteById(UUID id);
+    List<ExhibitorResponse> findByLocationId(UUID locationId);
 }

@@ -13,6 +13,8 @@ public interface EventSettingsRepositoryPort {
 
     Optional<EventSettings> findById(UUID id);
 
+    Optional<EventSettings> findByEventId(UUID eventId);
+
     List<EventSettings> findAll();
 
     EventSettings save(EventSettings entity);

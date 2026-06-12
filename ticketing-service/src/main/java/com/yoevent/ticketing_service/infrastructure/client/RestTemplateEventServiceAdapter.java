@@ -39,6 +39,22 @@ public class RestTemplateEventServiceAdapter implements EventServicePort {
         }
     }
 
+    @Override
+    public Optional<Boolean> isApprovalRequired(UUID eventId) {
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> settings = restTemplate.getForObject(
+                    eventServiceUrl + "/api/v1/eventsettingss/event/" + eventId, Map.class);
+            if (settings == null || settings.get("requireApproval") == null) {
+                return Optional.empty();
+            }
+            return Optional.of(Boolean.parseBoolean(settings.get("requireApproval").toString()));
+        } catch (Exception e) {
+            log.warn("Failed to fetch event settings for approval check on event {}: {}", eventId, e.getMessage());
+            return Optional.empty();
+        }
+    }
+
     private LocalDateTime parseDateTime(String str) {
         try {
             return LocalDateTime.parse(str);

@@ -22,4 +22,5 @@ public interface EventScheduleRepositoryPort {
     boolean existsById(UUID id);
 
     List<EventSchedule> findByEventId(UUID eventId);
+    List<EventSchedule> findByLocationId(UUID locationId);
 }

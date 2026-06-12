@@ -11,4 +11,5 @@ public interface TrackUseCase {
     TrackResponse save(TrackRequest request);
     TrackResponse update(UUID id, TrackRequest request);
     void deleteById(UUID id);
+    List<TrackResponse> findByLocationId(UUID locationId);
 }

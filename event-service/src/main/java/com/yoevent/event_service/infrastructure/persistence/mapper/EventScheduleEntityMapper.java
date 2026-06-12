@@ -17,6 +17,7 @@ public final class EventScheduleEntityMapper {
                 .endDatetime(e.getEndDatetime())
                 .timezone(e.getTimezone())
                 .recurrenceRule(e.getRecurrenceRule())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -30,6 +31,7 @@ public final class EventScheduleEntityMapper {
                 .endDatetime(d.getEndDatetime())
                 .timezone(d.getTimezone())
                 .recurrenceRule(d.getRecurrenceRule())
+                .locationId(d.getLocationId())
                 .build();
     }
 }

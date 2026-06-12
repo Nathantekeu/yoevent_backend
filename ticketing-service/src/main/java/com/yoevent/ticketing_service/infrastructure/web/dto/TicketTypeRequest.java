@@ -24,4 +24,5 @@ public class TicketTypeRequest {
     private LocalDateTime saleStart;
     private LocalDateTime saleEnd;
     private Integer maxPerOrder;
+    private UUID locationId;
 }

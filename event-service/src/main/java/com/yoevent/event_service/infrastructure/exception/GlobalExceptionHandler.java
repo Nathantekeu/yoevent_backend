@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.exception;
 
+import com.yoevent.event_service.application.exception.BadRequestException;
+import com.yoevent.event_service.application.exception.ResourceNotFoundException;
+import com.yoevent.event_service.application.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

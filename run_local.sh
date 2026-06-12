@@ -33,9 +33,9 @@ echo "Starting payment-service on port 8084..."
 SERVER_PORT=8084 mvn -pl payment-service spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx256m" > local_logs/payment-service.log 2>&1 &
 PAYMENT_PID=$!
 
-# echo "Starting notification-service on port 8085..."
-# SERVER_PORT=8085 mvn -pl notification-service spring-boot:run > local_logs/notification-service.log 2>&1 &
-# NOTIFICATION_PID=$!
+echo "Starting notification-service on port 8085..."
+SERVER_PORT=8085 mvn -pl notification-service spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx256m" > local_logs/notification-service.log 2>&1 &
+NOTIFICATION_PID=$!
 
 # echo "Starting search-service on port 8086..."
 # SERVER_PORT=8086 mvn -pl search-service spring-boot:run > local_logs/search-service.log 2>&1 &
@@ -62,6 +62,7 @@ echo "  auth-service:         port 8081 (PID: $AUTH_PID)"
 echo "  event-service:        port 8082 (PID: $EVENT_PID)"
 echo "  ticketing-service:    port 8083 (PID: $TICKETING_PID)"
 echo "  payment-service:      port 8084 (PID: $PAYMENT_PID)"
+echo "  notification-service: port 8085 (PID: $NOTIFICATION_PID)"
 echo "  api-gateway:          port 8080 (PID: $GATEWAY_PID)"
 echo "------------------------------------------------------------"
 echo "Logs are saved in 'local_logs/' directory (e.g. tail -f local_logs/api-gateway.log)."

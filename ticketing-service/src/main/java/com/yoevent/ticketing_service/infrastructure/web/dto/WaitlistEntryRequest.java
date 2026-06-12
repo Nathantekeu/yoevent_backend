@@ -1,4 +1,4 @@
-package com.yoevent.event_service.infrastructure.web.dto;
+package com.yoevent.ticketing_service.infrastructure.web.dto;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,12 +10,12 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EventSectionResponse {
-    private UUID sectionId;
+public class WaitlistEntryRequest {
     private UUID tenantId;
     private UUID eventId;
-    private String title;
-    private String imageUrl;
-    private String content;
-    private Integer displayOrder;
+    private UUID ticketTypeId;
+    private UUID userId;
+    private String email;
+    private String name;
+    private UUID locationId;
 }

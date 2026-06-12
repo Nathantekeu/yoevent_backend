@@ -9,14 +9,13 @@ import com.yoevent.event_service.domain.port.out.AuthServicePort;
 import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
 import com.yoevent.event_service.domain.port.out.EventScheduleRepositoryPort;
 import com.yoevent.event_service.domain.port.out.EventSectionRepositoryPort;
-import com.yoevent.event_service.infrastructure.exception.BadRequestException;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
-import com.yoevent.event_service.infrastructure.persistence.entity.OutboxEvent;
+import com.yoevent.event_service.domain.port.out.OutboxRepositoryPort;
+import com.yoevent.event_service.application.exception.BadRequestException;
+import com.yoevent.event_service.application.exception.ResourceNotFoundException;
 import com.yoevent.event_service.infrastructure.persistence.mapper.EventEntityMapper;
-import com.yoevent.event_service.infrastructure.persistence.repository.OutboxEventRepository;
 import com.yoevent.event_service.infrastructure.persistence.mapper.EventSectionEntityMapper;
-import com.yoevent.event_service.infrastructure.web.dto.EventRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventResponse;
+import com.yoevent.event_service.application.dto.EventRequest;
+import com.yoevent.event_service.application.dto.EventResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.EventMapper;
 import com.yoevent.event_service.infrastructure.web.mapper.EventSectionMapper;
 import com.yoevent.events.EventCancelledEvent;
@@ -43,7 +42,7 @@ public class EventService implements EventUseCase {
     private final EventScheduleRepositoryPort eventScheduleRepository;
     private final EventSectionRepositoryPort eventSectionRepository;
     private final CloudinaryUseCase cloudinaryUseCase;
-    private final OutboxEventRepository outboxRepository;
+    private final OutboxRepositoryPort outboxRepositoryPort;
     private final AuthServicePort authServicePort;
 
     @Override
@@ -74,6 +73,12 @@ public class EventService implements EventUseCase {
         enforceTierLimits(request, planTier);
 
         Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
+        if (domain.getStatus() == null || domain.getStatus().isBlank()) {
+            domain.setStatus("DRAFT");
+        }
+        if ("PUBLISHED".equalsIgnoreCase(domain.getStatus()) && domain.getPublishedAt() == null) {
+            domain.setPublishedAt(LocalDateTime.now());
+        }
         domain.setCreatedAt(LocalDateTime.now());
         EventResponse response = mapToResponse(repository.save(domain));
 
@@ -84,7 +89,7 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse update(UUID id, EventRequest request, String planTier) {
-        repository.findById(id)
+        Event existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
         assertTenantOwnership(request.getTenantId());
@@ -95,9 +100,41 @@ public class EventService implements EventUseCase {
 
         Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
         domain.setEventId(id);
+        domain.setCreatedAt(existing.getCreatedAt());
+        domain.setPublishedAt(existing.getPublishedAt());
+        if ("PUBLISHED".equalsIgnoreCase(domain.getStatus()) && domain.getPublishedAt() == null) {
+            domain.setPublishedAt(LocalDateTime.now());
+        }
+        domain.setUpdatedAt(LocalDateTime.now());
         EventResponse response = mapToResponse(repository.save(domain));
 
         publishLifecycleEvent("UPDATE", response);
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public EventResponse publishEvent(UUID id) {
+        Event event = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
+
+        assertTenantOwnership(event.getTenantId());
+
+        if ("CANCELLED".equalsIgnoreCase(event.getStatus())) {
+            throw new BadRequestException("Cancelled event cannot be published");
+        }
+        if ("PUBLISHED".equalsIgnoreCase(event.getStatus())) {
+            throw new BadRequestException("Event is already published");
+        }
+
+        event.setStatus("PUBLISHED");
+        if (event.getPublishedAt() == null) {
+            event.setPublishedAt(LocalDateTime.now());
+        }
+        event.setUpdatedAt(LocalDateTime.now());
+
+        EventResponse response = mapToResponse(repository.save(event));
+        publishLifecycleEvent("PUBLISH", response);
         return response;
     }
 
@@ -118,6 +155,34 @@ public class EventService implements EventUseCase {
 
         publishCancelledEvent(response);
         publishLifecycleEvent("UPDATE", response);
+        return response;
+    }
+
+    @Override
+    @Transactional
+    public EventResponse cloneEvent(UUID id) {
+        Event source = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
+
+        assertTenantOwnership(source.getTenantId());
+
+        Event clone = new Event();
+        clone.setTenantId(source.getTenantId());
+        clone.setOrganizerId(source.getOrganizerId());
+        clone.setTitle(source.getTitle() + " (Copy)");
+        clone.setDescription(source.getDescription());
+        clone.setStatus("DRAFT");
+        clone.setFormat(source.getFormat());
+        clone.setVisibility(source.getVisibility());
+        clone.setIsPaid(source.getIsPaid());
+        clone.setMaxCapacity(source.getMaxCapacity());
+        clone.setCurrency(source.getCurrency());
+        clone.setEventCategory(source.getEventCategory());
+        clone.setCoverImage(source.getCoverImage());
+        clone.setCreatedAt(LocalDateTime.now());
+
+        EventResponse response = mapToResponse(repository.save(clone));
+        publishLifecycleEvent("CREATE", response);
         return response;
     }
 
@@ -158,6 +223,8 @@ public class EventService implements EventUseCase {
             return null;
         }
         EventResponse response = EventMapper.toDto(EventEntityMapper.toEntity(event));
+        response.setUpdatedAt(event.getUpdatedAt());
+        response.setPublishedAt(event.getPublishedAt());
         if (event.getEventId() != null) {
             List<EventSchedule> schedules = eventScheduleRepository.findByEventId(event.getEventId());
             if (schedules != null && !schedules.isEmpty()) {
@@ -227,7 +294,8 @@ public class EventService implements EventUseCase {
                 long current = repository.countByTenantId(request.getTenantId());
                 if (current >= limits.maxEvents()) {
                     throw new IllegalStateException(
-                            limits.planName() + " plan is limited to " + limits.maxEvents() + " events. Upgrade to create more.");
+                            limits.planName() + " plan is limited to " + limits.maxEvents()
+                                    + " events. Upgrade to create more.");
                 }
             }
         }
@@ -245,12 +313,6 @@ public class EventService implements EventUseCase {
     }
 
     private void enqueueOutbox(String topic, String key, String payload) {
-        outboxRepository.save(OutboxEvent.builder()
-                .topic(topic)
-                .messageKey(key)
-                .payload(payload)
-                .status("PENDING")
-                .createdAt(LocalDateTime.now())
-                .build());
+        outboxRepositoryPort.enqueueEvent(topic, key, payload);
     }
 }

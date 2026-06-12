@@ -2,8 +2,7 @@ package com.yoevent.common.tenant;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Aspect;
 import org.hibernate.Session;
 
@@ -15,8 +14,10 @@ public class TenantFilterAspect {
     @PersistenceContext
     private EntityManager entityManager;
 
-    @Around("within(@org.springframework.web.bind.annotation.RestController *)")
-    public Object enableTenantFilter(ProceedingJoinPoint joinPoint) throws Throwable {
+    @Before("within(@org.springframework.web.bind.annotation.RestController *) || " +
+            "within(org.springframework.data.repository.Repository+) || " +
+            "@annotation(org.springframework.transaction.annotation.Transactional)")
+    public void enableTenantFilter() {
         if (!TenantContext.isSuperAdminBypass()) {
             String tenantId = TenantContext.getTenantId();
             if (tenantId != null && !tenantId.isBlank()) {
@@ -28,6 +29,5 @@ public class TenantFilterAspect {
                 }
             }
         }
-        return joinPoint.proceed();
     }
 }

@@ -20,4 +20,5 @@ public interface TrackRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+    List<Track> findByLocationId(UUID locationId);
 }

@@ -19,4 +19,5 @@ public class ExhibitorRequest {
     private String boothNumber;
     private String website;
     private String status;
+    private UUID locationId;
 }

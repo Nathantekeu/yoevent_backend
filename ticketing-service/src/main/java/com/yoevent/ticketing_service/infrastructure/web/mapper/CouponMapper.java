@@ -18,6 +18,7 @@ public class CouponMapper {
         dto.setMaxUses(domain.getMaxUses());
         dto.setUsedCount(domain.getUsedCount());
         dto.setExpiryDate(domain.getExpiryDate());
+        dto.setLocationId(domain.getLocationId());
         return dto;
     }
 
@@ -32,6 +33,7 @@ public class CouponMapper {
                 .maxUses(request.getMaxUses())
                 .usedCount(request.getUsedCount())
                 .expiryDate(request.getExpiryDate())
+                .locationId(request.getLocationId())
                 .build();
     }
 }

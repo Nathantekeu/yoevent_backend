@@ -47,4 +47,9 @@ public class CouponService implements CouponUseCase {
         }
         repository.deleteById(id);
     }
+
+    @Override
+    public List<Coupon> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId);
+    }
 }

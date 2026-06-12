@@ -14,6 +14,7 @@ public class SessionSpeakerMapper {
         dto.setSessionId(entity.getSession() != null ? entity.getSession().getSessionId() : null);
         dto.setSpeakerId(entity.getSpeakerId());
         dto.setRole(entity.getRole());
+        dto.setImageUrl(entity.getImageUrl());
         return dto;
     }
 
@@ -27,6 +28,7 @@ public class SessionSpeakerMapper {
         }
         entity.setSpeakerId(request.getSpeakerId());
         entity.setRole(request.getRole());
+        entity.setImageUrl(request.getImageUrl());
         return entity;
     }
 }

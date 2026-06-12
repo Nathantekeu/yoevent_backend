@@ -18,4 +18,5 @@ public class EventScheduleRequest {
     private LocalDateTime endDatetime;
     private String timezone;
     private String recurrenceRule;
+    private UUID locationId;
 }

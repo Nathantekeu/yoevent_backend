@@ -39,4 +39,7 @@ public class Track {
     @Column(name = "capacity")
     private Integer capacity;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
 }

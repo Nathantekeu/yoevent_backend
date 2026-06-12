@@ -24,4 +24,6 @@ public class Track {
 
     private Integer capacity;
 
+    private UUID locationId;
+
 }

@@ -11,4 +11,5 @@ import java.util.List;
 @Repository
 public interface EventScheduleRepository extends JpaRepository<EventSchedule, UUID> {
     List<EventSchedule> findByEvent_EventId(UUID eventId);
+    List<EventSchedule> findByLocationId(UUID locationId);
 }

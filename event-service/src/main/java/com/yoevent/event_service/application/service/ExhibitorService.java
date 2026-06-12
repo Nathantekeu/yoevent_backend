@@ -57,4 +57,11 @@ public class ExhibitorService implements ExhibitorUseCase {
         }
         repository.deleteById(id);
     }
+
+    @Override
+    public List<ExhibitorResponse> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(d -> ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(d)))
+                .collect(Collectors.toList());
+    }
 }

@@ -57,4 +57,11 @@ public class TrackService implements TrackUseCase {
         }
         repository.deleteById(id);
     }
+
+    @Override
+    public List<TrackResponse> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(d -> TrackMapper.toDto(TrackEntityMapper.toEntity(d)))
+                .collect(Collectors.toList());
+    }
 }

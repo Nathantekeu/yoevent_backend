@@ -38,4 +38,6 @@ public class TicketType {
 
     private Integer maxPerOrder;
 
+    private UUID locationId;
+
 }

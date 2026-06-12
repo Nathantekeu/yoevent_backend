@@ -21,6 +21,7 @@ public class RegistrationMapper {
         dto.setCheckedIn(domain.getCheckedIn());
         dto.setCheckedInAt(domain.getCheckedInAt());
         dto.setQrCode(domain.getQrCode());
+        dto.setLocationId(domain.getLocationId());
         return dto;
     }
 
@@ -40,6 +41,7 @@ public class RegistrationMapper {
                 .checkedIn(request.getCheckedIn())
                 .checkedInAt(request.getCheckedInAt())
                 .qrCode(request.getQrCode())
+                .locationId(request.getLocationId())
                 .build();
     }
 }

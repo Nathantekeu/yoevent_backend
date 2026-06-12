@@ -15,4 +15,5 @@ public class SessionSpeakerRequest {
     private UUID sessionId;
     private UUID speakerId;
     private String role;
+    private String imageUrl;
 }

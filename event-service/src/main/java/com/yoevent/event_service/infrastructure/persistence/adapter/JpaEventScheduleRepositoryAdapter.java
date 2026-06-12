@@ -49,4 +49,11 @@ public class JpaEventScheduleRepositoryAdapter implements EventScheduleRepositor
                 .map(EventScheduleEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<EventSchedule> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(EventScheduleEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

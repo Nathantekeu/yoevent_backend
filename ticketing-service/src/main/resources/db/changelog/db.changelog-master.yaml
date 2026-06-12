@@ -7,3 +7,8 @@ databaseChangeLog:
       file: db/changelog/db.changelog-003-platform-withdrawal.sql
   - include:
       file: db/changelog/db.changelog-004-remediation.sql
+  - include:
+      file: db/changelog/db.changelog-005-waitlist.sql
+  - include:
+      file: db/changelog/db.changelog-006-coupon-location.sql
+

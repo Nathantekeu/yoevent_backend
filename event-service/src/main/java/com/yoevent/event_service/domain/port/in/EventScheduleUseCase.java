@@ -11,4 +11,5 @@ public interface EventScheduleUseCase {
     EventScheduleResponse save(EventScheduleRequest request);
     EventScheduleResponse update(UUID id, EventScheduleRequest request);
     void deleteById(UUID id);
+    List<EventScheduleResponse> findByLocationId(UUID locationId);
 }

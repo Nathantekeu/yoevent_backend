@@ -19,15 +19,15 @@ public class TenantInterceptor implements HandlerInterceptor {
         String planTier = request.getHeader(PLAN_TIER_HEADER);
 
         boolean isSuperAdmin = roles != null && roles.contains("SUPER_ADMIN");
-        boolean isAdminEndpoint = request.getRequestURI().startsWith("/api/v1/admin/");
 
-        if (isSuperAdmin && isAdminEndpoint) {
+        if (isSuperAdmin) {
             TenantContext.setSuperAdminBypass(true);
         } else {
             TenantContext.setSuperAdminBypass(false);
-            if (tenantId != null && !tenantId.isBlank()) {
-                TenantContext.setTenantId(tenantId);
-            }
+        }
+        
+        if (tenantId != null && !tenantId.isBlank()) {
+            TenantContext.setTenantId(tenantId);
         }
 
         if (userId != null && !userId.isBlank()) {

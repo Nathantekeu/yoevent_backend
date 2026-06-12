@@ -15,6 +15,7 @@ public class TrackMapper {
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
         dto.setCapacity(entity.getCapacity());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -29,6 +30,7 @@ public class TrackMapper {
         entity.setName(request.getName());
         entity.setDescription(request.getDescription());
         entity.setCapacity(request.getCapacity());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

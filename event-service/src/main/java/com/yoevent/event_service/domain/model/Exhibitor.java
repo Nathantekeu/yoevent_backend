@@ -30,4 +30,6 @@ public class Exhibitor {
 
     private String status;
 
+    private UUID locationId;
+
 }

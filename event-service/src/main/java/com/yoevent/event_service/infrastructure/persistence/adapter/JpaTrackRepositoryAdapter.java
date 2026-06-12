@@ -42,4 +42,11 @@ public class JpaTrackRepositoryAdapter implements TrackRepositoryPort {
     public boolean existsById(UUID id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public List<Track> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(TrackEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

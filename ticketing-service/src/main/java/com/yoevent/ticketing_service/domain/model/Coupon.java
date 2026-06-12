@@ -32,4 +32,6 @@ public class Coupon {
 
     private LocalDateTime expiryDate;
 
+    private UUID locationId;
+
 }

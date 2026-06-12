@@ -39,4 +39,6 @@ public class Session {
 
     private String coverImage;
 
+    private UUID locationId;
+
 }

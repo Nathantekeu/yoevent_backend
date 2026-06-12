@@ -35,4 +35,6 @@ public class Registration {
 
     private String qrCode;
 
+    private UUID locationId;
+
 }

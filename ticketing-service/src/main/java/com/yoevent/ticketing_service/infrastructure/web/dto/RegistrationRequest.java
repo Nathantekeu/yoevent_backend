@@ -22,4 +22,5 @@ public class RegistrationRequest {
     private Boolean checkedIn;
     private LocalDateTime checkedInAt;
     private String qrCode;
+    private UUID locationId;
 }

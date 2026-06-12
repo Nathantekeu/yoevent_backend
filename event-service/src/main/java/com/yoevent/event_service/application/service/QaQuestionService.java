@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.QaQuestionUseCase;
 import com.yoevent.event_service.domain.port.out.QaQuestionRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,6 +38,8 @@ public class QaQuestionService implements QaQuestionUseCase {
     @Override
     public QaQuestionResponse save(QaQuestionRequest request) {
         var domain = QaQuestionEntityMapper.toDomain(QaQuestionMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         return QaQuestionMapper.toDto(QaQuestionEntityMapper.toEntity(saved));
     }
@@ -47,6 +50,8 @@ public class QaQuestionService implements QaQuestionUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("QaQuestion not found with id: " + id));
         var domain = QaQuestionEntityMapper.toDomain(QaQuestionMapper.toEntity(request));
         domain.setQuestionId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         return QaQuestionMapper.toDto(QaQuestionEntityMapper.toEntity(repository.save(domain)));
     }
 

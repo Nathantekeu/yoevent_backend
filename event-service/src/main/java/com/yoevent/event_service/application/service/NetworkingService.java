@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.NetworkingUseCase;
 import com.yoevent.event_service.domain.port.out.NetworkingRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,6 +38,8 @@ public class NetworkingService implements NetworkingUseCase {
     @Override
     public NetworkingResponse save(NetworkingRequest request) {
         var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         return NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(saved));
     }
@@ -47,6 +50,8 @@ public class NetworkingService implements NetworkingUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Networking not found with id: " + id));
         var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
         domain.setConnectionId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         return NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(repository.save(domain)));
     }
 

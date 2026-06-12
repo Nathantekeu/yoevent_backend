@@ -35,6 +35,13 @@ public class EventSettingsService implements EventSettingsUseCase {
     }
 
     @Override
+    public EventSettingsResponse findByEventId(UUID eventId) {
+        return repository.findByEventId(eventId)
+                .map(d -> EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(d)))
+                .orElseThrow(() -> new ResourceNotFoundException("EventSettings not found for event id: " + eventId));
+    }
+
+    @Override
     public EventSettingsResponse save(EventSettingsRequest request) {
         var domain = EventSettingsEntityMapper.toDomain(EventSettingsMapper.toEntity(request));
         var saved = repository.save(domain);

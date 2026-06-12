@@ -1,7 +1,7 @@
 package com.yoevent.event_service.domain.port.in;
 
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionResponse;
+import com.yoevent.event_service.application.dto.EventSectionRequest;
+import com.yoevent.event_service.application.dto.EventSectionResponse;
 
 import java.util.List;
 import java.util.UUID;

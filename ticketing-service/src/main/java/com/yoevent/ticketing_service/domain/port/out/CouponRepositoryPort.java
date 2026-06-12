@@ -20,4 +20,5 @@ public interface CouponRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+    List<Coupon> findByLocationId(UUID locationId);
 }

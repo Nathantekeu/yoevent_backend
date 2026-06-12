@@ -62,4 +62,7 @@ public class Session {
     @Column(name = "cover_image")
     private String coverImage;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
 }

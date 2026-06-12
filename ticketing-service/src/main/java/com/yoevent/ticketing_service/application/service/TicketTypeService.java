@@ -66,6 +66,11 @@ public class TicketTypeService implements TicketTypeUseCase {
         ticketCapacityService.invalidateCache(id);
     }
 
+    @Override
+    public List<TicketType> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId);
+    }
+
     private void applyTenantContext(TicketType ticketType) {
         String contextTenantId = TenantContext.getTenantId();
         if (contextTenantId != null && !contextTenantId.isBlank()) {

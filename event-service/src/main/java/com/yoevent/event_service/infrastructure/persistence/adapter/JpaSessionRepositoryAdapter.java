@@ -42,4 +42,11 @@ public class JpaSessionRepositoryAdapter implements SessionRepositoryPort {
     public boolean existsById(UUID id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public List<Session> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(SessionEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

@@ -39,6 +39,11 @@ public class TrackController {
         return ResponseEntity.ok(service.update(id, request));
     }
 
+    @GetMapping("/location/{locationId}")
+    public ResponseEntity<List<TrackResponse>> getByLocation(@PathVariable UUID locationId) {
+        return ResponseEntity.ok(service.findByLocationId(locationId));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteById(id);

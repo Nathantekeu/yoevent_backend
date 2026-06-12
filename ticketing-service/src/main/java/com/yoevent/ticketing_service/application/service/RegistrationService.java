@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -57,18 +58,21 @@ public class RegistrationService implements RegistrationUseCase {
     @Transactional
     public Registration save(Registration registration, String planTier) {
         UUID ticketTypeId = registration.getTicketType() != null
-                ? registration.getTicketType().getTicketId() : null;
+                ? registration.getTicketType().getTicketId()
+                : null;
         if (ticketTypeId == null) {
             throw new BadRequestException("Ticket type ID is required");
         }
 
         UUID eventId = registration.getEventId();
+        boolean requiresApproval = false;
         if (eventId != null) {
             eventServicePort.getEventEndDate(eventId).ifPresent(endDate -> {
                 if (endDate.isBefore(LocalDateTime.now())) {
                     throw new BadRequestException("Cannot purchase tickets for an event that has already ended");
                 }
             });
+            requiresApproval = eventServicePort.isApprovalRequired(eventId).orElse(false);
 
             UUID tenantId = registration.getTenantId();
             if (tenantId != null) {
@@ -82,6 +86,16 @@ public class RegistrationService implements RegistrationUseCase {
             }
         }
 
+        if (requiresApproval) {
+            registration.setStatus("PENDING_APPROVAL");
+        } else if (registration.getStatus() == null) {
+            registration.setStatus("CONFIRMED");
+        }
+
+        if (registration.getRegisteredAt() == null) {
+            registration.setRegisteredAt(LocalDateTime.now());
+        }
+
         ticketCapacityService.reserveCapacity(ticketTypeId, 1);
 
         try {
@@ -93,7 +107,9 @@ public class RegistrationService implements RegistrationUseCase {
 
             registration.setTicketType(ticketType);
             Registration saved = repository.save(registration);
-            publishRegistrationConfirmed(saved, ticketType);
+            if (!requiresApproval) {
+                publishRegistrationConfirmed(saved, ticketType);
+            }
             return saved;
         } catch (Exception e) {
             ticketCapacityService.releaseCapacity(ticketTypeId, 1);
@@ -132,6 +148,25 @@ public class RegistrationService implements RegistrationUseCase {
         }
 
         repository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public Registration checkIn(UUID id) {
+        Registration existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Registration not found with id: " + id));
+        if (Boolean.TRUE.equals(existing.getCheckedIn())) {
+            throw new BadRequestException("Registration already checked in");
+        }
+        existing.setCheckedIn(true);
+        existing.setCheckedInAt(LocalDateTime.now());
+        existing.setStatus("CHECKED_IN");
+        return repository.save(existing);
+    }
+
+    @Override
+    public List<Registration> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId);
     }
 
     private void publishRegistrationConfirmed(Registration reg, TicketType ticketType) {

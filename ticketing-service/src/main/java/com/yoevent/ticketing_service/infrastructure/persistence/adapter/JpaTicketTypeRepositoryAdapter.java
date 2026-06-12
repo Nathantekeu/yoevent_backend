@@ -61,6 +61,7 @@ public class JpaTicketTypeRepositoryAdapter implements TicketTypeRepositoryPort 
                 .saleStart(e.getSaleStart())
                 .saleEnd(e.getSaleEnd())
                 .maxPerOrder(e.getMaxPerOrder())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -78,6 +79,12 @@ public class JpaTicketTypeRepositoryAdapter implements TicketTypeRepositoryPort 
                 .saleStart(d.getSaleStart())
                 .saleEnd(d.getSaleEnd())
                 .maxPerOrder(d.getMaxPerOrder())
+                .locationId(d.getLocationId())
                 .build();
+    }
+
+    @Override
+    public List<TicketType> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream().map(this::toDomain).collect(Collectors.toList());
     }
 }

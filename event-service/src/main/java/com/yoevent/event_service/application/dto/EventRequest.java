@@ -1,0 +1,27 @@
+package com.yoevent.event_service.application.dto;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class EventRequest {
+    private UUID tenantId;
+    private UUID organizerId;
+    private UUID eventTypeId;
+    private UUID categoryId;
+    private String title;
+    private String description;
+    private String format;
+    private String status;
+    private String visibility;
+    private String coverImage;
+    private Integer maxCapacity;
+    private Boolean isPaid;
+    private String currency;
+}

@@ -19,4 +19,5 @@ public interface TicketTypeRepositoryPort {
     boolean existsById(UUID id);
 
     List<TicketType> findByEventId(UUID eventId);
+    List<TicketType> findByLocationId(UUID locationId);
 }

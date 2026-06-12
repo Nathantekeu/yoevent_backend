@@ -16,6 +16,7 @@ public class EventScheduleMapper {
         dto.setEndDatetime(entity.getEndDatetime());
         dto.setTimezone(entity.getTimezone());
         dto.setRecurrenceRule(entity.getRecurrenceRule());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -31,6 +32,7 @@ public class EventScheduleMapper {
         entity.setEndDatetime(request.getEndDatetime());
         entity.setTimezone(request.getTimezone());
         entity.setRecurrenceRule(request.getRecurrenceRule());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

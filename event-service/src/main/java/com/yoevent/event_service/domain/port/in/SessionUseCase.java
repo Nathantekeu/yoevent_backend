@@ -11,4 +11,5 @@ public interface SessionUseCase {
     SessionResponse save(SessionRequest request);
     SessionResponse update(UUID id, SessionRequest request);
     void deleteById(UUID id);
+    List<SessionResponse> findByLocationId(UUID locationId);
 }

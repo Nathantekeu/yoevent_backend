@@ -20,4 +20,5 @@ public interface ExhibitorRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+    List<Exhibitor> findByLocationId(UUID locationId);
 }

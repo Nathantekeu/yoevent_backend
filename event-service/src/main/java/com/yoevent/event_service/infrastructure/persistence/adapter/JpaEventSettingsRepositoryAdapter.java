@@ -24,6 +24,11 @@ public class JpaEventSettingsRepositoryAdapter implements EventSettingsRepositor
     }
 
     @Override
+    public Optional<EventSettings> findByEventId(UUID eventId) {
+        return repository.findByEventEventId(eventId).map(EventSettingsEntityMapper::toDomain);
+    }
+
+    @Override
     public List<EventSettings> findAll() {
         return repository.findAll().stream().map(EventSettingsEntityMapper::toDomain).collect(Collectors.toList());
     }

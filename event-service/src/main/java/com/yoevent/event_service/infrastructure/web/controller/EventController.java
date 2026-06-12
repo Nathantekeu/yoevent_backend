@@ -2,9 +2,9 @@ package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.event_service.domain.port.in.EventUseCase;
-import com.yoevent.event_service.infrastructure.exception.BadRequestException;
-import com.yoevent.event_service.infrastructure.web.dto.EventRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventResponse;
+import com.yoevent.event_service.application.exception.BadRequestException;
+import com.yoevent.event_service.application.dto.EventRequest;
+import com.yoevent.event_service.application.dto.EventResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,6 +56,16 @@ public class EventController {
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<EventResponse> cancel(@PathVariable UUID id) {
         return ResponseEntity.ok(eventUseCase.cancelEvent(id));
+    }
+
+    @PatchMapping("/{id}/publish")
+    public ResponseEntity<EventResponse> publish(@PathVariable UUID id) {
+        return ResponseEntity.ok(eventUseCase.publishEvent(id));
+    }
+
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<EventResponse> clone(@PathVariable UUID id) {
+        return new ResponseEntity<>(eventUseCase.cloneEvent(id), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/{id}")

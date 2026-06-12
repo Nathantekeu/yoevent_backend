@@ -10,12 +10,14 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EventSectionRequest {
-    private UUID sectionId;
-    private UUID tenantId;
+public class RoomRequest {
     private UUID eventId;
-    private String title;
-    private String imageUrl;
-    private String content;
-    private Integer displayOrder;
+    private UUID tenantId;
+    private UUID locationId;
+    private String name;
+    private Integer capacity;
+    private String description;
+    private String floor;
+    private String amenities;
+    private String status;
 }

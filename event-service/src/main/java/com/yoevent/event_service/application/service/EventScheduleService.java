@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventScheduleUseCase;
 import com.yoevent.event_service.domain.port.out.EventScheduleRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,6 +38,8 @@ public class EventScheduleService implements EventScheduleUseCase {
     @Override
     public EventScheduleResponse save(EventScheduleRequest request) {
         var domain = EventScheduleEntityMapper.toDomain(EventScheduleMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         return EventScheduleMapper.toDto(EventScheduleEntityMapper.toEntity(saved));
     }
@@ -47,6 +50,8 @@ public class EventScheduleService implements EventScheduleUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("EventSchedule not found with id: " + id));
         var domain = EventScheduleEntityMapper.toDomain(EventScheduleMapper.toEntity(request));
         domain.setScheduleId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         return EventScheduleMapper.toDto(EventScheduleEntityMapper.toEntity(repository.save(domain)));
     }
 
@@ -56,5 +61,12 @@ public class EventScheduleService implements EventScheduleUseCase {
             throw new ResourceNotFoundException("EventSchedule not found with id: " + id);
         }
         repository.deleteById(id);
+    }
+
+    @Override
+    public List<EventScheduleResponse> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(d -> EventScheduleMapper.toDto(EventScheduleEntityMapper.toEntity(d)))
+                .collect(Collectors.toList());
     }
 }

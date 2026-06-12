@@ -42,4 +42,11 @@ public class JpaExhibitorRepositoryAdapter implements ExhibitorRepositoryPort {
     public boolean existsById(UUID id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public List<Exhibitor> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(ExhibitorEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

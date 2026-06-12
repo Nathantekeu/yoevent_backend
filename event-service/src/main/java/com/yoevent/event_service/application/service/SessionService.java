@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.SessionUseCase;
 import com.yoevent.event_service.domain.port.out.SessionRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,6 +38,8 @@ public class SessionService implements SessionUseCase {
     @Override
     public SessionResponse save(SessionRequest request) {
         var domain = SessionEntityMapper.toDomain(SessionMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         return SessionMapper.toDto(SessionEntityMapper.toEntity(saved));
     }
@@ -47,6 +50,8 @@ public class SessionService implements SessionUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Session not found with id: " + id));
         var domain = SessionEntityMapper.toDomain(SessionMapper.toEntity(request));
         domain.setSessionId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         return SessionMapper.toDto(SessionEntityMapper.toEntity(repository.save(domain)));
     }
 
@@ -56,5 +61,12 @@ public class SessionService implements SessionUseCase {
             throw new ResourceNotFoundException("Session not found with id: " + id);
         }
         repository.deleteById(id);
+    }
+
+    @Override
+    public List<SessionResponse> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream()
+                .map(d -> SessionMapper.toDto(SessionEntityMapper.toEntity(d)))
+                .collect(Collectors.toList());
     }
 }

@@ -27,4 +27,6 @@ public class EventSchedule {
 
     private String recurrenceRule;
 
+    private UUID locationId;
+
 }

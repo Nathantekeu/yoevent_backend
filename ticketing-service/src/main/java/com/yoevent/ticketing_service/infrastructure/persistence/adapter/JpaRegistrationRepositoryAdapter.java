@@ -85,6 +85,7 @@ public class JpaRegistrationRepositoryAdapter implements RegistrationRepositoryP
                 .checkedIn(e.getCheckedIn())
                 .checkedInAt(e.getCheckedInAt())
                 .qrCode(e.getQrCode())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -115,6 +116,12 @@ public class JpaRegistrationRepositoryAdapter implements RegistrationRepositoryP
                 .checkedIn(d.getCheckedIn())
                 .checkedInAt(d.getCheckedInAt())
                 .qrCode(d.getQrCode())
+                .locationId(d.getLocationId())
                 .build();
+    }
+
+    @Override
+    public List<Registration> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream().map(this::toDomain).collect(Collectors.toList());
     }
 }

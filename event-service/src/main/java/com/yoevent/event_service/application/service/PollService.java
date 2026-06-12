@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.PollUseCase;
 import com.yoevent.event_service.domain.port.out.PollRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,6 +38,8 @@ public class PollService implements PollUseCase {
     @Override
     public PollResponse save(PollRequest request) {
         var domain = PollEntityMapper.toDomain(PollMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         return PollMapper.toDto(PollEntityMapper.toEntity(saved));
     }
@@ -47,6 +50,8 @@ public class PollService implements PollUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Poll not found with id: " + id));
         var domain = PollEntityMapper.toDomain(PollMapper.toEntity(request));
         domain.setPollId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         return PollMapper.toDto(PollEntityMapper.toEntity(repository.save(domain)));
     }
 

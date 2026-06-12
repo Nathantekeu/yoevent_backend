@@ -43,4 +43,7 @@ public class EventSchedule {
     @Column(name = "recurrence_rule")
     private String recurrenceRule;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
 }

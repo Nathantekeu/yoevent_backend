@@ -24,4 +24,5 @@ public class RegistrationResponse {
     private Boolean checkedIn;
     private LocalDateTime checkedInAt;
     private String qrCode;
+    private UUID locationId;
 }

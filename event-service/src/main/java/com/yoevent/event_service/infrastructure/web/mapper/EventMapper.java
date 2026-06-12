@@ -1,14 +1,14 @@
 package com.yoevent.event_service.infrastructure.web.mapper;
 
-import com.yoevent.event_service.infrastructure.web.dto.EventRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventResponse;
+import com.yoevent.event_service.application.dto.EventRequest;
+import com.yoevent.event_service.application.dto.EventResponse;
 import com.yoevent.event_service.infrastructure.persistence.entity.Event;
-
 
 public class EventMapper {
 
     public static EventResponse toDto(Event entity) {
-        if (entity == null) return null;
+        if (entity == null)
+            return null;
         EventResponse dto = new EventResponse();
         dto.setEventId(entity.getEventId());
         dto.setTenantId(entity.getTenantId());
@@ -25,11 +25,14 @@ public class EventMapper {
         dto.setIsPaid(entity.getIsPaid());
         dto.setCurrency(entity.getCurrency());
         dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
+        dto.setPublishedAt(entity.getPublishedAt());
         return dto;
     }
 
     public static Event toEntity(EventRequest request) {
-        if (request == null) return null;
+        if (request == null)
+            return null;
         Event entity = new Event();
         entity.setTenantId(request.getTenantId());
         entity.setOrganizerId(request.getOrganizerId());

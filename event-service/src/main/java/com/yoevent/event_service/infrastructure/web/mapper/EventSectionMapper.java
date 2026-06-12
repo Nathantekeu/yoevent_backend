@@ -2,8 +2,8 @@ package com.yoevent.event_service.infrastructure.web.mapper;
 
 import com.yoevent.event_service.infrastructure.persistence.entity.Event;
 import com.yoevent.event_service.infrastructure.persistence.entity.EventSection;
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionResponse;
+import com.yoevent.event_service.application.dto.EventSectionRequest;
+import com.yoevent.event_service.application.dto.EventSectionResponse;
 
 public class EventSectionMapper {
 

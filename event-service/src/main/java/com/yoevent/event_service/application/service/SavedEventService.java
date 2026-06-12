@@ -5,7 +5,7 @@ import com.yoevent.event_service.domain.model.SavedEvent;
 import com.yoevent.event_service.domain.port.in.SavedEventUseCase;
 import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
 import com.yoevent.event_service.domain.port.out.SavedEventRepositoryPort;
-import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.event_service.application.exception.ResourceNotFoundException;
 import com.yoevent.event_service.infrastructure.persistence.mapper.SavedEventEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventResponse;

@@ -44,6 +44,12 @@ public class CouponController {
         return ResponseEntity.ok(CouponMapper.toResponse(couponUseCase.update(id, CouponMapper.toDomain(request))));
     }
 
+    @GetMapping("/location/{locationId}")
+    public ResponseEntity<List<CouponResponse>> getByLocation(@PathVariable UUID locationId) {
+        return ResponseEntity.ok(couponUseCase.findByLocationId(locationId).stream()
+                .map(CouponMapper::toResponse).collect(Collectors.toList()));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         couponUseCase.deleteById(id);

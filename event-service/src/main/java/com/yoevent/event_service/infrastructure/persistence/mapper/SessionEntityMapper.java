@@ -23,6 +23,7 @@ public final class SessionEntityMapper {
                 .coverImage(e.getCoverImage())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
                 .track(e.getTrack() != null ? RelationRefs.trackDomain(e.getTrack().getTrackId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -42,6 +43,7 @@ public final class SessionEntityMapper {
                 .coverImage(d.getCoverImage())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
                 .track(d.getTrack() != null ? RelationRefs.trackEntity(d.getTrack().getTrackId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

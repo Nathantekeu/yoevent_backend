@@ -73,4 +73,23 @@ public class RegistrationController {
         registrationUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{id}/checkin")
+    public ResponseEntity<RegistrationResponse> checkIn(@PathVariable UUID id) {
+        return ResponseEntity.ok(RegistrationMapper.toResponse(registrationUseCase.checkIn(id)));
+    }
+
+    @GetMapping("/location/{locationId}")
+    public ResponseEntity<List<RegistrationResponse>> getByLocation(@PathVariable UUID locationId) {
+        return ResponseEntity.ok(registrationUseCase.findByLocationId(locationId).stream()
+                .map(RegistrationMapper::toResponse).collect(Collectors.toList()));
+    }
+
+    @GetMapping("/event/{eventId}")
+    public ResponseEntity<List<RegistrationResponse>> getByEvent(@PathVariable UUID eventId) {
+        return ResponseEntity.ok(registrationUseCase.findAll().stream()
+                .filter(r -> eventId.equals(r.getEventId()))
+                .map(RegistrationMapper::toResponse)
+                .collect(Collectors.toList()));
+    }
 }

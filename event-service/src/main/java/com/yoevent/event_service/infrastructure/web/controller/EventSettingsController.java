@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
-
-
 @RestController
 @RequestMapping("/api/v1/eventsettingss")
 @RequiredArgsConstructor
@@ -29,13 +27,19 @@ public class EventSettingsController {
         return ResponseEntity.ok(service.findById(id));
     }
 
+    @GetMapping("/event/{eventId}")
+    public ResponseEntity<EventSettingsResponse> getByEventId(@PathVariable UUID eventId) {
+        return ResponseEntity.ok(service.findByEventId(eventId));
+    }
+
     @PostMapping
     public ResponseEntity<EventSettingsResponse> create(@RequestBody EventSettingsRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EventSettingsResponse> update(@PathVariable UUID id, @RequestBody EventSettingsRequest request) {
+    public ResponseEntity<EventSettingsResponse> update(@PathVariable UUID id,
+            @RequestBody EventSettingsRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

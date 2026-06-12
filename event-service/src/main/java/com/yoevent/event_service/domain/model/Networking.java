@@ -27,4 +27,18 @@ public class Networking {
 
     private LocalDateTime connectedAt;
 
+    private String name;
+
+    private String email;
+
+    private String phone;
+
+    private String role;
+
+    private String skills;
+
+    private String availability;
+
+    private String photoUrl;
+
 }

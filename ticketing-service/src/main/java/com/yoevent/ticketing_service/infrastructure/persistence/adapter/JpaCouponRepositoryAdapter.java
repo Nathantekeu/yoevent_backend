@@ -53,6 +53,7 @@ public class JpaCouponRepositoryAdapter implements CouponRepositoryPort {
                 .maxUses(e.getMaxUses())
                 .usedCount(e.getUsedCount())
                 .expiryDate(e.getExpiryDate())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -67,6 +68,12 @@ public class JpaCouponRepositoryAdapter implements CouponRepositoryPort {
                 .maxUses(d.getMaxUses())
                 .usedCount(d.getUsedCount())
                 .expiryDate(d.getExpiryDate())
+                .locationId(d.getLocationId())
                 .build();
+    }
+
+    @Override
+    public List<Coupon> findByLocationId(UUID locationId) {
+        return repository.findByLocationId(locationId).stream().map(this::toDomain).collect(Collectors.toList());
     }
 }

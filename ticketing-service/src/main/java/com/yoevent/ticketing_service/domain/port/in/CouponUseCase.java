@@ -16,4 +16,5 @@ public interface CouponUseCase {
     Coupon update(UUID id, Coupon coupon);
 
     void deleteById(UUID id);
+    List<Coupon> findByLocationId(UUID locationId);
 }

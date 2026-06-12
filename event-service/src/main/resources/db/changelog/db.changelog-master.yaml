@@ -11,4 +11,10 @@ databaseChangeLog:
       file: db/changelog/db.changelog-005-remediation.sql
   - include:
       file: db/changelog/db.changelog-006-outbox.sql
+  - include:
+      file: db/changelog/db.changelog-007-missing-tables.sql
+  - include:
+      file: db/changelog/db.changelog-008-resource-location.sql
+
+
 

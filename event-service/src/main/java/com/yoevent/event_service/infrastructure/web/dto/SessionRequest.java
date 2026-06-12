@@ -23,4 +23,5 @@ public class SessionRequest {
     private Integer maxCapacity;
     private Boolean isRecorded;
     private String recordingUrl;
+    private UUID locationId;
 }

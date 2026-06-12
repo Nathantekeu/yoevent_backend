@@ -64,4 +64,7 @@ public class TicketType {
     @Column(name = "is_active")
     private Boolean isActive;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
 }

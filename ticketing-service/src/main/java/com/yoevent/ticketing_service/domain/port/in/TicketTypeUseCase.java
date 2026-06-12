@@ -18,4 +18,5 @@ public interface TicketTypeUseCase {
     TicketType update(UUID id, TicketType ticketType);
 
     void deleteById(UUID id);
+    List<TicketType> findByLocationId(UUID locationId);
 }

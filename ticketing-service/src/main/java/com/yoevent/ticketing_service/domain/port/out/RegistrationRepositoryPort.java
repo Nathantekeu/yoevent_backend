@@ -25,4 +25,5 @@ public interface RegistrationRepositoryPort {
     List<Registration> findByTenantId(UUID tenantId);
 
     List<Registration> findByUserId(UUID userId);
+    List<Registration> findByLocationId(UUID locationId);
 }

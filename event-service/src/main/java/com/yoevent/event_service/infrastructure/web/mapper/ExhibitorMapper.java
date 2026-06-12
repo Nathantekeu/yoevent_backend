@@ -18,6 +18,7 @@ public class ExhibitorMapper {
         dto.setBoothNumber(entity.getBoothNumber());
         dto.setWebsite(entity.getWebsite());
         dto.setStatus(entity.getStatus());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -35,6 +36,7 @@ public class ExhibitorMapper {
         entity.setBoothNumber(request.getBoothNumber());
         entity.setWebsite(request.getWebsite());
         entity.setStatus(request.getStatus());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

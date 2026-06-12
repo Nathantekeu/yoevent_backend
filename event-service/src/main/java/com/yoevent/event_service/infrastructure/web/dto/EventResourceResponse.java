@@ -6,23 +6,19 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import java.util.UUID;
 
-
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EventRequest {
+public class EventResourceResponse {
+    private UUID resourceId;
+    private UUID eventId;
     private UUID tenantId;
-    private UUID organizerId;
-    private UUID eventTypeId;
-    private UUID categoryId;
-    private String title;
+    private String name;
+    private String type;
     private String description;
-    private String format;
+    private Integer quantity;
+    private String location;
     private String status;
-    private String visibility;
-    private String coverImage;
-    private Integer maxCapacity;
-    private Boolean isPaid;
-    private String currency;
+    private UUID locationId;
 }

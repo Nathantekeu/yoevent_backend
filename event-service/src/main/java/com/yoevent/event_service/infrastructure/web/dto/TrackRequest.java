@@ -16,4 +16,5 @@ public class TrackRequest {
     private String name;
     private String description;
     private Integer capacity;
+    private UUID locationId;
 }

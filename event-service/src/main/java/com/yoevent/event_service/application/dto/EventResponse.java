@@ -1,4 +1,4 @@
-package com.yoevent.event_service.infrastructure.web.dto;
+package com.yoevent.event_service.application.dto;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import java.util.UUID;
 import java.time.LocalDateTime;
-
+import java.util.List;
 
 @Data
 @Builder
@@ -28,7 +28,9 @@ public class EventResponse {
     private Boolean isPaid;
     private String currency;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private LocalDateTime publishedAt;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
-    private java.util.List<EventSectionResponse> sections;
+    private List<EventSectionResponse> sections;
 }

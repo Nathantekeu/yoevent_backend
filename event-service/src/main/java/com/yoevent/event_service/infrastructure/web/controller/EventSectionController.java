@@ -1,8 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
 import com.yoevent.event_service.domain.port.in.EventSectionUseCase;
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionRequest;
-import com.yoevent.event_service.infrastructure.web.dto.EventSectionResponse;
+import com.yoevent.event_service.application.dto.EventSectionRequest;
+import com.yoevent.event_service.application.dto.EventSectionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

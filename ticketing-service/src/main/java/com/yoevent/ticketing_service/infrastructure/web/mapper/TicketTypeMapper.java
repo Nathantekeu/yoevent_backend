@@ -20,6 +20,7 @@ public class TicketTypeMapper {
         dto.setSaleStart(domain.getSaleStart());
         dto.setSaleEnd(domain.getSaleEnd());
         dto.setMaxPerOrder(domain.getMaxPerOrder());
+        dto.setLocationId(domain.getLocationId());
         return dto;
     }
 
@@ -36,6 +37,7 @@ public class TicketTypeMapper {
                 .saleStart(request.getSaleStart())
                 .saleEnd(request.getSaleEnd())
                 .maxPerOrder(request.getMaxPerOrder())
+                .locationId(request.getLocationId())
                 .build();
     }
 }

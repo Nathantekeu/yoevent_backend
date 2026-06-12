@@ -45,6 +45,12 @@ public class TicketTypeController {
         return ResponseEntity.ok(TicketTypeMapper.toResponse(ticketTypeUseCase.update(id, TicketTypeMapper.toDomain(request))));
     }
 
+    @GetMapping("/location/{locationId}")
+    public ResponseEntity<List<TicketTypeResponse>> getByLocation(@PathVariable UUID locationId) {
+        return ResponseEntity.ok(ticketTypeUseCase.findByLocationId(locationId).stream()
+                .map(TicketTypeMapper::toResponse).collect(Collectors.toList()));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         ticketTypeUseCase.deleteById(id);

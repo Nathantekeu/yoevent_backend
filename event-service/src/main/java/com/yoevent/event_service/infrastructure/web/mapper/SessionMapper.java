@@ -21,6 +21,7 @@ public class SessionMapper {
         dto.setMaxCapacity(entity.getMaxCapacity());
         dto.setIsRecorded(entity.getIsRecorded());
         dto.setRecordingUrl(entity.getRecordingUrl());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -45,6 +46,7 @@ public class SessionMapper {
         entity.setMaxCapacity(request.getMaxCapacity());
         entity.setIsRecorded(request.getIsRecorded());
         entity.setRecordingUrl(request.getRecordingUrl());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

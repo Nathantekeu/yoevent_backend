@@ -22,4 +22,5 @@ public class CouponRequest {
     private Integer maxUses;
     private Integer usedCount;
     private LocalDateTime expiryDate;
+    private UUID locationId;
 }

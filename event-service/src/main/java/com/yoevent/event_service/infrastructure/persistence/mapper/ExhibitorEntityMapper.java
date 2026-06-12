@@ -19,6 +19,7 @@ public final class ExhibitorEntityMapper {
                 .website(e.getWebsite())
                 .status(e.getStatus())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -34,6 +35,7 @@ public final class ExhibitorEntityMapper {
                 .website(d.getWebsite())
                 .status(d.getStatus())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

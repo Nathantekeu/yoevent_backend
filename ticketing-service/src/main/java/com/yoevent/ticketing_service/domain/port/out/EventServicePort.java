@@ -7,4 +7,6 @@ import java.util.UUID;
 public interface EventServicePort {
 
     Optional<LocalDateTime> getEventEndDate(UUID eventId);
+
+    Optional<Boolean> isApprovalRequired(UUID eventId);
 }

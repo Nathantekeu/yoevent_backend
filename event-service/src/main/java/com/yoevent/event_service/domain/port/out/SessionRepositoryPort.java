@@ -20,4 +20,5 @@ public interface SessionRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+    List<Session> findByLocationId(UUID locationId);
 }

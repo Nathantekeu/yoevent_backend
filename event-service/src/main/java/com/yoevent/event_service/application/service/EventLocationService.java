@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.model.EventLocation;
 import com.yoevent.event_service.domain.port.in.EventLocationUseCase;
 import com.yoevent.event_service.domain.port.out.EventLocationRepositoryPort;
@@ -39,6 +40,8 @@ public class EventLocationService implements EventLocationUseCase {
     @Override
     public EventLocationResponse save(EventLocationRequest request) {
         var domain = EventLocationEntityMapper.toDomain(EventLocationMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         syncGeoPointIfNeeded(saved);
         return EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(saved));
@@ -48,9 +51,10 @@ public class EventLocationService implements EventLocationUseCase {
     public EventLocationResponse update(UUID id, EventLocationRequest request) {
         repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventLocation not found with id: " + id));
-
         var domain = EventLocationEntityMapper.toDomain(EventLocationMapper.toEntity(request));
         domain.setLocationId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
         var saved = repository.save(domain);
         syncGeoPointIfNeeded(saved);
         return EventLocationMapper.toDto(EventLocationEntityMapper.toEntity(saved));

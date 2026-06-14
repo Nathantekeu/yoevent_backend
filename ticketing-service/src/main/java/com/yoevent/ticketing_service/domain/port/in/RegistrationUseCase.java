@@ -15,6 +15,8 @@ public interface RegistrationUseCase {
 
     List<Registration> findByUserId(UUID userId);
 
+    List<Registration> findByEventId(UUID eventId);
+
     Registration save(Registration registration, String planTier);
 
     Registration update(UUID id, Registration registration);

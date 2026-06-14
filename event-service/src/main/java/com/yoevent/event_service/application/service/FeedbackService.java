@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.event_service.domain.port.in.FeedbackUseCase;
 import com.yoevent.event_service.domain.port.out.FeedbackRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -43,8 +45,9 @@ public class FeedbackService implements FeedbackUseCase {
 
     @Override
     public FeedbackResponse update(UUID id, FeedbackRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Feedback not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = FeedbackEntityMapper.toDomain(FeedbackMapper.toEntity(request));
         domain.setFeedbackId(id);
         return FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(repository.save(domain)));
@@ -52,9 +55,9 @@ public class FeedbackService implements FeedbackUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Feedback not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Feedback not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

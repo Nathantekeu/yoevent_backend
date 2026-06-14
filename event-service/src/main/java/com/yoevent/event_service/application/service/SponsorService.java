@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.event_service.domain.port.in.SponsorUseCase;
 import com.yoevent.event_service.domain.port.out.SponsorRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -43,8 +45,9 @@ public class SponsorService implements SponsorUseCase {
 
     @Override
     public SponsorResponse update(UUID id, SponsorRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sponsor not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));
         domain.setSponsorId(id);
         return SponsorMapper.toDto(SponsorEntityMapper.toEntity(repository.save(domain)));
@@ -52,9 +55,9 @@ public class SponsorService implements SponsorUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Sponsor not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sponsor not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

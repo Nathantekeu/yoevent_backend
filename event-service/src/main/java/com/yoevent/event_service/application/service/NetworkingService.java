@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.NetworkingUseCase;
 import com.yoevent.event_service.domain.port.out.NetworkingRepositoryPort;
@@ -46,8 +48,9 @@ public class NetworkingService implements NetworkingUseCase {
 
     @Override
     public NetworkingResponse update(UUID id, NetworkingRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Networking not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
         domain.setConnectionId(id);
         String tid = TenantContext.getTenantId();
@@ -57,9 +60,9 @@ public class NetworkingService implements NetworkingUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Networking not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Networking not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

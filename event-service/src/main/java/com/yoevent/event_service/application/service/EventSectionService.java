@@ -1,6 +1,7 @@
 package com.yoevent.event_service.application.service;
 
 import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.event_service.domain.port.in.EventSectionUseCase;
 import com.yoevent.event_service.domain.port.out.EventSectionRepositoryPort;
 import com.yoevent.event_service.application.exception.ResourceNotFoundException;
@@ -55,8 +56,9 @@ public class EventSectionService implements EventSectionUseCase {
     @Override
     @Transactional
     public EventSectionResponse update(UUID id, EventSectionRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventSection not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
 
         var domain = EventSectionEntityMapper.toDomain(EventSectionMapper.toEntity(request));
         domain.setSectionId(id);
@@ -68,9 +70,9 @@ public class EventSectionService implements EventSectionUseCase {
     @Override
     @Transactional
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("EventSection not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("EventSection not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 

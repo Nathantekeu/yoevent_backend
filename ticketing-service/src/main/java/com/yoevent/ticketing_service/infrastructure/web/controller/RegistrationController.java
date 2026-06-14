@@ -24,14 +24,20 @@ public class RegistrationController {
 
     @GetMapping
     public ResponseEntity<List<RegistrationResponse>> getAll() {
-        return ResponseEntity.ok(registrationUseCase.findAll().stream()
+        List<com.yoevent.ticketing_service.domain.model.Registration> registrations =
+                TenantContext.isSuperAdminBypass()
+                        ? registrationUseCase.findAll()
+                        : registrationUseCase.findByTenantId(TenantGuard.currentTenantUuid());
+        return ResponseEntity.ok(registrations.stream()
                 .map(RegistrationMapper::toResponse)
                 .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(RegistrationMapper.toResponse(registrationUseCase.findById(id)));
+        com.yoevent.ticketing_service.domain.model.Registration registration = registrationUseCase.findById(id);
+        TenantGuard.requireTenantAccess(registration.getTenantId());
+        return ResponseEntity.ok(RegistrationMapper.toResponse(registration));
     }
 
     @GetMapping("/mine")
@@ -64,18 +70,21 @@ public class RegistrationController {
 
     @PutMapping("/{id}")
     public ResponseEntity<RegistrationResponse> update(@PathVariable UUID id, @RequestBody RegistrationRequest request) {
+        TenantGuard.requireTenantAccess(registrationUseCase.findById(id).getTenantId());
         return ResponseEntity.ok(RegistrationMapper.toResponse(
                 registrationUseCase.update(id, RegistrationMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(registrationUseCase.findById(id).getTenantId());
         registrationUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/checkin")
     public ResponseEntity<RegistrationResponse> checkIn(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(registrationUseCase.findById(id).getTenantId());
         return ResponseEntity.ok(RegistrationMapper.toResponse(registrationUseCase.checkIn(id)));
     }
 
@@ -87,8 +96,7 @@ public class RegistrationController {
 
     @GetMapping("/event/{eventId}")
     public ResponseEntity<List<RegistrationResponse>> getByEvent(@PathVariable UUID eventId) {
-        return ResponseEntity.ok(registrationUseCase.findAll().stream()
-                .filter(r -> eventId.equals(r.getEventId()))
+        return ResponseEntity.ok(registrationUseCase.findByEventId(eventId).stream()
                 .map(RegistrationMapper::toResponse)
                 .collect(Collectors.toList()));
     }

@@ -13,6 +13,7 @@ import java.util.UUID;
 public interface OrderRepository extends JpaRepository<Order, UUID> {
     List<Order> findByUserId(UUID userId);
     List<Order> findByEventId(UUID eventId);
+    List<Order> findByTenantId(UUID tenantId);
 
     @Query(value = "SELECT COALESCE(SUM(platform_fee), 0) FROM orders WHERE platform_fee IS NOT NULL", nativeQuery = true)
     BigDecimal sumPlatformFees();

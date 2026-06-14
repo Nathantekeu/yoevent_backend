@@ -10,7 +10,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+          secret-key: ${JWT_SECRET}
   cloud:
     gateway:
       server:
@@ -18,13 +18,9 @@ spring:
           globalcors:
             corsConfigurations:
               '[/**]':
-                allowedOrigins:
-                  - "http://localhost:3000"
-                  - "http://192.168.137.1:3000"
-                  - "http://localhost:8080"
-                  
-                allowedMethods: "*"
-                allowedHeaders: "*"
+                allowedOrigins: "${CORS_ALLOWED_ORIGINS:http://localhost:3000}"
+                allowedMethods: "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+                allowedHeaders: "Authorization, Content-Type, X-Tenant-Id, X-User-Id, X-User-Roles, X-Plan-Tier"
           routes:
             - id: auth-service
               uri: ${AUTH_SERVICE_URL:http://auth-service:8080}
@@ -57,10 +53,13 @@ spring:
                 - Path=/api/v1/search/**
 
 jwt:
-  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+  secret: ${JWT_SECRET}
 
 springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
   swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
     path: /swagger-ui.html
     urls:
       - name: Auth Service
@@ -80,9 +79,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info
   endpoint:
     gateway:
-      enabled: true
+      enabled: false
     health:
-      show-details: always
+      show-details: never

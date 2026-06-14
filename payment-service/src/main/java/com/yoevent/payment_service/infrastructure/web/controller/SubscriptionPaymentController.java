@@ -30,7 +30,10 @@ public class SubscriptionPaymentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<SubscriptionPaymentResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(SubscriptionPaymentMapper.toResponse(subscriptionPaymentUseCase.findById(id)));
+        com.yoevent.payment_service.domain.model.SubscriptionPayment subscription =
+                subscriptionPaymentUseCase.findById(id);
+        TenantGuard.requireTenantAccess(subscription.getTenantId());
+        return ResponseEntity.ok(SubscriptionPaymentMapper.toResponse(subscription));
     }
 
     @PostMapping

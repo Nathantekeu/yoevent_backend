@@ -63,6 +63,11 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepositoryPort {
                 .map(this::toDomain).collect(Collectors.toList());
     }
 
+    @Override
+    public List<Payment> findByStatus(String status) {
+        return repository.findByStatus(status).stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
     private Payment toDomain(com.yoevent.payment_service.infrastructure.persistence.entity.Payment e) {
         return Payment.builder()
                 .paymentId(e.getPaymentId())

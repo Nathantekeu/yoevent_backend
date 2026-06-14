@@ -12,6 +12,8 @@ public interface OrderUseCase {
 
     List<Order> findByUserId(UUID userId);
 
+    List<Order> findByTenantId(UUID tenantId);
+
     Order findById(UUID id);
 
     Order save(Order order, String planTier);

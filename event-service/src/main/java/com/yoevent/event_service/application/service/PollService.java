@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.PollUseCase;
 import com.yoevent.event_service.domain.port.out.PollRepositoryPort;
@@ -46,8 +48,9 @@ public class PollService implements PollUseCase {
 
     @Override
     public PollResponse update(UUID id, PollRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Poll not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = PollEntityMapper.toDomain(PollMapper.toEntity(request));
         domain.setPollId(id);
         String tid = TenantContext.getTenantId();
@@ -57,9 +60,9 @@ public class PollService implements PollUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Poll not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Poll not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.QaQuestionUseCase;
 import com.yoevent.event_service.domain.port.out.QaQuestionRepositoryPort;
@@ -46,8 +48,9 @@ public class QaQuestionService implements QaQuestionUseCase {
 
     @Override
     public QaQuestionResponse update(UUID id, QaQuestionRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("QaQuestion not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = QaQuestionEntityMapper.toDomain(QaQuestionMapper.toEntity(request));
         domain.setQuestionId(id);
         String tid = TenantContext.getTenantId();
@@ -57,9 +60,9 @@ public class QaQuestionService implements QaQuestionUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("QaQuestion not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("QaQuestion not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

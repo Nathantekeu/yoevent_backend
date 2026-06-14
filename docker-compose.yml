@@ -6,7 +6,7 @@ services:
       - "5433:5432"
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-00000000}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       POSTGRES_DB: postgres
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -75,9 +75,9 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
@@ -101,10 +101,10 @@ services:
       dockerfile: event-service/Dockerfile
     container_name: yoevent-event-service
     environment:
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
@@ -131,10 +131,10 @@ services:
       dockerfile: ticketing-service/Dockerfile
     container_name: yoevent-ticketing-service
     environment:
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticketing_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       REDIS_HOST: redis
     depends_on:
@@ -157,10 +157,10 @@ services:
       dockerfile: payment-service/Dockerfile
     container_name: yoevent-payment-service
     environment:
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
@@ -187,10 +187,10 @@ services:
       dockerfile: notification-service/Dockerfile
     container_name: yoevent-notification-service
     environment:
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-00000000}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
@@ -227,7 +227,7 @@ services:
       PAYMENT_SERVICE_URL: http://payment-service:8080
       NOTIFICATION_SERVICE_URL: http://notification-service:8080
       SEARCH_SERVICE_URL: http://search-service:8080
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
     depends_on:
       auth-service:
         condition: service_healthy
@@ -271,7 +271,7 @@ services:
       dockerfile: search-service/Dockerfile
     container_name: yoevent-search-service
     environment:
-      JWT_SECRET: ${JWT_SECRET:-zbWS97KBA4y5TWFzt1wgD_ElpzdwsUM_FmeiZifryneGU-KuC0LFBG9c2ywlS1Je}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:

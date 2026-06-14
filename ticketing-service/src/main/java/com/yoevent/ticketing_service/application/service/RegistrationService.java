@@ -55,6 +55,11 @@ public class RegistrationService implements RegistrationUseCase {
     }
 
     @Override
+    public List<Registration> findByEventId(UUID eventId) {
+        return repository.findByEventId(eventId);
+    }
+
+    @Override
     @Transactional
     public Registration save(Registration registration, String planTier) {
         UUID ticketTypeId = registration.getTicketType() != null

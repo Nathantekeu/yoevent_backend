@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.event_service.domain.port.in.SponsorshipPackageUseCase;
 import com.yoevent.event_service.domain.port.out.SponsorshipPackageRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -51,8 +53,9 @@ public class SponsorshipPackageService implements SponsorshipPackageUseCase {
 
     @Override
     public SponsorshipPackageResponse update(UUID id, SponsorshipPackageRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SponsorshipPackage not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = SponsorshipPackageEntityMapper.toDomain(SponsorshipPackageMapper.toEntity(request));
         domain.setPackageId(id);
         return SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(repository.save(domain)));
@@ -60,9 +63,9 @@ public class SponsorshipPackageService implements SponsorshipPackageUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("SponsorshipPackage not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("SponsorshipPackage not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

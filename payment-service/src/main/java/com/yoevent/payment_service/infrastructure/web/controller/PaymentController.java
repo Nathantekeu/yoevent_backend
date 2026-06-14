@@ -1,6 +1,8 @@
 package com.yoevent.payment_service.infrastructure.web.controller;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.payment_service.domain.model.Payment;
 import com.yoevent.payment_service.domain.port.in.PaymentUseCase;
 import com.yoevent.payment_service.infrastructure.web.dto.MobileMoneyStatusResponse;
 import com.yoevent.payment_service.infrastructure.web.dto.PaymentRequest;
@@ -24,7 +26,10 @@ public class PaymentController {
 
     @GetMapping
     public ResponseEntity<List<PaymentResponse>> getAll() {
-        return ResponseEntity.ok(paymentUseCase.findAll().stream()
+        List<Payment> payments = TenantContext.isSuperAdminBypass()
+                ? paymentUseCase.findAll()
+                : paymentUseCase.findByTenantId(TenantGuard.currentTenantUuid());
+        return ResponseEntity.ok(payments.stream()
                 .map(PaymentMapper::toResponse)
                 .collect(Collectors.toList()));
     }
@@ -45,11 +50,14 @@ public class PaymentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(PaymentMapper.toResponse(paymentUseCase.findById(id)));
+        Payment payment = paymentUseCase.findById(id);
+        TenantGuard.requireTenantAccess(payment.getTenantId());
+        return ResponseEntity.ok(PaymentMapper.toResponse(payment));
     }
 
     @GetMapping("/{id}/mobile-money-status")
     public ResponseEntity<MobileMoneyStatusResponse> getMobileMoneyStatus(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(paymentUseCase.findById(id).getTenantId());
         PaymentUseCase.MobileMoneyStatus status = paymentUseCase.checkMobileMoneyStatus(id);
         MobileMoneyStatusResponse response = new MobileMoneyStatusResponse();
         response.setPaymentId(status.paymentId());
@@ -70,12 +78,14 @@ public class PaymentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PaymentResponse> update(@PathVariable UUID id, @RequestBody PaymentRequest request) {
+        TenantGuard.requireTenantAccess(paymentUseCase.findById(id).getTenantId());
         return ResponseEntity.ok(PaymentMapper.toResponse(
                 paymentUseCase.update(id, PaymentMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(paymentUseCase.findById(id).getTenantId());
         paymentUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }

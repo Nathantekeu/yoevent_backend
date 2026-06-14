@@ -16,4 +16,6 @@ RUN --mount=type=cache,target=/root/.m2 mvn -pl auth-service -am package -DskipT
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/auth-service/target/*.jar app.jar
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup && chown -R appuser:appgroup /app
+USER appuser
 ENTRYPOINT ["java", "-jar", "app.jar"]

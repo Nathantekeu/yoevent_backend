@@ -1,6 +1,8 @@
 package com.yoevent.ticketing_service.infrastructure.web.controller;
 
 import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.ticketing_service.domain.model.Order;
 import com.yoevent.ticketing_service.domain.port.in.OrderUseCase;
 import com.yoevent.ticketing_service.infrastructure.web.dto.OrderRequest;
 import com.yoevent.ticketing_service.infrastructure.web.dto.OrderResponse;
@@ -8,6 +10,7 @@ import com.yoevent.ticketing_service.infrastructure.web.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -24,7 +27,10 @@ public class OrderController {
 
     @GetMapping
     public ResponseEntity<List<OrderResponse>> getAll() {
-        return ResponseEntity.ok(orderUseCase.findAll().stream()
+        List<Order> orders = TenantContext.isSuperAdminBypass()
+                ? orderUseCase.findAll()
+                : orderUseCase.findByTenantId(TenantGuard.currentTenantUuid());
+        return ResponseEntity.ok(orders.stream()
                 .map(OrderMapper::toResponse)
                 .collect(Collectors.toList()));
     }
@@ -49,10 +55,13 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(OrderMapper.toResponse(orderUseCase.findById(id)));
+        Order order = orderUseCase.findById(id);
+        TenantGuard.requireTenantAccess(order.getTenantId());
+        return ResponseEntity.ok(OrderMapper.toResponse(order));
     }
 
     @GetMapping("/platform-fees/total")
+    @PreAuthorize("hasAuthority('SCOPE_SUPER_ADMIN')")
     public ResponseEntity<BigDecimal> getTotalPlatformFees() {
         return ResponseEntity.ok(orderUseCase.sumPlatformFees());
     }
@@ -68,11 +77,13 @@ public class OrderController {
 
     @PutMapping("/{id}")
     public ResponseEntity<OrderResponse> update(@PathVariable UUID id, @RequestBody OrderRequest request) {
+        TenantGuard.requireTenantAccess(orderUseCase.findById(id).getTenantId());
         return ResponseEntity.ok(OrderMapper.toResponse(orderUseCase.update(id, OrderMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(orderUseCase.findById(id).getTenantId());
         orderUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
     }

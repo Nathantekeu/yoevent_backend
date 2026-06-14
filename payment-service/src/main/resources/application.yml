@@ -1,5 +1,5 @@
 jwt:
-  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+  secret: ${JWT_SECRET}
 
 spring:
   config:
@@ -10,7 +10,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+          secret-key: ${JWT_SECRET}
   datasource:
     url: jdbc:postgresql://localhost:5433/payment_db
     username: postgres
@@ -27,6 +27,9 @@ spring:
 springdoc:
   api-docs:
     path: /api/v1/payments/v3/api-docs
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
 
 stripe:
   api:
@@ -56,3 +59,12 @@ campay:
   app-username: ${CAMPAY_APP_USERNAME:}
   app-password: ${CAMPAY_APP_PASSWORD:}
   base-url: ${CAMPAY_BASE_URL:https://demo.campay.net/api}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

@@ -23,7 +23,7 @@ public class OutboxRelayScheduler {
     @Scheduled(fixedDelay = 5000)
     @Transactional
     public void relayPendingEvents() {
-        List<OutboxEvent> pending = outboxRepository.findTop50ByStatusOrderByCreatedAtAsc("PENDING");
+        List<OutboxEvent> pending = outboxRepository.findPendingWithLock();
         for (OutboxEvent event : pending) {
             try {
                 kafkaTemplate.send(event.getTopic(), event.getMessageKey(), event.getPayload());

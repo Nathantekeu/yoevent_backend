@@ -23,5 +23,7 @@ public interface OrderRepositoryPort {
 
     List<Order> findByEventId(UUID eventId);
 
+    List<Order> findByTenantId(UUID tenantId);
+
     BigDecimal sumPlatformFees();
 }

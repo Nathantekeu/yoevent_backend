@@ -36,6 +36,11 @@ public class OrderService implements OrderUseCase {
     }
 
     @Override
+    public List<Order> findByTenantId(UUID tenantId) {
+        return repository.findByTenantId(tenantId);
+    }
+
+    @Override
     public Order findById(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));

@@ -1,5 +1,5 @@
 jwt:
-  secret: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+  secret: ${JWT_SECRET}
 
 spring:
   config:
@@ -10,7 +10,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          secret-key: ${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}
+          secret-key: ${JWT_SECRET}
   datasource:
     url: jdbc:postgresql://localhost:5433/ticketing_db
     username: postgres
@@ -61,3 +61,15 @@ resilience4j:
 springdoc:
   api-docs:
     path: /api/v1/tickets/v3/api-docs
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

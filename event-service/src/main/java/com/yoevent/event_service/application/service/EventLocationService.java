@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.model.EventLocation;
 import com.yoevent.event_service.domain.port.in.EventLocationUseCase;
@@ -49,8 +51,9 @@ public class EventLocationService implements EventLocationUseCase {
 
     @Override
     public EventLocationResponse update(UUID id, EventLocationRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventLocation not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = EventLocationEntityMapper.toDomain(EventLocationMapper.toEntity(request));
         domain.setLocationId(id);
         String tid = TenantContext.getTenantId();
@@ -62,9 +65,9 @@ public class EventLocationService implements EventLocationUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("EventLocation not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("EventLocation not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 

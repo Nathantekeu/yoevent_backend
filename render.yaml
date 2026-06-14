@@ -55,6 +55,12 @@ services:
         sync: false
       - key: AUTH_SERVICE_URL
         value: http://auth-service:8080
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
 
   - type: pservice
     name: ticketing-service
@@ -75,6 +81,10 @@ services:
         value: http://auth-service:8080
       - key: EVENT_SERVICE_URL
         value: http://event-service:8080
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        value: "6379"
 
   - type: pservice
     name: payment-service
@@ -97,6 +107,12 @@ services:
         value: http://auth-service:8080
       - key: TICKETING_SERVICE_URL
         value: http://ticketing-service:8080
+      - key: CAMPAY_APP_USERNAME
+        sync: false
+      - key: CAMPAY_APP_PASSWORD
+        sync: false
+      - key: CAMPAY_BASE_URL
+        sync: false
 
   - type: pservice
     name: notification-service
@@ -115,6 +131,16 @@ services:
         sync: false
       - key: AUTH_SERVICE_URL
         value: http://auth-service:8080
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_SMTP_AUTH
+        value: "true"
+      - key: MAIL_SMTP_STARTTLS_ENABLE
+        value: "true"
 
   - type: pservice
     name: search-service

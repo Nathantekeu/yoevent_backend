@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+
 import com.yoevent.event_service.domain.port.in.ExhibitorUseCase;
 import com.yoevent.event_service.domain.port.out.ExhibitorRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -51,8 +53,9 @@ public class ExhibitorService implements ExhibitorUseCase {
 
     @Override
     public ExhibitorResponse update(UUID id, ExhibitorRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Exhibitor not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = ExhibitorEntityMapper.toDomain(ExhibitorMapper.toEntity(request));
         domain.setExhibitorId(id);
         return ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(repository.save(domain)));
@@ -60,9 +63,9 @@ public class ExhibitorService implements ExhibitorUseCase {
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Exhibitor not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Exhibitor not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 

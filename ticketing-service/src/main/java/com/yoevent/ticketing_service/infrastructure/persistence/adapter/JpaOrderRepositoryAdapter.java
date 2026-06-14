@@ -54,6 +54,11 @@ public class JpaOrderRepositoryAdapter implements OrderRepositoryPort {
     }
 
     @Override
+    public List<Order> findByTenantId(UUID tenantId) {
+        return repository.findByTenantId(tenantId).stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
     public BigDecimal sumPlatformFees() {
         BigDecimal total = repository.sumPlatformFees();
         return total != null ? total : BigDecimal.ZERO;

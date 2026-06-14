@@ -1,6 +1,7 @@
 package com.yoevent.event_service.domain.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,5 +27,9 @@ public class SponsorshipPackage {
     private String benefits;
 
     private Integer maxSponsors;
+
+    private LocalDateTime applicationStart;
+
+    private LocalDateTime applicationEnd;
 
 }

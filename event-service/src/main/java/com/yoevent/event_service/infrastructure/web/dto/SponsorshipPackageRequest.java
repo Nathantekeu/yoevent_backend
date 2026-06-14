@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.math.BigDecimal;
 
@@ -18,4 +19,6 @@ public class SponsorshipPackageRequest {
     private BigDecimal price;
     private String benefits;
     private Integer maxSponsors;
+    private LocalDateTime applicationStart;
+    private LocalDateTime applicationEnd;
 }

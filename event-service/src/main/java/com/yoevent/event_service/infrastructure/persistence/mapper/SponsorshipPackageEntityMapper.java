@@ -16,6 +16,8 @@ public final class SponsorshipPackageEntityMapper {
                 .price(e.getPrice())
                 .benefits(e.getBenefits())
                 .maxSponsors(e.getMaxSponsors())
+                .applicationStart(e.getApplicationStart())
+                .applicationEnd(e.getApplicationEnd())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
                 .build();
     }
@@ -29,6 +31,8 @@ public final class SponsorshipPackageEntityMapper {
                 .price(d.getPrice())
                 .benefits(d.getBenefits())
                 .maxSponsors(d.getMaxSponsors())
+                .applicationStart(d.getApplicationStart())
+                .applicationEnd(d.getApplicationEnd())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
                 .build();
     }

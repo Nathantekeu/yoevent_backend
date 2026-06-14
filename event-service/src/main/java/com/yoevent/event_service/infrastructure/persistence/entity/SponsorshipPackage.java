@@ -2,6 +2,7 @@ package com.yoevent.event_service.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,5 +43,11 @@ public class SponsorshipPackage {
 
     @Column(name = "max_sponsors")
     private Integer maxSponsors;
+
+    @Column(name = "application_start")
+    private LocalDateTime applicationStart;
+
+    @Column(name = "application_end")
+    private LocalDateTime applicationEnd;
 
 }

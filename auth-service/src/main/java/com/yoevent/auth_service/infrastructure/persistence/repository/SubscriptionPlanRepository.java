@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface SubscriptionPlanRepository extends JpaRepository<SubscriptionPlan, UUID> {
-    Optional<SubscriptionPlan> findByName(String name);
+    Optional<SubscriptionPlan> findFirstByName(String name);
 }

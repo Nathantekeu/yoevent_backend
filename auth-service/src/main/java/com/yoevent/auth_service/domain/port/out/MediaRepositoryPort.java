@@ -8,4 +8,5 @@ import java.util.UUID;
 public interface MediaRepositoryPort {
     MediaAsset save(MediaAsset asset);
     Optional<MediaAsset> findById(UUID id);
+    void deleteByTenantId(UUID tenantId);
 }

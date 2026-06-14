@@ -16,6 +16,8 @@ public class SponsorshipPackageMapper {
         dto.setPrice(entity.getPrice());
         dto.setBenefits(entity.getBenefits());
         dto.setMaxSponsors(entity.getMaxSponsors());
+        dto.setApplicationStart(entity.getApplicationStart());
+        dto.setApplicationEnd(entity.getApplicationEnd());
         return dto;
     }
 
@@ -31,6 +33,8 @@ public class SponsorshipPackageMapper {
         entity.setPrice(request.getPrice());
         entity.setBenefits(request.getBenefits());
         entity.setMaxSponsors(request.getMaxSponsors());
+        entity.setApplicationStart(request.getApplicationStart());
+        entity.setApplicationEnd(request.getApplicationEnd());
         return entity;
     }
 }

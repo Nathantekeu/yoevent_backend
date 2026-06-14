@@ -56,6 +56,13 @@ public final class EventAuthorization {
         if (TenantContext.getRoles().isEmpty()) {
             return true;
         }
-        return TenantContext.hasAnyRole(MANAGEMENT_ROLES);
+        for (String role : TenantContext.getRoles()) {
+            for (String managementRole : MANAGEMENT_ROLES) {
+                if (managementRole.equals(role)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

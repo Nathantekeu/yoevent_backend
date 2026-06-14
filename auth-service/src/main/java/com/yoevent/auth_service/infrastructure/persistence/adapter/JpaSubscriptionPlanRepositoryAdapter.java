@@ -24,7 +24,7 @@ public class JpaSubscriptionPlanRepositoryAdapter implements SubscriptionPlanRep
 
     @Override
     public Optional<SubscriptionPlan> findByName(String name) {
-        return repository.findByName(name).map(this::toDomain);
+        return repository.findFirstByName(name).map(this::toDomain);
     }
 
     @Override

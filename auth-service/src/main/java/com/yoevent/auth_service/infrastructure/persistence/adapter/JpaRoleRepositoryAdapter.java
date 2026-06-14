@@ -24,7 +24,7 @@ public class JpaRoleRepositoryAdapter implements RoleRepositoryPort {
 
     @Override
     public Optional<Role> findByName(String name) {
-        return repository.findByName(name).map(this::toDomain);
+        return repository.findFirstByName(name).map(this::toDomain);
     }
 
     @Override

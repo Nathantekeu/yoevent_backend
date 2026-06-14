@@ -25,6 +25,11 @@ public class JpaMediaRepositoryAdapter implements MediaRepositoryPort {
         return repository.findById(id).map(this::toDomain);
     }
 
+    @Override
+    public void deleteByTenantId(UUID tenantId) {
+        repository.deleteByTenantId(tenantId);
+    }
+
     private MediaAsset toDomain(com.yoevent.auth_service.infrastructure.persistence.entity.MediaAsset e) {
         return MediaAsset.builder()
                 .assetId(e.getAssetId())

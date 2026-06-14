@@ -26,6 +26,7 @@ public class AuthenticationService implements AuthUseCase {
     private final TenantRepositoryPort tenantRepository;
     private final TenantSettingsRepositoryPort tenantSettingsRepository;
     private final SubscriptionPlanRepositoryPort subscriptionPlanRepository;
+    private final MediaRepositoryPort mediaRepository;
     private final TokenPort tokenPort;
     private final PasswordEncoder passwordEncoder;
 
@@ -233,17 +234,24 @@ public class AuthenticationService implements AuthUseCase {
             throw new BadRequestException("User is not an organizer/tenant member");
         }
 
-        // 1. Clear user tenantId
-        user.setTenantId(null);
-        userRepository.save(user);
+        // 1. Delete media_asset rows — FK to tenant must be cleared before tenant delete
+        mediaRepository.deleteByTenantId(tenantId);
 
-        // 2. Remove TENANT_OWNER role from this user
-        List<UserRole> existingRoles = userRoleRepository.findByUserId(userId);
-        existingRoles.stream()
+        // 2. Remove TENANT_OWNER role — also carries tenantId, clear before tenant delete
+        userRoleRepository.findByUserId(userId).stream()
                 .filter(ur -> "TENANT_OWNER".equals(ur.getRoleName()))
                 .forEach(userRoleRepository::delete);
 
-        // 3. Add ATTENDEE role to this user
+        // 3. Null out user.tenantId — clears the users→tenant FK
+        user.setTenantId(null);
+        userRepository.save(user);
+
+        // 4. Delete tenant_settings, then tenant — no FK dependents remain
+        tenantSettingsRepository.findByTenantId(tenantId)
+                .ifPresent(settings -> tenantSettingsRepository.deleteById(settings.getSettingId()));
+        tenantRepository.deleteById(tenantId);
+
+        // 5. Assign ATTENDEE role
         Role attendeeRole = roleRepository.findByName("ATTENDEE").orElseGet(() ->
                 roleRepository.save(Role.builder()
                         .name("ATTENDEE")
@@ -259,19 +267,6 @@ public class AuthenticationService implements AuthUseCase {
                 .tenantId(null)
                 .assignedAt(LocalDateTime.now())
                 .build());
-
-        // 4. Delete TenantSettings and Tenant records
-        try {
-            tenantSettingsRepository.findByTenantId(tenantId)
-                    .ifPresent(settings -> tenantSettingsRepository.deleteById(settings.getSettingId()));
-        } catch (Exception e) {
-            // log error or ignore
-        }
-        try {
-            tenantRepository.deleteById(tenantId);
-        } catch (Exception e) {
-            // log error or ignore
-        }
 
         return buildAuthResult(user);
     }

@@ -8,4 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID> {
+    void deleteByTenantId(UUID tenantId);
 }

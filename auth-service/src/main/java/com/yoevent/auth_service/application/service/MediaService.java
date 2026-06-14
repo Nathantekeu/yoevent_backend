@@ -67,8 +67,9 @@ public class MediaService implements MediaUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
 
         String url = cloudinaryPort.upload(content, originalFilename, "users/avatars");
-        UUID tenantId = user.getTenantId() != null ? user.getTenantId() : userId;
-        saveMediaAsset(tenantId, "USER", userId, "AVATAR", url, mimeType, content.length);
+        if (user.getTenantId() != null && tenantRepository.existsById(user.getTenantId())) {
+            saveMediaAsset(user.getTenantId(), "USER", userId, "AVATAR", url, mimeType, content.length);
+        }
         user.setAvatar(url);
         userRepository.save(user);
         return url;

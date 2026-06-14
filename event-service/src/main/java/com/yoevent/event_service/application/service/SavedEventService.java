@@ -10,7 +10,10 @@ import com.yoevent.event_service.infrastructure.persistence.mapper.SavedEventEnt
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.SavedEventMapper;
+import com.yoevent.event_service.application.util.PageUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -30,6 +33,11 @@ public class SavedEventService implements SavedEventUseCase {
         return repository.findByUserId(userId).stream()
                 .map(saved -> SavedEventMapper.toDto(SavedEventEntityMapper.toEntity(saved)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<SavedEventResponse> findByUserId(UUID userId, Pageable pageable) {
+        return PageUtil.paginate(findByUserId(userId), pageable);
     }
 
     @Override

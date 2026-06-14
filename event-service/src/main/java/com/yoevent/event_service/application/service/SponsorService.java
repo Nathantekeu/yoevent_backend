@@ -8,6 +8,13 @@ import com.yoevent.event_service.infrastructure.web.dto.SponsorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.SponsorMapper;
 import lombok.RequiredArgsConstructor;
+import com.yoevent.event_service.application.security.EventAuthorization;
+import com.yoevent.event_service.domain.exception.TenantIsolationException;
+import org.slf4j.MDC;
+import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.event_service.application.util.PageUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +35,11 @@ public class SponsorService implements SponsorUseCase {
     }
 
     @Override
+    public Page<SponsorResponse> findAll(Pageable pageable) {
+        return PageUtil.paginate(findAll(), pageable);
+    }
+
+    @Override
     public SponsorResponse findById(UUID id) {
         return repository.findById(id)
                 .map(d -> SponsorMapper.toDto(SponsorEntityMapper.toEntity(d)))
@@ -36,6 +48,10 @@ public class SponsorService implements SponsorUseCase {
 
     @Override
     public SponsorResponse save(SponsorRequest request) {
+        if (!EventAuthorization.hasManagementRole()) {
+            throw new TenantIsolationException("Caller must hold TENANT_OWNER or ADMIN role to manage sponsors");
+        }
+        MDC.put("tenantId", TenantContext.getTenantId() != null ? TenantContext.getTenantId() : "system");
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));
         var saved = repository.save(domain);
         return SponsorMapper.toDto(SponsorEntityMapper.toEntity(saved));
@@ -43,6 +59,10 @@ public class SponsorService implements SponsorUseCase {
 
     @Override
     public SponsorResponse update(UUID id, SponsorRequest request) {
+        if (!EventAuthorization.hasManagementRole()) {
+            throw new TenantIsolationException("Caller must hold TENANT_OWNER or ADMIN role to manage sponsors");
+        }
+        MDC.put("tenantId", TenantContext.getTenantId() != null ? TenantContext.getTenantId() : "system");
         repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sponsor not found with id: " + id));
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));

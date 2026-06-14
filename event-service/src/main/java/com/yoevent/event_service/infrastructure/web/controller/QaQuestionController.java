@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
+import jakarta.validation.Valid;
 import com.yoevent.event_service.infrastructure.web.dto.QaQuestionRequest;
 import com.yoevent.event_service.infrastructure.web.dto.QaQuestionResponse;
 import com.yoevent.event_service.domain.port.in.QaQuestionUseCase;
@@ -20,8 +23,10 @@ public class QaQuestionController {
     private final QaQuestionUseCase service;
 
     @GetMapping
-    public ResponseEntity<List<QaQuestionResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<PagedResponse<QaQuestionResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findAll(PageUtil.resolve(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -30,12 +35,12 @@ public class QaQuestionController {
     }
 
     @PostMapping
-    public ResponseEntity<QaQuestionResponse> create(@RequestBody QaQuestionRequest request) {
+    public ResponseEntity<QaQuestionResponse> create(@Valid @RequestBody QaQuestionRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<QaQuestionResponse> update(@PathVariable UUID id, @RequestBody QaQuestionRequest request) {
+    public ResponseEntity<QaQuestionResponse> update(@PathVariable UUID id, @Valid @RequestBody QaQuestionRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

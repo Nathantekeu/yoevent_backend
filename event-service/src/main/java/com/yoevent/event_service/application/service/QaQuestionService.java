@@ -9,6 +9,9 @@ import com.yoevent.event_service.infrastructure.web.dto.QaQuestionRequest;
 import com.yoevent.event_service.infrastructure.web.dto.QaQuestionResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.QaQuestionMapper;
 import lombok.RequiredArgsConstructor;
+import com.yoevent.event_service.application.util.PageUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +29,11 @@ public class QaQuestionService implements QaQuestionUseCase {
         return repository.findAll().stream()
                 .map(d -> QaQuestionMapper.toDto(QaQuestionEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<QaQuestionResponse> findAll(Pageable pageable) {
+        return PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

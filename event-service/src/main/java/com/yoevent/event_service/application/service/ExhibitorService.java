@@ -8,6 +8,9 @@ import com.yoevent.event_service.infrastructure.web.dto.ExhibitorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.ExhibitorResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.ExhibitorMapper;
 import lombok.RequiredArgsConstructor;
+import com.yoevent.event_service.application.util.PageUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +28,11 @@ public class ExhibitorService implements ExhibitorUseCase {
         return repository.findAll().stream()
                 .map(d -> ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<ExhibitorResponse> findAll(Pageable pageable) {
+        return PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

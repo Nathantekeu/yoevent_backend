@@ -23,4 +23,5 @@ public interface EventScheduleRepositoryPort {
 
     List<EventSchedule> findByEventId(UUID eventId);
     List<EventSchedule> findByLocationId(UUID locationId);
+    List<EventSchedule> findByEventIds(java.util.Collection<UUID> eventIds);
 }

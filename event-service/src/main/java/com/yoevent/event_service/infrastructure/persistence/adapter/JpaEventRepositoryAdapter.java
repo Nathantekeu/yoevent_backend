@@ -5,6 +5,8 @@ import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
 import com.yoevent.event_service.infrastructure.persistence.mapper.EventEntityMapper;
 import com.yoevent.event_service.infrastructure.persistence.repository.EventRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -26,6 +28,11 @@ public class JpaEventRepositoryAdapter implements EventRepositoryPort {
     @Override
     public List<Event> findAll() {
         return repository.findAll().stream().map(EventEntityMapper::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<Event> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(EventEntityMapper::toDomain);
     }
 
     @Override

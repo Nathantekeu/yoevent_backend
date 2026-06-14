@@ -23,4 +23,5 @@ public interface EventSectionRepositoryPort {
     boolean existsById(UUID id);
 
     List<EventSection> findByEventId(UUID eventId);
+    List<EventSection> findByEventIds(java.util.Collection<UUID> eventIds);
 }

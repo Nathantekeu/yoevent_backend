@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
+import jakarta.validation.Valid;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorResponse;
 import com.yoevent.event_service.domain.port.in.SponsorUseCase;
@@ -20,8 +23,10 @@ public class SponsorController {
     private final SponsorUseCase service;
 
     @GetMapping
-    public ResponseEntity<List<SponsorResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<PagedResponse<SponsorResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findAll(PageUtil.resolve(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -30,12 +35,12 @@ public class SponsorController {
     }
 
     @PostMapping
-    public ResponseEntity<SponsorResponse> create(@RequestBody SponsorRequest request) {
+    public ResponseEntity<SponsorResponse> create(@Valid @RequestBody SponsorRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SponsorResponse> update(@PathVariable UUID id, @RequestBody SponsorRequest request) {
+    public ResponseEntity<SponsorResponse> update(@PathVariable UUID id, @Valid @RequestBody SponsorRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

@@ -56,4 +56,14 @@ public class JpaEventScheduleRepositoryAdapter implements EventScheduleRepositor
                 .map(EventScheduleEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<EventSchedule> findByEventIds(java.util.Collection<UUID> eventIds) {
+        if (eventIds == null || eventIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return repository.findByEvent_EventIdIn(eventIds).stream()
+                .map(EventScheduleEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

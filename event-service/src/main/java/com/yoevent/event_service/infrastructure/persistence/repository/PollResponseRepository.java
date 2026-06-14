@@ -8,4 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface PollResponseRepository extends JpaRepository<PollResponse, UUID> {
+    boolean existsByPoll_PollIdAndUserId(UUID pollId, UUID userId);
 }

@@ -10,6 +10,8 @@ import com.yoevent.event_service.infrastructure.web.dto.SponsorRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.SponsorMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,11 @@ public class SponsorService implements SponsorUseCase {
         return repository.findAll().stream()
                 .map(d -> SponsorMapper.toDto(SponsorEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<SponsorResponse> findAll(Pageable pageable) {
+        return com.yoevent.event_service.application.util.PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

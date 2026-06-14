@@ -10,6 +10,8 @@ import com.yoevent.event_service.infrastructure.web.dto.FeedbackRequest;
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.FeedbackMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,11 @@ public class FeedbackService implements FeedbackUseCase {
         return repository.findAll().stream()
                 .map(d -> FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<FeedbackResponse> findAll(Pageable pageable) {
+        return com.yoevent.event_service.application.util.PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

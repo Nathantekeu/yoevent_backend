@@ -10,6 +10,8 @@ import com.yoevent.event_service.infrastructure.web.dto.AnnouncementRequest;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.AnnouncementMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,11 @@ public class AnnouncementService implements AnnouncementUseCase {
         return repository.findAll().stream()
                 .map(d -> AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<AnnouncementResponse> findAll(Pageable pageable) {
+        return com.yoevent.event_service.application.util.PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

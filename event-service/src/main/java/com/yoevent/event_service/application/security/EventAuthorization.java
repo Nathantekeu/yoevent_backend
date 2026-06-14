@@ -8,22 +8,27 @@ import java.util.UUID;
 /**
  * Centralised authorization checks for mutating event-service resources.
  *
- * <p>Enforces two things for any management (create/update/delete) operation:
+ * <p>
+ * Enforces two things for any management (create/update/delete) operation:
  * <ol>
- *     <li>Tenant isolation — the caller's tenant must match the resource's tenant.</li>
- *     <li>Role — the caller must hold a management role (TENANT_OWNER or ADMIN) or be a super admin.</li>
+ * <li>Tenant isolation — the caller's tenant must match the resource's
+ * tenant.</li>
+ * <li>Role — the caller must hold a management role (TENANT_OWNER or ADMIN) or
+ * be a super admin.</li>
  * </ol>
- * Super admins (cross-tenant) bypass both checks.</p>
+ * Super admins (cross-tenant) bypass both checks.
+ * </p>
  */
 public final class EventAuthorization {
 
-    private static final String[] MANAGEMENT_ROLES = {"TENANT_OWNER", "ADMIN", "ORGANIZER"};
+    private static final String[] MANAGEMENT_ROLES = { "TENANT_OWNER", "ADMIN", "ORGANIZER" };
 
     private EventAuthorization() {
     }
 
     /**
-     * Asserts the current caller may manage a resource owned by {@code resourceTenantId}.
+     * Asserts the current caller may manage a resource owned by
+     * {@code resourceTenantId}.
      *
      * @param resourceTenantId the tenant that owns the resource being mutated
      */
@@ -50,19 +55,14 @@ public final class EventAuthorization {
     }
 
     public static boolean hasManagementRole() {
-        // When no roles are present in context (e.g. service-to-service calls within the
-        // tenant boundary that already passed the tenant check), fail closed only on the
+        // When no roles are present in context (e.g. service-to-service calls within
+        // the
+        // tenant boundary that already passed the tenant check), fail closed only on
+        // the
         // role dimension if roles were actually supplied.
         if (TenantContext.getRoles().isEmpty()) {
             return true;
         }
-        for (String role : TenantContext.getRoles()) {
-            for (String managementRole : MANAGEMENT_ROLES) {
-                if (managementRole.equals(role)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return TenantContext.hasAnyRole(MANAGEMENT_ROLES);
     }
 }

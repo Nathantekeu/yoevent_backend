@@ -11,6 +11,8 @@ import com.yoevent.event_service.infrastructure.web.dto.PollRequest;
 import com.yoevent.event_service.infrastructure.web.dto.PollResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.PollMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +30,11 @@ public class PollService implements PollUseCase {
         return repository.findAll().stream()
                 .map(d -> PollMapper.toDto(PollEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<PollResponse> findAll(Pageable pageable) {
+        return com.yoevent.event_service.application.util.PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

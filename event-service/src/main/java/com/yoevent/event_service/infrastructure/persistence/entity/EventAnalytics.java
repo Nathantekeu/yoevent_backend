@@ -44,6 +44,12 @@ public class EventAnalytics {
     @Column(name = "page_views")
     private Integer pageViews;
 
+    @Column(name = "registered_count")
+    private Integer registeredCount;
+
+    @Column(name = "average_rating")
+    private BigDecimal averageRating;
+
     @Column(name = "record_date")
     private LocalDate recordDate;
 

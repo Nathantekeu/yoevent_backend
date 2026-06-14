@@ -20,4 +20,6 @@ public interface PollResponseRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+
+    boolean existsByPollAndUser(UUID pollId, UUID userId);
 }

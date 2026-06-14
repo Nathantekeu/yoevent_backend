@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
+import jakarta.validation.Valid;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingRequest;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingResponse;
 import com.yoevent.event_service.domain.port.in.NetworkingUseCase;
@@ -20,8 +23,10 @@ public class NetworkingController {
     private final NetworkingUseCase service;
 
     @GetMapping
-    public ResponseEntity<List<NetworkingResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<PagedResponse<NetworkingResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findAll(PageUtil.resolve(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -30,12 +35,12 @@ public class NetworkingController {
     }
 
     @PostMapping
-    public ResponseEntity<NetworkingResponse> create(@RequestBody NetworkingRequest request) {
+    public ResponseEntity<NetworkingResponse> create(@Valid @RequestBody NetworkingRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<NetworkingResponse> update(@PathVariable UUID id, @RequestBody NetworkingRequest request) {
+    public ResponseEntity<NetworkingResponse> update(@PathVariable UUID id, @Valid @RequestBody NetworkingRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

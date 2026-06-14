@@ -28,6 +28,10 @@ public class EventAnalytics {
 
     private Integer pageViews;
 
+    private Integer registeredCount;
+
+    private BigDecimal averageRating;
+
     private LocalDate recordDate;
 
 }

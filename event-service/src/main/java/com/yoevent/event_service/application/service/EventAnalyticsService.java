@@ -8,6 +8,9 @@ import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.EventAnalyticsMapper;
 import lombok.RequiredArgsConstructor;
+import com.yoevent.event_service.application.util.PageUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +28,11 @@ public class EventAnalyticsService implements EventAnalyticsUseCase {
         return repository.findAll().stream()
                 .map(d -> EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<EventAnalyticsResponse> findAll(Pageable pageable) {
+        return PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

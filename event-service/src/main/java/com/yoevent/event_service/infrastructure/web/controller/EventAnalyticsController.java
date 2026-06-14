@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
+import jakarta.validation.Valid;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsRequest;
 import com.yoevent.event_service.infrastructure.web.dto.EventAnalyticsResponse;
 import com.yoevent.event_service.domain.port.in.EventAnalyticsUseCase;
@@ -20,8 +23,10 @@ public class EventAnalyticsController {
     private final EventAnalyticsUseCase service;
 
     @GetMapping
-    public ResponseEntity<List<EventAnalyticsResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<PagedResponse<EventAnalyticsResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findAll(PageUtil.resolve(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -30,12 +35,12 @@ public class EventAnalyticsController {
     }
 
     @PostMapping
-    public ResponseEntity<EventAnalyticsResponse> create(@RequestBody EventAnalyticsRequest request) {
+    public ResponseEntity<EventAnalyticsResponse> create(@Valid @RequestBody EventAnalyticsRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EventAnalyticsResponse> update(@PathVariable UUID id, @RequestBody EventAnalyticsRequest request) {
+    public ResponseEntity<EventAnalyticsResponse> update(@PathVariable UUID id, @Valid @RequestBody EventAnalyticsRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

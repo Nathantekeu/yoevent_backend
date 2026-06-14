@@ -5,7 +5,11 @@ import com.yoevent.event_service.domain.port.in.EventUseCase;
 import com.yoevent.event_service.application.exception.BadRequestException;
 import com.yoevent.event_service.application.dto.EventRequest;
 import com.yoevent.event_service.application.dto.EventResponse;
+import com.yoevent.event_service.application.dto.PagedResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +28,11 @@ public class EventController {
     private final EventUseCase eventUseCase;
 
     @GetMapping
-    public ResponseEntity<List<EventResponse>> getAll() {
-        return ResponseEntity.ok(eventUseCase.findAll());
+    public ResponseEntity<PagedResponse<EventResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), size < 1 ? 20 : size);
+        return ResponseEntity.ok(PagedResponse.from(eventUseCase.findAll(pageable)));
     }
 
     @GetMapping("/mine")
@@ -40,7 +47,7 @@ public class EventController {
 
     @PostMapping
     public ResponseEntity<EventResponse> create(
-            @RequestBody EventRequest request,
+            @Valid @RequestBody EventRequest request,
             @RequestHeader(value = "X-Plan-Tier", required = false) String planTier) {
         return new ResponseEntity<>(eventUseCase.save(request, planTier), HttpStatus.CREATED);
     }
@@ -48,7 +55,7 @@ public class EventController {
     @PutMapping("/{id}")
     public ResponseEntity<EventResponse> update(
             @PathVariable UUID id,
-            @RequestBody EventRequest request,
+            @Valid @RequestBody EventRequest request,
             @RequestHeader(value = "X-Plan-Tier", required = false) String planTier) {
         return ResponseEntity.ok(eventUseCase.update(id, request, planTier));
     }

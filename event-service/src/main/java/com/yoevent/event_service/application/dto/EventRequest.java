@@ -1,5 +1,8 @@
 package com.yoevent.event_service.application.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -11,16 +14,19 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventRequest {
+    @NotNull(message = "tenantId is required")
     private UUID tenantId;
     private UUID organizerId;
     private UUID eventTypeId;
     private UUID categoryId;
+    @NotBlank(message = "title is required")
     private String title;
     private String description;
     private String format;
     private String status;
     private String visibility;
     private String coverImage;
+    @Min(value = 1, message = "maxCapacity must be at least 1")
     private Integer maxCapacity;
     private Boolean isPaid;
     private String currency;

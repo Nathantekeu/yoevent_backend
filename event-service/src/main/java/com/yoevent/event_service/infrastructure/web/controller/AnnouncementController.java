@@ -1,5 +1,8 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
+import jakarta.validation.Valid;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementRequest;
 import com.yoevent.event_service.infrastructure.web.dto.AnnouncementResponse;
 import com.yoevent.event_service.domain.port.in.AnnouncementUseCase;
@@ -20,8 +23,10 @@ public class AnnouncementController {
     private final AnnouncementUseCase service;
 
     @GetMapping
-    public ResponseEntity<List<AnnouncementResponse>> getAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<PagedResponse<AnnouncementResponse>> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findAll(PageUtil.resolve(page, size))));
     }
 
     @GetMapping("/{id}")
@@ -30,12 +35,12 @@ public class AnnouncementController {
     }
 
     @PostMapping
-    public ResponseEntity<AnnouncementResponse> create(@RequestBody AnnouncementRequest request) {
+    public ResponseEntity<AnnouncementResponse> create(@Valid @RequestBody AnnouncementRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AnnouncementResponse> update(@PathVariable UUID id, @RequestBody AnnouncementRequest request) {
+    public ResponseEntity<AnnouncementResponse> update(@PathVariable UUID id, @Valid @RequestBody AnnouncementRequest request) {
         return ResponseEntity.ok(service.update(id, request));
     }
 

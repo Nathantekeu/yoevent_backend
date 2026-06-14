@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.event_service.domain.exception.DuplicateVoteException;
 import com.yoevent.event_service.domain.port.in.PollResponseUseCase;
 import com.yoevent.event_service.domain.port.out.PollResponseRepositoryPort;
 import com.yoevent.event_service.infrastructure.persistence.entity.PollResponse;
@@ -32,6 +33,14 @@ public class PollResponseService implements PollResponseUseCase {
 
     @Override
     public PollResponse save(PollResponse pollResponse) {
+        UUID pollId = pollResponse.getPoll() != null ? pollResponse.getPoll().getPollId() : null;
+        UUID userId = pollResponse.getUserId();
+        // Prevent a user from voting more than once on the same poll. A unique DB
+        // constraint backs this check (uq_poll_response_user_poll) for race safety.
+        if (pollId != null && userId != null && repository.existsByPollAndUser(pollId, userId)) {
+            throw new DuplicateVoteException(
+                    "User " + userId + " has already responded to poll " + pollId);
+        }
         var domain = PollResponseEntityMapper.toDomain(pollResponse);
         return PollResponseEntityMapper.toEntity(repository.save(domain));
     }

@@ -16,6 +16,8 @@ public final class EventAnalyticsEntityMapper {
                 .totalCheckIns(e.getTotalCheckIns())
                 .totalRevenue(e.getTotalRevenue())
                 .pageViews(e.getPageViews())
+                .registeredCount(e.getRegisteredCount())
+                .averageRating(e.getAverageRating())
                 .recordDate(e.getRecordDate())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
                 .build();
@@ -30,6 +32,8 @@ public final class EventAnalyticsEntityMapper {
                 .totalCheckIns(d.getTotalCheckIns())
                 .totalRevenue(d.getTotalRevenue())
                 .pageViews(d.getPageViews())
+                .registeredCount(d.getRegisteredCount())
+                .averageRating(d.getAverageRating())
                 .recordDate(d.getRecordDate())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
                 .build();

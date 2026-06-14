@@ -25,7 +25,18 @@ public class TenantInterceptor implements HandlerInterceptor {
         } else {
             TenantContext.setSuperAdminBypass(false);
         }
-        
+
+        if (roles != null && !roles.isBlank()) {
+            java.util.Set<String> roleSet = new java.util.HashSet<>();
+            for (String r : roles.split(",")) {
+                String trimmed = r.trim().toUpperCase();
+                if (!trimmed.isEmpty()) {
+                    roleSet.add(trimmed);
+                }
+            }
+            TenantContext.setRoles(roleSet);
+        }
+
         if (tenantId != null && !tenantId.isBlank()) {
             TenantContext.setTenantId(tenantId);
         }

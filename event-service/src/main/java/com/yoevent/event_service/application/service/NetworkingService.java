@@ -9,6 +9,9 @@ import com.yoevent.event_service.infrastructure.web.dto.NetworkingRequest;
 import com.yoevent.event_service.infrastructure.web.dto.NetworkingResponse;
 import com.yoevent.event_service.infrastructure.web.mapper.NetworkingMapper;
 import lombok.RequiredArgsConstructor;
+import com.yoevent.event_service.application.util.PageUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +29,11 @@ public class NetworkingService implements NetworkingUseCase {
         return repository.findAll().stream()
                 .map(d -> NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(d)))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<NetworkingResponse> findAll(Pageable pageable) {
+        return PageUtil.paginate(findAll(), pageable);
     }
 
     @Override

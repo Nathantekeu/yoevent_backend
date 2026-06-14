@@ -42,4 +42,9 @@ public class JpaPollResponseRepositoryAdapter implements PollResponseRepositoryP
     public boolean existsById(UUID id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public boolean existsByPollAndUser(UUID pollId, UUID userId) {
+        return repository.existsByPoll_PollIdAndUserId(pollId, userId);
+    }
 }

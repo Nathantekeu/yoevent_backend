@@ -1,8 +1,12 @@
 package com.yoevent.event_service.application.service;
 
-import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.common.tenant.TenantContext;
+import com.yoevent.event_service.application.security.EventAuthorization;
+import com.yoevent.event_service.application.validation.EnumValidation;
+import com.yoevent.event_service.domain.exception.InvalidStateTransitionException;
 import com.yoevent.event_service.domain.model.Event;
 import com.yoevent.event_service.domain.model.EventSchedule;
+import com.yoevent.event_service.domain.model.EventSection;
 import com.yoevent.event_service.domain.port.in.CloudinaryUseCase;
 import com.yoevent.event_service.domain.port.in.EventUseCase;
 import com.yoevent.event_service.domain.port.out.AuthServicePort;
@@ -24,12 +28,19 @@ import com.yoevent.events.EventLifecycleEvent;
 import com.yoevent.events.KafkaTopics;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -47,20 +58,56 @@ public class EventService implements EventUseCase {
 
     @Override
     public List<EventResponse> findAll() {
-        return repository.findAll().stream()
-                .map(this::mapToResponse)
+        populateMdc();
+        return mapBatch(repository.findAll());
+    }
+
+    @Override
+    public Page<EventResponse> findAll(Pageable pageable) {
+        populateMdc();
+        Pageable effective = (pageable == null) ? PageRequest.of(0, 20) : pageable;
+        Page<Event> page = repository.findAll(effective);
+        List<EventResponse> mapped = mapBatch(page.getContent());
+        return new org.springframework.data.domain.PageImpl<>(mapped, effective, page.getTotalElements());
+    }
+
+    /**
+     * Maps a list of events to responses while batch-fetching their schedules and
+     * sections by event id, avoiding the per-event N+1 query pattern.
+     */
+    private List<EventResponse> mapBatch(List<Event> events) {
+        if (events == null || events.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<UUID> ids = events.stream()
+                .map(Event::getEventId)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toList());
+
+        Map<UUID, List<EventSchedule>> schedulesByEvent = eventScheduleRepository.findByEventIds(ids).stream()
+                .filter(s -> s.getEvent() != null && s.getEvent().getEventId() != null)
+                .collect(Collectors.groupingBy(s -> s.getEvent().getEventId()));
+
+        Map<UUID, List<EventSection>> sectionsByEvent = eventSectionRepository.findByEventIds(ids).stream()
+                .filter(s -> s.getEvent() != null && s.getEvent().getEventId() != null)
+                .collect(Collectors.groupingBy(s -> s.getEvent().getEventId()));
+
+        return events.stream()
+                .map(event -> mapToResponse(event,
+                        schedulesByEvent.getOrDefault(event.getEventId(), Collections.emptyList()),
+                        sectionsByEvent.getOrDefault(event.getEventId(), Collections.emptyList())))
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<EventResponse> findByTenantId(UUID tenantId) {
-        return repository.findByTenantId(tenantId).stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        populateMdc();
+        return mapBatch(repository.findByTenantId(tenantId));
     }
 
     @Override
     public EventResponse findById(UUID id) {
+        populateMdc();
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
         return mapToResponse(event);
@@ -69,7 +116,9 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse save(EventRequest request, String planTier) {
-        assertTenantOwnership(request.getTenantId());
+        populateMdc();
+        EventAuthorization.assertCanManage(request.getTenantId());
+        validateEnums(request);
         enforceTierLimits(request, planTier);
 
         Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
@@ -89,10 +138,13 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse update(UUID id, EventRequest request, String planTier) {
+        populateMdc();
         Event existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
-        assertTenantOwnership(request.getTenantId());
+        EventAuthorization.assertCanManage(existing.getTenantId());
+        EventAuthorization.assertCanManage(request.getTenantId());
+        validateEnums(request);
 
         if (Boolean.TRUE.equals(request.getIsPaid())) {
             requireAtLeastBasic(planTier, "Paid events require BASIC or PREMIUM plan");
@@ -115,16 +167,17 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse publishEvent(UUID id) {
+        populateMdc();
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
-        assertTenantOwnership(event.getTenantId());
+        EventAuthorization.assertCanManage(event.getTenantId());
 
         if ("CANCELLED".equalsIgnoreCase(event.getStatus())) {
-            throw new BadRequestException("Cancelled event cannot be published");
+            throw new InvalidStateTransitionException("Cancelled event cannot be published");
         }
         if ("PUBLISHED".equalsIgnoreCase(event.getStatus())) {
-            throw new BadRequestException("Event is already published");
+            throw new InvalidStateTransitionException("Event is already published");
         }
 
         event.setStatus("PUBLISHED");
@@ -141,13 +194,14 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse cancelEvent(UUID id) {
+        populateMdc();
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
-        assertTenantOwnership(event.getTenantId());
+        EventAuthorization.assertCanManage(event.getTenantId());
 
         if ("CANCELLED".equals(event.getStatus())) {
-            throw new BadRequestException("Event is already cancelled");
+            throw new InvalidStateTransitionException("Event is already cancelled");
         }
 
         event.setStatus("CANCELLED");
@@ -161,10 +215,11 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public EventResponse cloneEvent(UUID id) {
+        populateMdc();
         Event source = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
-        assertTenantOwnership(source.getTenantId());
+        EventAuthorization.assertCanManage(source.getTenantId());
 
         Event clone = new Event();
         clone.setTenantId(source.getTenantId());
@@ -189,10 +244,11 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public void deleteById(UUID id) {
+        populateMdc();
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
 
-        assertTenantOwnership(event.getTenantId());
+        EventAuthorization.assertCanManage(event.getTenantId());
         repository.deleteById(id);
 
         publishLifecycleEvent("DELETE", mapToResponse(event));
@@ -201,10 +257,11 @@ public class EventService implements EventUseCase {
     @Override
     @Transactional
     public String uploadCoverImage(UUID id, InputStream inputStream, String originalFilename) {
+        populateMdc();
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found: " + id));
 
-        assertTenantOwnership(event.getTenantId());
+        EventAuthorization.assertCanManage(event.getTenantId());
 
         String url = cloudinaryUseCase.upload(inputStream, originalFilename, "events/covers");
         event.setCoverImage(url);
@@ -222,28 +279,40 @@ public class EventService implements EventUseCase {
         if (event == null) {
             return null;
         }
+        List<EventSchedule> schedules = event.getEventId() != null
+                ? eventScheduleRepository.findByEventId(event.getEventId())
+                : Collections.emptyList();
+        List<EventSection> sections = event.getEventId() != null
+                ? eventSectionRepository.findByEventId(event.getEventId())
+                : Collections.emptyList();
+        return mapToResponse(event, schedules, sections);
+    }
+
+    private EventResponse mapToResponse(Event event, List<EventSchedule> schedules, List<EventSection> sections) {
+        if (event == null) {
+            return null;
+        }
         EventResponse response = EventMapper.toDto(EventEntityMapper.toEntity(event));
         response.setUpdatedAt(event.getUpdatedAt());
         response.setPublishedAt(event.getPublishedAt());
-        if (event.getEventId() != null) {
-            List<EventSchedule> schedules = eventScheduleRepository.findByEventId(event.getEventId());
-            if (schedules != null && !schedules.isEmpty()) {
-                LocalDateTime minStart = null;
-                LocalDateTime maxEnd = null;
-                for (EventSchedule schedule : schedules) {
-                    if (schedule.getStartDatetime() != null
-                            && (minStart == null || schedule.getStartDatetime().isBefore(minStart))) {
-                        minStart = schedule.getStartDatetime();
-                    }
-                    if (schedule.getEndDatetime() != null
-                            && (maxEnd == null || schedule.getEndDatetime().isAfter(maxEnd))) {
-                        maxEnd = schedule.getEndDatetime();
-                    }
+        if (schedules != null && !schedules.isEmpty()) {
+            LocalDateTime minStart = null;
+            LocalDateTime maxEnd = null;
+            for (EventSchedule schedule : schedules) {
+                if (schedule.getStartDatetime() != null
+                        && (minStart == null || schedule.getStartDatetime().isBefore(minStart))) {
+                    minStart = schedule.getStartDatetime();
                 }
-                response.setStartDate(minStart);
-                response.setEndDate(maxEnd);
+                if (schedule.getEndDatetime() != null
+                        && (maxEnd == null || schedule.getEndDatetime().isAfter(maxEnd))) {
+                    maxEnd = schedule.getEndDatetime();
+                }
             }
-            response.setSections(eventSectionRepository.findByEventId(event.getEventId()).stream()
+            response.setStartDate(minStart);
+            response.setEndDate(maxEnd);
+        }
+        if (sections != null) {
+            response.setSections(sections.stream()
                     .map(section -> EventSectionMapper.toDto(EventSectionEntityMapper.toEntity(section)))
                     .collect(Collectors.toList()));
         }
@@ -251,35 +320,30 @@ public class EventService implements EventUseCase {
     }
 
     private void publishLifecycleEvent(String action, EventResponse event) {
-        try {
-            log.info("Publishing event-lifecycle event: action={}, id={}", action, event.getEventId());
-            EventLifecycleEvent payload = EventLifecycleEvent.builder()
-                    .action(action)
-                    .eventId(event.getEventId().toString())
-                    .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
-                    .title(event.getTitle())
-                    .description(event.getDescription())
-                    .isPaid(event.getIsPaid())
-                    .build();
-            enqueueOutbox(KafkaTopics.EVENT_LIFECYCLE, event.getEventId().toString(), EventJsonMapper.toJson(payload));
-        } catch (Exception e) {
-            log.error("Failed to publish event lifecycle Kafka event for event ID {}", event.getEventId(), e);
-        }
+        log.info("Publishing event-lifecycle event: action={}, id={}", action, event.getEventId());
+        EventLifecycleEvent payload = EventLifecycleEvent.builder()
+                .action(action)
+                .eventId(event.getEventId().toString())
+                .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
+                .title(event.getTitle())
+                .description(event.getDescription())
+                .isPaid(event.getIsPaid())
+                .build();
+        // Write to the transactional outbox. If this fails it must NOT be swallowed:
+        // letting it propagate rolls back the surrounding transaction so the event and
+        // its outbox record stay consistent (the outbox relay later publishes to Kafka).
+        enqueueOutbox(KafkaTopics.EVENT_LIFECYCLE, event.getEventId().toString(), EventJsonMapper.toJson(payload));
     }
 
     private void publishCancelledEvent(EventResponse event) {
-        try {
-            log.info("Publishing event-cancelled for event: {}", event.getEventId());
-            EventCancelledEvent payload = EventCancelledEvent.builder()
-                    .eventId(event.getEventId().toString())
-                    .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
-                    .isPaid(event.getIsPaid())
-                    .title(event.getTitle())
-                    .build();
-            enqueueOutbox(KafkaTopics.EVENT_CANCELLED, event.getEventId().toString(), EventJsonMapper.toJson(payload));
-        } catch (Exception e) {
-            log.error("Failed to publish event-cancelled for event ID {}", event.getEventId(), e);
-        }
+        log.info("Publishing event-cancelled for event: {}", event.getEventId());
+        EventCancelledEvent payload = EventCancelledEvent.builder()
+                .eventId(event.getEventId().toString())
+                .tenantId(event.getTenantId() != null ? event.getTenantId().toString() : null)
+                .isPaid(event.getIsPaid())
+                .title(event.getTitle())
+                .build();
+        enqueueOutbox(KafkaTopics.EVENT_CANCELLED, event.getEventId().toString(), EventJsonMapper.toJson(payload));
     }
 
     private void enforceTierLimits(EventRequest request, String planTier) {
@@ -308,8 +372,15 @@ public class EventService implements EventUseCase {
         }
     }
 
-    private void assertTenantOwnership(UUID requestedTenantId) {
-        TenantGuard.requireTenantAccess(requestedTenantId);
+    private void validateEnums(EventRequest request) {
+        EnumValidation.validateEventStatus(request.getStatus());
+        EnumValidation.validateEventVisibility(request.getVisibility());
+        EnumValidation.validateEventFormat(request.getFormat());
+    }
+
+    private void populateMdc() {
+        MDC.put("tenantId", TenantContext.getTenantId() != null ? TenantContext.getTenantId() : "system");
+        MDC.put("userId", TenantContext.getUserId() != null ? TenantContext.getUserId() : "system");
     }
 
     private void enqueueOutbox(String topic, String key, String payload) {

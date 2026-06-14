@@ -49,4 +49,14 @@ public class JpaEventSectionRepositoryAdapter implements EventSectionRepositoryP
                 .map(EventSectionEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<EventSection> findByEventIds(java.util.Collection<UUID> eventIds) {
+        if (eventIds == null || eventIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return repository.findByEvent_EventIdIn(eventIds).stream()
+                .map(EventSectionEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

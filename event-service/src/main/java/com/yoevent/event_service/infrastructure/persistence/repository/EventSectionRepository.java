@@ -9,4 +9,5 @@ import java.util.UUID;
 @Repository
 public interface EventSectionRepository extends JpaRepository<EventSection, UUID> {
     List<EventSection> findByEvent_EventId(UUID eventId);
+    List<EventSection> findByEvent_EventIdIn(java.util.Collection<UUID> eventIds);
 }

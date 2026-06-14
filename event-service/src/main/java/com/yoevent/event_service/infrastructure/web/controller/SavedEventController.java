@@ -1,8 +1,11 @@
 package com.yoevent.event_service.infrastructure.web.controller;
 
+import com.yoevent.event_service.application.dto.PagedResponse;
+import com.yoevent.event_service.application.util.PageUtil;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventRequest;
 import com.yoevent.event_service.infrastructure.web.dto.SavedEventResponse;
 import com.yoevent.event_service.domain.port.in.SavedEventUseCase;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +23,15 @@ public class SavedEventController {
     private final SavedEventUseCase service;
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<SavedEventResponse>> getByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(service.findByUserId(userId));
+    public ResponseEntity<PagedResponse<SavedEventResponse>> getByUserId(
+            @PathVariable UUID userId,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(PagedResponse.from(service.findByUserId(userId, PageUtil.resolve(page, size))));
     }
 
     @PostMapping
-    public ResponseEntity<SavedEventResponse> create(@RequestBody SavedEventRequest request) {
+    public ResponseEntity<SavedEventResponse> create(@Valid @RequestBody SavedEventRequest request) {
         return new ResponseEntity<>(service.save(request), HttpStatus.CREATED);
     }
 

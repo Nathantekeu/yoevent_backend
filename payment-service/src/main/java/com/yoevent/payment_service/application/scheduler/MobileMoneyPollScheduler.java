@@ -5,6 +5,7 @@ import com.yoevent.payment_service.domain.model.Payment;
 import com.yoevent.payment_service.domain.port.out.PaymentRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ public class MobileMoneyPollScheduler {
     private final CampayService campayService;
 
     @Scheduled(fixedDelay = 120000)
+    @SchedulerLock(name = "MobileMoneyPollScheduler", lockAtMostFor = "PT4M", lockAtLeastFor = "PT2M")
     @Transactional
     public void pollPendingMobileMoneyPayments() {
         List<Payment> pending = paymentRepository.findByStatus("PENDING");

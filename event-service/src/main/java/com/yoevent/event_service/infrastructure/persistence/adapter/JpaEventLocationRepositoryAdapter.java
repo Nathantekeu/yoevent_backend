@@ -45,7 +45,8 @@ public class JpaEventLocationRepositoryAdapter implements EventLocationRepositor
 
     @Override
     public List<EventLocation> findWithinRadius(double lat, double lon, double radiusMeters) {
-        return repository.findWithinRadius(lat, lon, radiusMeters).stream()
+        String tenantId = com.yoevent.common.tenant.TenantContext.getTenantId();
+        return repository.findWithinRadius(lat, lon, radiusMeters, tenantId).stream()
                 .map(EventLocationEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }

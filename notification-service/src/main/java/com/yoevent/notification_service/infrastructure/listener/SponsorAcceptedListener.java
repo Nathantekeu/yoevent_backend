@@ -19,11 +19,7 @@ public class SponsorAcceptedListener {
     @KafkaListener(topics = KafkaTopics.SPONSOR_ACCEPTED, groupId = "notification-service-group")
     public void handleSponsorAccepted(String payload) {
         log.info("Received sponsor-accepted: {}", payload);
-        try {
-            SponsorAcceptedEvent event = EventJsonMapper.fromJson(payload, SponsorAcceptedEvent.class);
-            notificationUseCase.handleSponsorAccepted(event);
-        } catch (Exception e) {
-            log.error("Failed to process sponsor-accepted payload: {}", payload, e);
-        }
+        SponsorAcceptedEvent event = EventJsonMapper.fromJson(payload, SponsorAcceptedEvent.class);
+        notificationUseCase.handleSponsorAccepted(event);
     }
 }

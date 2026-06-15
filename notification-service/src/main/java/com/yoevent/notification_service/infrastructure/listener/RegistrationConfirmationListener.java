@@ -19,11 +19,7 @@ public class RegistrationConfirmationListener {
     @KafkaListener(topics = KafkaTopics.REGISTRATION_CONFIRMED, groupId = "notification-service-group")
     public void handleRegistrationConfirmed(String payload) {
         log.info("Received registration-confirmed: {}", payload);
-        try {
-            RegistrationConfirmedEvent event = EventJsonMapper.fromJson(payload, RegistrationConfirmedEvent.class);
-            notificationUseCase.handleRegistrationConfirmed(event);
-        } catch (Exception e) {
-            log.error("Failed to process registration-confirmed payload: {}", payload, e);
-        }
+        RegistrationConfirmedEvent event = EventJsonMapper.fromJson(payload, RegistrationConfirmedEvent.class);
+        notificationUseCase.handleRegistrationConfirmed(event);
     }
 }

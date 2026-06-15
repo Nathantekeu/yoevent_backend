@@ -10,6 +10,7 @@ import java.util.UUID;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmail(String email);
+    Optional<User> findFirstByTenant_TenantId(UUID tenantId);
     boolean existsByEmail(String email);
     boolean existsByEmailAndTenantId(String email, UUID tenantId);
     long countByTenantId(UUID tenantId);

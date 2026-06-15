@@ -11,6 +11,7 @@ public final class KafkaTopics {
     public static final String SPONSOR_ACCEPTED = "sponsor-accepted";
     public static final String ATTENDEE_NOTIFICATION = "attendee-notification";
     public static final String TENANT_PLAN_CHANGED = "tenant.plan.changed";
+    public static final String TENANT_DELETED = "tenant-deleted";
 
     private KafkaTopics() {
     }

@@ -2,18 +2,13 @@ server:
   port: 8080
 
 jwt:
-  secret: ${JWT_SECRET}
+  public-key: ${JWT_PUBLIC_KEY}
 
 spring:
   config:
     import: "optional:dotenv:../.env"
   application:
     name: event-service
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          secret-key: ${JWT_SECRET}
   datasource:
     url: jdbc:postgresql://localhost:5433/event_db
     username: postgres

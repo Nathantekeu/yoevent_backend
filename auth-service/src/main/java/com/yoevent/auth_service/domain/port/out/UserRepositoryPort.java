@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface UserRepositoryPort {
     Optional<User> findById(UUID id);
     Optional<User> findByEmail(String email);
+    Optional<User> findOwnerByTenantId(UUID tenantId);
     boolean existsByEmail(String email);
     boolean existsByEmailAndTenantId(String email, UUID tenantId);
     boolean existsById(UUID id);

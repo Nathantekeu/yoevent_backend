@@ -6,11 +6,6 @@ spring:
     import: "optional:dotenv:../.env"
   application:
     name: api-gateway
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          secret-key: ${JWT_SECRET}
   cloud:
     gateway:
       server:
@@ -53,7 +48,7 @@ spring:
                 - Path=/api/v1/search/**
 
 jwt:
-  secret: ${JWT_SECRET}
+  public-key: ${JWT_PUBLIC_KEY}
 
 springdoc:
   api-docs:

@@ -58,6 +58,11 @@ public class JpaUserRepositoryAdapter implements UserRepositoryPort {
         return repository.findAll().stream().map(this::toDomain).collect(Collectors.toList());
     }
 
+    @Override
+    public Optional<User> findOwnerByTenantId(UUID tenantId) {
+        return repository.findFirstByTenant_TenantId(tenantId).map(this::toDomain);
+    }
+
     private User toDomain(com.yoevent.auth_service.infrastructure.persistence.entity.User e) {
         return User.builder()
                 .userId(e.getUserId())

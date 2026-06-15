@@ -18,12 +18,8 @@ public class KafkaEventPublisherAdapter implements EventPublisherPort {
 
     @Override
     public void publishSubscriptionPaymentSuccessful(SubscriptionPaymentSuccessfulEvent event) {
-        try {
-            String payload = EventJsonMapper.toJson(event);
-            kafkaTemplate.send(KafkaTopics.SUBSCRIPTION_PAYMENT_SUCCESSFUL, event.getTenantId(), payload);
-            log.info("Published subscription-payment-successful event for tenant {}", event.getTenantId());
-        } catch (Exception e) {
-            log.error("Failed to publish subscription-payment-successful Kafka event", e);
-        }
+        String payload = EventJsonMapper.toJson(event);
+        kafkaTemplate.send(KafkaTopics.SUBSCRIPTION_PAYMENT_SUCCESSFUL, event.getTenantId(), payload);
+        log.info("Published subscription-payment-successful event for tenant {}", event.getTenantId());
     }
 }

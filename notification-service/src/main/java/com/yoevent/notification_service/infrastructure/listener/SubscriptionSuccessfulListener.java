@@ -19,12 +19,8 @@ public class SubscriptionSuccessfulListener {
     @KafkaListener(topics = KafkaTopics.SUBSCRIPTION_PAYMENT_SUCCESSFUL, groupId = "notification-service-group")
     public void handleSubscriptionSuccessful(String payload) {
         log.info("Received subscription-payment-successful: {}", payload);
-        try {
-            SubscriptionPaymentSuccessfulEvent event =
-                    EventJsonMapper.fromJson(payload, SubscriptionPaymentSuccessfulEvent.class);
-            notificationUseCase.handleSubscriptionPaymentSuccessful(event);
-        } catch (Exception e) {
-            log.error("Failed to process subscription-payment-successful payload: {}", payload, e);
-        }
+        SubscriptionPaymentSuccessfulEvent event =
+                EventJsonMapper.fromJson(payload, SubscriptionPaymentSuccessfulEvent.class);
+        notificationUseCase.handleSubscriptionPaymentSuccessful(event);
     }
 }

@@ -34,5 +34,5 @@ jobs:
 
       - name: Build and Verify
         run: |
-          mvn -pl ${{ matrix.service }} -am clean verify -DskipTests
+          mvn -pl ${{ matrix.service }} -am clean verify
 

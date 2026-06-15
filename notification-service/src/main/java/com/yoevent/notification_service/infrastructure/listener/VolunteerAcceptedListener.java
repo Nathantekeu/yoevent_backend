@@ -19,11 +19,7 @@ public class VolunteerAcceptedListener {
     @KafkaListener(topics = KafkaTopics.VOLUNTEER_ACCEPTED, groupId = "notification-service-group")
     public void handleVolunteerAccepted(String payload) {
         log.info("Received volunteer-accepted: {}", payload);
-        try {
-            VolunteerAcceptedEvent event = EventJsonMapper.fromJson(payload, VolunteerAcceptedEvent.class);
-            notificationUseCase.handleVolunteerAccepted(event);
-        } catch (Exception e) {
-            log.error("Failed to process volunteer-accepted payload: {}", payload, e);
-        }
+        VolunteerAcceptedEvent event = EventJsonMapper.fromJson(payload, VolunteerAcceptedEvent.class);
+        notificationUseCase.handleVolunteerAccepted(event);
     }
 }

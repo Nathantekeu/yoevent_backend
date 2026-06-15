@@ -29,6 +29,11 @@ public class UserService implements UserUseCase {
     }
 
     @Override
+    public java.util.Optional<User> findOwnerByTenantId(UUID tenantId) {
+        return repository.findOwnerByTenantId(tenantId);
+    }
+
+    @Override
     public User save(User user) {
         return repository.save(user);
     }

@@ -4,7 +4,7 @@ import com.yoevent.auth_service.domain.model.Tenant;
 import com.yoevent.auth_service.domain.model.User;
 import com.yoevent.auth_service.domain.port.out.TokenPort;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -45,7 +45,7 @@ public class JwtTokenAdapter implements TokenPort {
             }
         }
 
-        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
+        JwsHeader jwsHeader = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, builder.build())).getTokenValue();
     }
 }

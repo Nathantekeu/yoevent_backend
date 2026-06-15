@@ -5,26 +5,33 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
-import java.nio.charset.StandardCharsets;
-import javax.crypto.spec.SecretKeySpec;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 
 @AutoConfiguration
 @ConditionalOnClass(JwtDecoder.class)
 public class JwtDecoderAutoConfiguration {
 
     /**
-     * Primary HS256 decoder shared by all services. Uses {@code jwt.secret} (same as auth token signing).
+     * Primary RS256 decoder shared by all services. Uses {@code jwt.public-key} (RSA public key, PEM format).
      * Marked {@link Primary} so it wins over Spring Boot's default JwtDecoder when both are registered.
      */
     @Bean
     @Primary
     public JwtDecoder yoeventJwtDecoder(
-            @Value("${jwt.secret:${spring.security.oauth2.resourceserver.jwt.secret-key:${JWT_SECRET:defaultSecretKeyWithAtLeast256BitsLength1234567890}}}") String secret) {
-        SecretKeySpec key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+            @Value("${jwt.public-key}") String publicKeyPem) throws Exception {
+        String stripped = publicKeyPem
+                .replaceAll("-----BEGIN.*?-----", "")
+                .replaceAll("-----END.*?-----", "")
+                .replaceAll("\\s+", "");
+        byte[] keyBytes = Base64.getDecoder().decode(stripped);
+        X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);
+        RSAPublicKey rsaPublicKey = (RSAPublicKey) KeyFactory.getInstance("RSA").generatePublic(spec);
+        return NimbusJwtDecoder.withPublicKey(rsaPublicKey).build();
     }
 }

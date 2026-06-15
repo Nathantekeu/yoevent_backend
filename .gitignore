@@ -16,3 +16,6 @@ Thumbs.db
 
 # Docker volumes
 postgres-data/
+
+#AI directory
+.claude

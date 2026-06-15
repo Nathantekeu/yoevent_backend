@@ -33,6 +33,13 @@ public class UserController {
                 .map(UserMapper::toResponse).collect(Collectors.toList()));
     }
 
+    @GetMapping("/owner")
+    public ResponseEntity<UserResponse> getOwnerByTenantId(@RequestParam UUID tenantId) {
+        return userUseCase.findOwnerByTenantId(tenantId)
+                .map(u -> ResponseEntity.ok(UserMapper.toResponse(u)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(UserMapper.toResponse(userUseCase.findById(id)));

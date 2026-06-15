@@ -348,25 +348,15 @@ public class NotificationService implements NotificationUseCase {
         UserInfo info = new UserInfo();
         info.firstName = "Organizer";
         try {
-            @SuppressWarnings("unchecked")
-            java.util.List<java.util.Map<String, Object>> users = restTemplate.getForObject(
-                    authServiceUrl + "/api/v1/users", java.util.List.class);
-            if (users != null) {
-                for (java.util.Map<String, Object> u : users) {
-                    String userTenantId = (String) u.get("tenantId");
-                    if (userTenantId != null && userTenantId.equals(tenantId.toString())) {
-                        info.email = (String) u.get("email");
-                        info.firstName = (String) u.get("firstName");
-                        String userIdStr = (String) u.get("userId");
-                        if (userIdStr != null) {
-                            info.userId = UUID.fromString(userIdStr);
-                        }
-                        break;
-                    }
-                }
+            UserDto user = restTemplate.getForObject(
+                    authServiceUrl + "/api/v1/users/owner?tenantId=" + tenantId, UserDto.class);
+            if (user != null) {
+                if (user.email != null && !user.email.isBlank()) info.email = user.email;
+                if (user.firstName != null && !user.firstName.isBlank()) info.firstName = user.firstName;
+                if (user.userId != null && !user.userId.isBlank()) info.userId = UUID.fromString(user.userId);
             }
         } catch (Exception e) {
-            log.warn("Could not fetch users list to find tenant owner: {}", e.getMessage());
+            log.warn("Could not fetch tenant owner for tenant {}: {}", tenantId, e.getMessage());
         }
         return info;
     }
@@ -404,6 +394,7 @@ public class NotificationService implements NotificationUseCase {
     }
 
     private static class UserDto {
+        public String userId;
         public String email;
         public String firstName;
     }

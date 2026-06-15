@@ -5,6 +5,7 @@ import com.yoevent.payment_service.domain.port.out.AuthServicePort;
 import com.yoevent.payment_service.domain.port.out.SubscriptionPaymentRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,7 @@ public class SubscriptionExpiryScheduler {
     private final AuthServicePort authServicePort;
 
     @Scheduled(fixedDelay = 600000)
+    @SchedulerLock(name = "SubscriptionExpiryScheduler", lockAtMostFor = "PT9M", lockAtLeastFor = "PT5M")
     public void checkExpiredSubscriptions() {
         log.info("Starting scheduled check for expired subscriptions...");
         try {

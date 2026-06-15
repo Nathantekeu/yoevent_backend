@@ -19,11 +19,7 @@ public class EventCancellationNotificationListener {
     @KafkaListener(topics = KafkaTopics.ATTENDEE_NOTIFICATION, groupId = "notification-service-group")
     public void handleAttendeeNotification(String payload) {
         log.info("Received attendee-notification: {}", payload);
-        try {
-            AttendeeNotificationEvent event = EventJsonMapper.fromJson(payload, AttendeeNotificationEvent.class);
-            notificationUseCase.handleAttendeeNotification(event);
-        } catch (Exception e) {
-            log.error("Failed to process attendee-notification payload: {}", payload, e);
-        }
+        AttendeeNotificationEvent event = EventJsonMapper.fromJson(payload, AttendeeNotificationEvent.class);
+        notificationUseCase.handleAttendeeNotification(event);
     }
 }

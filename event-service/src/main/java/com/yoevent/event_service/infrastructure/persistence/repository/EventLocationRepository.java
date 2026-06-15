@@ -29,6 +29,7 @@ public interface EventLocationRepository extends JpaRepository<EventLocation, UU
             SELECT *
               FROM event_location
              WHERE geo_point IS NOT NULL
+               AND (:tenantId IS NULL OR tenant_id::text = :tenantId)
                AND ST_DWithin(
                      geo_point,
                      ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::GEOGRAPHY,
@@ -40,7 +41,8 @@ public interface EventLocationRepository extends JpaRepository<EventLocation, UU
     List<EventLocation> findWithinRadius(
             @Param("lat") double lat,
             @Param("lon") double lon,
-            @Param("radiusMeters") double radiusMeters);
+            @Param("radiusMeters") double radiusMeters,
+            @Param("tenantId") String tenantId);
 
     /**
      * Sync the {@code geo_point} column from the stored latitude/longitude

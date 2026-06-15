@@ -12,4 +12,5 @@ import java.util.List;
 public interface TicketTypeRepository extends JpaRepository<TicketType, UUID> {
     List<TicketType> findByEventId(UUID eventId);
     List<TicketType> findByLocationId(UUID locationId);
+    List<TicketType> findByTenantId(UUID tenantId);
 }

@@ -7,6 +7,7 @@ import java.util.UUID;
 public interface UserUseCase {
     List<User> findAll();
     User findById(UUID id);
+    java.util.Optional<User> findOwnerByTenantId(UUID tenantId);
     User save(User user);
     User update(UUID id, User user);
     User blockUser(UUID id);

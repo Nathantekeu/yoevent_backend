@@ -5,7 +5,11 @@ import com.yoevent.auth_service.domain.port.in.AuthUseCase;
 import com.yoevent.auth_service.domain.port.out.*;
 import com.yoevent.auth_service.infrastructure.exception.BadRequestException;
 import com.yoevent.auth_service.infrastructure.exception.UnauthorizedException;
+import com.yoevent.events.EventJsonMapper;
+import com.yoevent.events.KafkaTopics;
+import com.yoevent.events.TenantDeletedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +33,7 @@ public class AuthenticationService implements AuthUseCase {
     private final MediaRepositoryPort mediaRepository;
     private final TokenPort tokenPort;
     private final PasswordEncoder passwordEncoder;
+    private final KafkaTemplate<String, String> kafkaTemplate;
 
     @Override
     public AuthResult login(String email, String password) {
@@ -267,6 +272,9 @@ public class AuthenticationService implements AuthUseCase {
                 .tenantId(null)
                 .assignedAt(LocalDateTime.now())
                 .build());
+
+        TenantDeletedEvent deletedEvent = TenantDeletedEvent.builder().tenantId(tenantId.toString()).build();
+        kafkaTemplate.send(KafkaTopics.TENANT_DELETED, tenantId.toString(), EventJsonMapper.toJson(deletedEvent));
 
         return buildAuthResult(user);
     }

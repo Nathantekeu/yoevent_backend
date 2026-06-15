@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/db.changelog-003-remediation.sql
   - include:
       file: db/changelog/db.changelog-004-platform-withdrawal.sql
+  - include:
+      file: db/changelog/db.changelog-005-shedlock.sql

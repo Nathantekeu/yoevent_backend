@@ -30,6 +30,14 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/v1/eventcategorys/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/eventtypes/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/event-sections/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/**")
+                        .hasAnyAuthority("SCOPE_TENANT_OWNER", "SCOPE_ADMIN", "SCOPE_ORGANIZER", "SCOPE_SUPER_ADMIN")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/**")
+                        .hasAnyAuthority("SCOPE_TENANT_OWNER", "SCOPE_ADMIN", "SCOPE_ORGANIZER", "SCOPE_SUPER_ADMIN")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/**")
+                        .hasAnyAuthority("SCOPE_TENANT_OWNER", "SCOPE_ADMIN", "SCOPE_ORGANIZER", "SCOPE_SUPER_ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/**")
+                        .hasAnyAuthority("SCOPE_TENANT_OWNER", "SCOPE_ADMIN", "SCOPE_ORGANIZER", "SCOPE_SUPER_ADMIN")
                     .anyRequest().authenticated();
             });
         ResourceServerJwtConfigurer.applyJwt(http);

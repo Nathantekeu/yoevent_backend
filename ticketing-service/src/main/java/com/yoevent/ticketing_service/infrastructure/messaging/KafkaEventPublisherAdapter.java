@@ -20,35 +20,22 @@ public class KafkaEventPublisherAdapter implements EventPublisherPort {
 
     @Override
     public void publishTicketPurchased(TicketPurchasedEvent event) {
-        try {
-            String payload = EventJsonMapper.toJson(event);
-            kafkaTemplate.send(KafkaTopics.TICKET_PURCHASED, event.getEventId(), payload);
-            log.info("Published ticket-purchased event for order {}", event.getOrderId());
-        } catch (Exception e) {
-            log.error("Failed to publish ticket-purchased event for order {}", event.getOrderId(), e);
-        }
+        String payload = EventJsonMapper.toJson(event);
+        kafkaTemplate.send(KafkaTopics.TICKET_PURCHASED, event.getEventId(), payload);
+        log.info("Published ticket-purchased event for order {}", event.getOrderId());
     }
 
     @Override
     public void publishRegistrationConfirmed(RegistrationConfirmedEvent event) {
-        try {
-            String payload = EventJsonMapper.toJson(event);
-            kafkaTemplate.send(KafkaTopics.REGISTRATION_CONFIRMED, event.getRegistrationId(), payload);
-            log.info("Published registration-confirmed event for {}", event.getRegistrationId());
-        } catch (Exception e) {
-            log.warn("Failed to publish registration-confirmed event for {}: {}",
-                    event.getRegistrationId(), e.getMessage());
-        }
+        String payload = EventJsonMapper.toJson(event);
+        kafkaTemplate.send(KafkaTopics.REGISTRATION_CONFIRMED, event.getRegistrationId(), payload);
+        log.info("Published registration-confirmed event for {}", event.getRegistrationId());
     }
 
     @Override
     public void publishAttendeeNotification(AttendeeNotificationEvent event) {
-        try {
-            String payload = EventJsonMapper.toJson(event);
-            kafkaTemplate.send(KafkaTopics.ATTENDEE_NOTIFICATION, event.getEventId(), payload);
-            log.info("Published attendee-notification for event {}", event.getEventId());
-        } catch (Exception e) {
-            log.error("Failed to publish attendee-notification for event {}", event.getEventId(), e);
-        }
+        String payload = EventJsonMapper.toJson(event);
+        kafkaTemplate.send(KafkaTopics.ATTENDEE_NOTIFICATION, event.getEventId(), payload);
+        log.info("Published attendee-notification for event {}", event.getEventId());
     }
 }

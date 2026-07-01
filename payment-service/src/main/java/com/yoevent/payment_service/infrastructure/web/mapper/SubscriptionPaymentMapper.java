@@ -14,7 +14,7 @@ public class SubscriptionPaymentMapper {
                 .tenantId(request.getTenantId())
                 .planId(request.getPlanId())
                 .amount(request.getAmount())
-                .currency(request.getCurrency() != null ? request.getCurrency() : "USD")
+                .currency(request.getCurrency() != null ? request.getCurrency() : "XAF")
                 .provider(request.getProvider() != null ? request.getProvider() : "stripe")
                 .createdAt(LocalDateTime.now())
                 .status("PENDING")

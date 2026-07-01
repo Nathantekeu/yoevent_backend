@@ -29,6 +29,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/v1/search/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/tenants/by-slug/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/tenantsettingss/domain/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/events/mine").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/eventcategorys/**").permitAll()

@@ -183,7 +183,7 @@ public class AuthenticationService implements AuthUseCase {
         List<UserRole> existingRoles = userRoleRepository.findByUserId(userId);
         existingRoles.stream()
                 .filter(ur -> "ATTENDEE".equals(ur.getRoleName()))
-                .forEach(userRoleRepository::delete);
+                .forEach(ur -> userRoleRepository.deleteById(ur.getId()));
 
         Role ownerRole = roleRepository.findByName("TENANT_OWNER").orElseGet(() ->
                 roleRepository.save(Role.builder()

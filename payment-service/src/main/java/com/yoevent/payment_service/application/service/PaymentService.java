@@ -146,8 +146,14 @@ public class PaymentService implements PaymentUseCase {
                 return intent.getClientSecret();
             }
 
-            long amountInCents = payment.getAmount().multiply(new BigDecimal(100)).longValue();
-            String currency = payment.getCurrency() != null ? payment.getCurrency().toLowerCase() : "usd";
+            String currency = payment.getCurrency() != null ? payment.getCurrency().toLowerCase() : "xaf";
+            boolean zeroDecimal = java.util.Set.of(
+                    "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf",
+                    "ugx", "vnd", "vuv", "xaf", "xof", "xpf"
+            ).contains(currency);
+            long amountInCents = zeroDecimal
+                    ? payment.getAmount().longValue()
+                    : payment.getAmount().multiply(new BigDecimal(100)).longValue();
 
             com.stripe.param.PaymentIntentCreateParams.Builder paramsBuilder =
                     com.stripe.param.PaymentIntentCreateParams.builder()

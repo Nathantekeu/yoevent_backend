@@ -14,5 +14,5 @@ RUN --mount=type=cache,target=/root/.m2 mvn -pl api-gateway -am package -DskipTe
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /app/api-gateway/target/*.jar app.jar
+COPY --from=build /app/api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar app.jar
 ENTRYPOINT ["java", "-Xmx256m", "-Xms128m", "-jar", "app.jar"]

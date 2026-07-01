@@ -51,7 +51,7 @@ public class SavedEventService implements SavedEventUseCase {
 
         SavedEvent domain = SavedEvent.builder()
                 .userId(request.getUserId())
-                .tenantId(request.getTenantId())
+                .tenantId(event.getTenantId())
                 .event(event)
                 .createdAt(LocalDateTime.now())
                 .build();

@@ -4,6 +4,10 @@ import com.yoevent.common.tenant.TenantGuard;
 
 import com.yoevent.event_service.domain.port.in.SponsorUseCase;
 import com.yoevent.event_service.domain.port.out.SponsorRepositoryPort;
+import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
+import com.yoevent.event_service.domain.port.out.EventScheduleRepositoryPort;
+import com.yoevent.event_service.domain.port.out.SponsorshipPackageRepositoryPort;
+import com.yoevent.event_service.infrastructure.exception.BadRequestException;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.event_service.infrastructure.persistence.mapper.SponsorEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.SponsorRequest;
@@ -14,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -23,6 +28,9 @@ import java.util.stream.Collectors;
 public class SponsorService implements SponsorUseCase {
 
     private final SponsorRepositoryPort repository;
+    private final EventRepositoryPort eventRepository;
+    private final EventScheduleRepositoryPort eventScheduleRepository;
+    private final SponsorshipPackageRepositoryPort sponsorshipPackageRepository;
 
     @Override
     public List<SponsorResponse> findAll() {
@@ -45,7 +53,31 @@ public class SponsorService implements SponsorUseCase {
 
     @Override
     public SponsorResponse save(SponsorRequest request) {
+        var event = eventRepository.findById(request.getEventId())
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + request.getEventId()));
+
+        // Check if the event is already over
+        List<com.yoevent.event_service.domain.model.EventSchedule> schedules = eventScheduleRepository.findByEventId(request.getEventId());
+        boolean isOver = !schedules.isEmpty() && schedules.stream()
+                .allMatch(s -> s.getEndDatetime() != null && s.getEndDatetime().isBefore(LocalDateTime.now()));
+        if (isOver) {
+            throw new BadRequestException("The event has ended. Sponsorship applications are closed.");
+        }
+
+        // Check if package application window is closed
+        if (request.getPackageId() != null) {
+            var pkg = sponsorshipPackageRepository.findById(request.getPackageId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Sponsorship package not found with id: " + request.getPackageId()));
+            if (pkg.getApplicationEnd() != null && pkg.getApplicationEnd().isBefore(LocalDateTime.now())) {
+                throw new BadRequestException("Sponsorship application period has ended for this package.");
+            }
+            if (pkg.getApplicationStart() != null && pkg.getApplicationStart().isAfter(LocalDateTime.now())) {
+                throw new BadRequestException("Sponsorship application period has not started yet for this package.");
+            }
+        }
+
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));
+        domain.setTenantId(event.getTenantId());
         var saved = repository.save(domain);
         return SponsorMapper.toDto(SponsorEntityMapper.toEntity(saved));
     }

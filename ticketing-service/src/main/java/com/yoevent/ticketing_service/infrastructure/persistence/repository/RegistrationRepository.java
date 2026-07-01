@@ -14,4 +14,5 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
     List<Registration> findByTenantId(UUID tenantId);
     List<Registration> findByUserId(UUID userId);
     List<Registration> findByLocationId(UUID locationId);
+    boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
 }

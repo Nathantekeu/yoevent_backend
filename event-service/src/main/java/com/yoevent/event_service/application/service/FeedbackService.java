@@ -4,6 +4,9 @@ import com.yoevent.common.tenant.TenantGuard;
 
 import com.yoevent.event_service.domain.port.in.FeedbackUseCase;
 import com.yoevent.event_service.domain.port.out.FeedbackRepositoryPort;
+import com.yoevent.event_service.domain.port.out.EventRepositoryPort;
+import com.yoevent.event_service.domain.port.out.TicketingServicePort;
+import com.yoevent.event_service.infrastructure.exception.BadRequestException;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.event_service.infrastructure.persistence.mapper.FeedbackEntityMapper;
 import com.yoevent.event_service.infrastructure.web.dto.FeedbackRequest;
@@ -23,6 +26,8 @@ import java.util.stream.Collectors;
 public class FeedbackService implements FeedbackUseCase {
 
     private final FeedbackRepositoryPort repository;
+    private final EventRepositoryPort eventRepository;
+    private final TicketingServicePort ticketingServicePort;
 
     @Override
     public List<FeedbackResponse> findAll() {
@@ -45,7 +50,28 @@ public class FeedbackService implements FeedbackUseCase {
 
     @Override
     public FeedbackResponse save(FeedbackRequest request) {
+        UUID userId = request.getUserId();
+        if (userId == null) {
+            String ctxUserId = com.yoevent.common.tenant.TenantContext.getUserId();
+            if (ctxUserId != null && !ctxUserId.isBlank()) {
+                userId = UUID.fromString(ctxUserId);
+            }
+        }
+        if (userId == null) {
+            throw new BadRequestException("User must be logged in to submit feedback.");
+        }
+
+        var event = eventRepository.findById(request.getEventId())
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + request.getEventId()));
+
+        boolean isRegistered = ticketingServicePort.isUserRegistered(userId, request.getEventId());
+        if (!isRegistered) {
+            throw new BadRequestException("Only registered attendees who bought a ticket can submit feedback for this event.");
+        }
+
         var domain = FeedbackEntityMapper.toDomain(FeedbackMapper.toEntity(request));
+        domain.setUserId(userId);
+        domain.setTenantId(event.getTenantId());
         var saved = repository.save(domain);
         return FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(saved));
     }

@@ -25,11 +25,35 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> {
                 ResourceServerJwtConfigurer.permitSharedPublicEndpoints(auth);
-                auth.requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/eventcategorys/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/eventtypes/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/event-sections/**").permitAll()
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/events/mine").authenticated()
+                    .requestMatchers(HttpMethod.GET,
+                        "/api/v1/events/**",
+                        "/api/v1/categories/**",
+                        "/api/v1/eventcategorys/**",
+                        "/api/v1/eventtypes/**",
+                        "/api/v1/event-sections/**",
+                        "/api/v1/sessions/**",
+                        "/api/v1/sessionspeakers/**",
+                        "/api/v1/sponsors/**",
+                        "/api/v1/exhibitors/**",
+                        "/api/v1/tickettypes/**",
+                        "/api/v1/eventlocations/**",
+                        "/api/v1/eventschedules/**",
+                        "/api/v1/sponsorshippackages/**",
+                        "/api/v1/polls/**",
+                        "/api/v1/qa-questions/**",
+                        "/api/v1/feedbacks/**",
+                        "/api/v1/announcements/**",
+                        "/api/v1/volunteer-openings/**",
+                        "/api/v1/networking/**",
+                        "/api/v1/staff/**"
+                    ).permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/saved-events", "/api/v1/saved-events/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/saved-events/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/feedbacks", "/api/v1/feedbacks/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/sponsors", "/api/v1/sponsors/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/events/upload-image").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/networkings", "/api/v1/networkings/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/**")
                         .hasAnyAuthority("SCOPE_TENANT_OWNER", "SCOPE_ADMIN", "SCOPE_ORGANIZER", "SCOPE_SUPER_ADMIN")
                     .requestMatchers(HttpMethod.PUT, "/api/v1/**")

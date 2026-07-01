@@ -174,6 +174,11 @@ public class RegistrationService implements RegistrationUseCase {
         return repository.findByLocationId(locationId);
     }
 
+    @Override
+    public boolean existsByUserIdAndEventId(UUID userId, UUID eventId) {
+        return repository.existsByUserIdAndEventId(userId, eventId);
+    }
+
     private void publishRegistrationConfirmed(Registration reg, TicketType ticketType) {
         eventPublisher.publishRegistrationConfirmed(RegistrationConfirmedEvent.builder()
                 .registrationId(reg.getRegistrationId() != null ? reg.getRegistrationId().toString() : null)

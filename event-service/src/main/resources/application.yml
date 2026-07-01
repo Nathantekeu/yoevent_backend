@@ -9,6 +9,10 @@ spring:
     import: "optional:dotenv:../.env"
   application:
     name: event-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   datasource:
     url: jdbc:postgresql://localhost:5433/event_db
     username: postgres
@@ -47,6 +51,8 @@ cloudinary:
 services:
   auth:
     url: ${AUTH_SERVICE_URL:http://auth-service:8080}
+  ticketing:
+    url: ${TICKETING_SERVICE_URL:http://ticketing-service:8080}
 
 resilience4j:
   circuitbreaker:

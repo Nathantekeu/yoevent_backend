@@ -13,7 +13,7 @@ spring:
           globalcors:
             corsConfigurations:
               '[/**]':
-                allowedOrigins: "${CORS_ALLOWED_ORIGINS:http://localhost:3000}"
+                allowedOrigins: "${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://172.31.64.1:3000}"
                 allowedMethods: "GET, POST, PUT, PATCH, DELETE, OPTIONS"
                 allowedHeaders: "Authorization, Content-Type, X-Tenant-Id, X-User-Id, X-User-Roles, X-Plan-Tier"
           routes:

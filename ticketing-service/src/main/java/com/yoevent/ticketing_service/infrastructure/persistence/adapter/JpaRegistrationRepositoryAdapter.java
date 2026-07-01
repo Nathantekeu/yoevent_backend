@@ -63,6 +63,11 @@ public class JpaRegistrationRepositoryAdapter implements RegistrationRepositoryP
         return repository.findByUserId(userId).stream().map(this::toDomain).collect(Collectors.toList());
     }
 
+    @Override
+    public boolean existsByUserIdAndEventId(UUID userId, UUID eventId) {
+        return repository.existsByUserIdAndEventId(userId, eventId);
+    }
+
     private Registration toDomain(com.yoevent.ticketing_service.infrastructure.persistence.entity.Registration e) {
         TicketType ticketType = null;
         if (e.getTicketType() != null) {

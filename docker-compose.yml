@@ -112,6 +112,7 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
       SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: 10MB
       SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: 10MB
+      REDIS_HOST: redis
     depends_on:
       postgres:
         condition: service_healthy
@@ -229,6 +230,7 @@ services:
       NOTIFICATION_SERVICE_URL: http://notification-service:8080
       SEARCH_SERVICE_URL: http://search-service:8080
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://172.31.64.1:3000}
     depends_on:
       auth-service:
         condition: service_healthy

@@ -25,4 +25,5 @@ public interface RegistrationUseCase {
 
     Registration checkIn(UUID id);
     List<Registration> findByLocationId(UUID locationId);
+    boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
 }

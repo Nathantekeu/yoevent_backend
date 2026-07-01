@@ -1,6 +1,7 @@
 package com.yoevent.common.tenant;
 
 import com.yoevent.common.security.SystemTokenProvider;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -17,10 +18,20 @@ public class TenantAutoConfiguration {
         return new TenantInterceptor();
     }
 
+    @org.springframework.context.annotation.Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(org.springframework.data.redis.core.StringRedisTemplate.class)
+    static class RedisQuotaConfiguration {
+        @Bean
+        public TenantQuotaEnforcer tenantQuotaInterceptor(org.springframework.data.redis.core.StringRedisTemplate redisTemplate) {
+            return new TenantQuotaInterceptor(redisTemplate);
+        }
+    }
+
     @Bean
     @ConditionalOnClass(WebMvcConfigurer.class)
-    public TenantWebMvcConfig tenantWebMvcConfig(TenantInterceptor tenantInterceptor) {
-        return new TenantWebMvcConfig(tenantInterceptor);
+    public TenantWebMvcConfig tenantWebMvcConfig(TenantInterceptor tenantInterceptor,
+                                                 ObjectProvider<TenantQuotaEnforcer> tenantQuotaEnforcerProvider) {
+        return new TenantWebMvcConfig(tenantInterceptor, tenantQuotaEnforcerProvider);
     }
 
     @Bean

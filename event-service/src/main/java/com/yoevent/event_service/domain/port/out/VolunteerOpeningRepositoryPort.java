@@ -11,4 +11,5 @@ public interface VolunteerOpeningRepositoryPort {
     VolunteerOpening save(VolunteerOpening entity);
     void deleteById(UUID id);
     boolean existsById(UUID id);
+    List<VolunteerOpening> findByEventId(UUID eventId);
 }

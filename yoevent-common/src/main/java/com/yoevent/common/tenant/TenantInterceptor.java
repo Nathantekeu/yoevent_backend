@@ -28,7 +28,7 @@ public class TenantInterceptor implements HandlerInterceptor {
 
         if (roles != null && !roles.isBlank()) {
             java.util.Set<String> roleSet = new java.util.HashSet<>();
-            for (String r : roles.split(",")) {
+            for (String r : roles.split("[,\\s]+")) {
                 String trimmed = r.trim().toUpperCase();
                 if (!trimmed.isEmpty()) {
                     roleSet.add(trimmed);

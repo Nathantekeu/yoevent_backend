@@ -18,6 +18,9 @@ import java.util.stream.Collectors;
 public class PollResponseService implements PollResponseUseCase {
 
     private final PollResponseRepositoryPort repository;
+    private final com.yoevent.event_service.domain.port.out.PollRepositoryPort pollRepositoryPort;
+    private final com.yoevent.event_service.domain.port.out.EventScheduleRepositoryPort eventScheduleRepositoryPort;
+    private final com.yoevent.event_service.domain.port.out.TicketingServicePort ticketingServicePort;
 
     @Override
     public List<PollResponse> findAll() {
@@ -35,6 +38,31 @@ public class PollResponseService implements PollResponseUseCase {
     public PollResponse save(PollResponse pollResponse) {
         UUID pollId = pollResponse.getPoll() != null ? pollResponse.getPoll().getPollId() : null;
         UUID userId = pollResponse.getUserId();
+        
+        if (pollId != null) {
+            com.yoevent.event_service.domain.model.Poll pollDomain = pollRepositoryPort.findById(pollId)
+                .orElseThrow(() -> new com.yoevent.event_service.application.exception.ResourceNotFoundException("Poll not found with ID: " + pollId));
+            
+            if (pollDomain.getEvent() != null) {
+                UUID eventId = pollDomain.getEvent().getEventId();
+                
+                // Check if the event is over
+                List<com.yoevent.event_service.domain.model.EventSchedule> schedules = eventScheduleRepositoryPort.findByEventId(eventId);
+                if (schedules != null) {
+                    for (com.yoevent.event_service.domain.model.EventSchedule schedule : schedules) {
+                        if (schedule.getEndDatetime() != null && java.time.LocalDateTime.now().isAfter(schedule.getEndDatetime())) {
+                            throw new com.yoevent.event_service.application.exception.BadRequestException("Voting is closed — this event has ended.");
+                        }
+                    }
+                }
+
+                // Check if user is registered/has ticket
+                if (userId == null || !ticketingServicePort.isUserRegistered(userId, eventId)) {
+                    throw new com.yoevent.event_service.application.exception.BadRequestException("Only registered attendees who have bought a ticket can participate in polls.");
+                }
+            }
+        }
+
         // Prevent a user from voting more than once on the same poll. A unique DB
         // constraint backs this check (uq_poll_response_user_poll) for race safety.
         if (pollId != null && userId != null && repository.existsByPollAndUser(pollId, userId)) {

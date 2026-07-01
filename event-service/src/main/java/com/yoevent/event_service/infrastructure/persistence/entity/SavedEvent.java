@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Filter;
 
 
 @Entity
@@ -16,7 +15,6 @@ import org.hibernate.annotations.Filter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Filter(name = "tenantFilter", condition = "event_tenant_id = :tenant_id")
 public class SavedEvent {
     @Column(name = "event_tenant_id")
     private UUID eventTenantId;

@@ -42,4 +42,11 @@ public class JpaVolunteerOpeningRepositoryAdapter implements VolunteerOpeningRep
     public boolean existsById(UUID id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public List<VolunteerOpening> findByEventId(UUID eventId) {
+        return repository.findByEventEventId(eventId).stream()
+                .map(VolunteerOpeningEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

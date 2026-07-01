@@ -100,4 +100,11 @@ public class RegistrationController {
                 .map(RegistrationMapper::toResponse)
                 .collect(Collectors.toList()));
     }
+
+    @GetMapping("/verify")
+    public ResponseEntity<Boolean> verifyRegistration(
+            @RequestParam UUID userId,
+            @RequestParam UUID eventId) {
+        return ResponseEntity.ok(registrationUseCase.existsByUserIdAndEventId(userId, eventId));
+    }
 }

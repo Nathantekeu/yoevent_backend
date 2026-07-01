@@ -26,4 +26,5 @@ public interface RegistrationRepositoryPort {
 
     List<Registration> findByUserId(UUID userId);
     List<Registration> findByLocationId(UUID locationId);
+    boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
 }

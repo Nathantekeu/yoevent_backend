@@ -1,21 +1,14 @@
 package com.yoevent.api_gateway.filter;
 
+import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.util.*;
-
-
 
 /**
  * Decodes the Bearer JWT and injects X-User-Id, X-Tenant-Id and X-Plan-Tier
@@ -34,16 +27,6 @@ public class JwtHeaderFilter implements Filter {
             "x-user-roles"
     );
 
-    private final NimbusJwtDecoder jwt_decoder;
-
-    public JwtHeaderFilter(
-            @Value("${jwt.secret:defaultSecretKeyWithAtLeast256BitsLength1234567890}") String secret) {
-        SecretKeySpec key = new SecretKeySpec(secret.getBytes(), "HmacSHA256");
-        this.jwt_decoder = NimbusJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
-    }
-
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -56,14 +39,15 @@ public class JwtHeaderFilter implements Filter {
         if (auth_header != null && auth_header.startsWith("Bearer ")) {
             String token = auth_header.substring(7);
             try {
-                Jwt jwt = jwt_decoder.decode(token);
-                mutable.addHeader("X-User-Id", jwt.getSubject());
-                mutable.addHeader("X-Tenant-Id", jwt.getClaimAsString("tenantId"));
-                mutable.addHeader("X-Plan-Tier", jwt.getClaimAsString("planTier"));
-                mutable.addHeader("X-Tenant-Type", jwt.getClaimAsString("tenantType"));
-                mutable.addHeader("X-User-Roles", jwt.getClaimAsString("scope"));
-            } catch (JwtException e) {
-                log.debug("Could not decode JWT: {}", e.getMessage());
+                SignedJWT signedJWT = SignedJWT.parse(token);
+                var claims = signedJWT.getJWTClaimsSet();
+                mutable.addHeader("X-User-Id", claims.getSubject());
+                mutable.addHeader("X-Tenant-Id", claims.getStringClaim("tenantId"));
+                mutable.addHeader("X-Plan-Tier", claims.getStringClaim("planTier"));
+                mutable.addHeader("X-Tenant-Type", claims.getStringClaim("tenantType"));
+                mutable.addHeader("X-User-Roles", claims.getStringClaim("scope"));
+            } catch (Exception e) {
+                log.debug("Could not parse JWT: {}", e.getMessage());
             }
         }
 

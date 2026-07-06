@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.common.tenant.TenantGuard;
 
 import com.yoevent.event_service.domain.port.in.ExhibitorUseCase;
@@ -47,6 +48,7 @@ public class ExhibitorService implements ExhibitorUseCase {
     @Override
     public ExhibitorResponse save(ExhibitorRequest request) {
         var domain = ExhibitorEntityMapper.toDomain(ExhibitorMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(saved));
     }
@@ -58,6 +60,7 @@ public class ExhibitorService implements ExhibitorUseCase {
         TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = ExhibitorEntityMapper.toDomain(ExhibitorMapper.toEntity(request));
         domain.setExhibitorId(id);
+        domain.setTenantId(existing.getTenantId());
         return ExhibitorMapper.toDto(ExhibitorEntityMapper.toEntity(repository.save(domain)));
     }
 

@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.common.tenant.TenantGuard;
 
 import com.yoevent.event_service.domain.port.in.AnnouncementUseCase;
@@ -46,6 +47,7 @@ public class AnnouncementService implements AnnouncementUseCase {
     @Override
     public AnnouncementResponse save(AnnouncementRequest request) {
         var domain = AnnouncementEntityMapper.toDomain(AnnouncementMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(saved));
     }
@@ -57,6 +59,7 @@ public class AnnouncementService implements AnnouncementUseCase {
         TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = AnnouncementEntityMapper.toDomain(AnnouncementMapper.toEntity(request));
         domain.setAnnouncementId(id);
+        domain.setTenantId(existing.getTenantId());
         return AnnouncementMapper.toDto(AnnouncementEntityMapper.toEntity(repository.save(domain)));
     }
 

@@ -13,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -52,5 +53,12 @@ public class TenantWithdrawalController {
                 .stream()
                 .map(TenantWithdrawalMapper::toResponse)
                 .collect(Collectors.toList()));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('SCOPE_TENANT_OWNER','SCOPE_SUPER_ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        tenantWithdrawalUseCase.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -9,6 +9,7 @@ import com.yoevent.ticketing_service.domain.port.out.EventPublisherPort;
 import com.yoevent.ticketing_service.domain.port.out.EventServicePort;
 import com.yoevent.ticketing_service.domain.port.out.RegistrationRepositoryPort;
 import com.yoevent.ticketing_service.domain.port.out.TicketTypeRepositoryPort;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.ticketing_service.infrastructure.exception.BadRequestException;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +68,11 @@ public class RegistrationService implements RegistrationUseCase {
                 : null;
         if (ticketTypeId == null) {
             throw new BadRequestException("Ticket type ID is required");
+        }
+
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            registration.setTenantId(UUID.fromString(contextTenantId));
         }
 
         UUID eventId = registration.getEventId();

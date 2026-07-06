@@ -16,9 +16,12 @@ public class ExhibitorResponse {
     private UUID eventId;
     private UUID userId;
     private String companyName;
+    private String name;
     private String logo;
+    private String logoUrl;
     private String boothNumber;
     private String website;
     private String status;
     private UUID locationId;
+    private String email;
 }

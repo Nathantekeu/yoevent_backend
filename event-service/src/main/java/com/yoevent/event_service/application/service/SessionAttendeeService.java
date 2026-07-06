@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.SessionAttendeeUseCase;
 import com.yoevent.event_service.domain.port.out.SessionAttendeeRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,16 +38,18 @@ public class SessionAttendeeService implements SessionAttendeeUseCase {
     @Override
     public SessionAttendeeResponse save(SessionAttendeeRequest request) {
         var domain = SessionAttendeeEntityMapper.toDomain(SessionAttendeeMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return SessionAttendeeMapper.toDto(SessionAttendeeEntityMapper.toEntity(saved));
     }
 
     @Override
     public SessionAttendeeResponse update(UUID id, SessionAttendeeRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SessionAttendee not found with id: " + id));
         var domain = SessionAttendeeEntityMapper.toDomain(SessionAttendeeMapper.toEntity(request));
         domain.setId(id);
+        domain.setTenantId(existing.getTenantId());
         return SessionAttendeeMapper.toDto(SessionAttendeeEntityMapper.toEntity(repository.save(domain)));
     }
 

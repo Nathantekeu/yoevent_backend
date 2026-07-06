@@ -25,4 +25,7 @@ public class SponsorResponse {
     private String email;
     private String phone;
     private String message;
+    private String name;
+    private String logoUrl;
+    private String website;
 }

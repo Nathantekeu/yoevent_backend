@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventAnalyticsUseCase;
 import com.yoevent.event_service.domain.port.out.EventAnalyticsRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -45,16 +46,18 @@ public class EventAnalyticsService implements EventAnalyticsUseCase {
     @Override
     public EventAnalyticsResponse save(EventAnalyticsRequest request) {
         var domain = EventAnalyticsEntityMapper.toDomain(EventAnalyticsMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(saved));
     }
 
     @Override
     public EventAnalyticsResponse update(UUID id, EventAnalyticsRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventAnalytics not found with id: " + id));
         var domain = EventAnalyticsEntityMapper.toDomain(EventAnalyticsMapper.toEntity(request));
         domain.setAnalyticsId(id);
+        domain.setTenantId(existing.getTenantId());
         return EventAnalyticsMapper.toDto(EventAnalyticsEntityMapper.toEntity(repository.save(domain)));
     }
 

@@ -89,6 +89,7 @@ public class SponsorService implements SponsorUseCase {
         TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));
         domain.setSponsorId(id);
+        domain.setTenantId(existing.getTenantId());
         return SponsorMapper.toDto(SponsorEntityMapper.toEntity(repository.save(domain)));
     }
 

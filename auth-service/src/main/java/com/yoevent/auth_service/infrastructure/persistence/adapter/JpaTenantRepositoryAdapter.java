@@ -68,6 +68,19 @@ public class JpaTenantRepositoryAdapter implements TenantRepositoryPort {
                 .stripeAccountId(e.getStripeAccountId())
                 .stripeOnboardingComplete(e.getStripeOnboardingComplete())
                 .createdAt(e.getCreatedAt())
+                .description(e.getDescription())
+                .websiteUrl(e.getWebsiteUrl())
+                .twitterUrl(e.getTwitterUrl())
+                .linkedinUrl(e.getLinkedinUrl())
+                .facebookUrl(e.getFacebookUrl())
+                .instagramUrl(e.getInstagramUrl())
+                .primaryColor(e.getPrimaryColor())
+                .secondaryColor(e.getSecondaryColor())
+                .accentColor(e.getAccentColor())
+                .attendeeCountStat(e.getAttendeeCountStat())
+                .eventCountStat(e.getEventCountStat())
+                .partnerCountStat(e.getPartnerCountStat())
+                .faqsJson(e.getFaqsJson())
                 .build();
     }
 
@@ -90,6 +103,19 @@ public class JpaTenantRepositoryAdapter implements TenantRepositoryPort {
                 .stripeAccountId(d.getStripeAccountId())
                 .stripeOnboardingComplete(d.getStripeOnboardingComplete())
                 .createdAt(d.getCreatedAt())
+                .description(d.getDescription())
+                .websiteUrl(d.getWebsiteUrl())
+                .twitterUrl(d.getTwitterUrl())
+                .linkedinUrl(d.getLinkedinUrl())
+                .facebookUrl(d.getFacebookUrl())
+                .instagramUrl(d.getInstagramUrl())
+                .primaryColor(d.getPrimaryColor())
+                .secondaryColor(d.getSecondaryColor())
+                .accentColor(d.getAccentColor())
+                .attendeeCountStat(d.getAttendeeCountStat())
+                .eventCountStat(d.getEventCountStat())
+                .partnerCountStat(d.getPartnerCountStat())
+                .faqsJson(d.getFaqsJson())
                 .build();
     }
 }

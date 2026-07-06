@@ -17,6 +17,7 @@ public class AnnouncementMapper {
         dto.setContent(entity.getContent());
         dto.setPublishedAt(entity.getPublishedAt());
         dto.setIsPinned(entity.getIsPinned());
+        dto.setType(entity.getType());
         return dto;
     }
 
@@ -33,6 +34,7 @@ public class AnnouncementMapper {
         entity.setContent(request.getContent());
         entity.setPublishedAt(request.getPublishedAt());
         entity.setIsPinned(request.getIsPinned());
+        entity.setType(request.getType());
         return entity;
     }
 }

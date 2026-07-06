@@ -30,6 +30,10 @@ public class SessionSpeaker {
     @JoinColumn(name = "session_id")
     private Session session;
 
+    @ManyToOne
+    @JoinColumn(name = "event_id")
+    private Event event;
+
     @Column(name = "speaker_id")
     private UUID speakerId;
 
@@ -39,4 +43,18 @@ public class SessionSpeaker {
     @Column(name = "image_url")
     private String imageUrl;
 
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "bio", columnDefinition = "TEXT")
+    private String bio;
+
+    @Column(name = "company")
+    private String company;
+
+    @Column(name = "title")
+    private String title;
+
+    @Column(name = "photo_url")
+    private String photoUrl;
 }

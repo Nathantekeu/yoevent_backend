@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventResourceUseCase;
 import com.yoevent.event_service.domain.port.out.EventResourceRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -47,15 +48,17 @@ public class EventResourceService implements EventResourceUseCase {
             request.setStatus("AVAILABLE");
         }
         var domain = EventResourceEntityMapper.toDomain(EventResourceMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         return EventResourceMapper.toDto(EventResourceEntityMapper.toEntity(repository.save(domain)));
     }
 
     @Override
     public EventResourceResponse update(UUID id, EventResourceRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Resource not found with id: " + id));
         var domain = EventResourceEntityMapper.toDomain(EventResourceMapper.toEntity(request));
         domain.setResourceId(id);
+        domain.setTenantId(existing.getTenantId());
         return EventResourceMapper.toDto(EventResourceEntityMapper.toEntity(repository.save(domain)));
     }
 

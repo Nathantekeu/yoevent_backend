@@ -3,6 +3,7 @@ package com.yoevent.ticketing_service.application.service;
 import com.yoevent.ticketing_service.domain.model.Coupon;
 import com.yoevent.ticketing_service.domain.port.in.CouponUseCase;
 import com.yoevent.ticketing_service.domain.port.out.CouponRepositoryPort;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,10 @@ public class CouponService implements CouponUseCase {
 
     @Override
     public Coupon save(Coupon coupon) {
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            coupon.setTenantId(UUID.fromString(contextTenantId));
+        }
         return repository.save(coupon);
     }
 

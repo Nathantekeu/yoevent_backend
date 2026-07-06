@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventSettingsUseCase;
 import com.yoevent.event_service.domain.port.out.EventSettingsRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -44,16 +45,18 @@ public class EventSettingsService implements EventSettingsUseCase {
     @Override
     public EventSettingsResponse save(EventSettingsRequest request) {
         var domain = EventSettingsEntityMapper.toDomain(EventSettingsMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(saved));
     }
 
     @Override
     public EventSettingsResponse update(UUID id, EventSettingsRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventSettings not found with id: " + id));
         var domain = EventSettingsEntityMapper.toDomain(EventSettingsMapper.toEntity(request));
         domain.setSettingId(id);
+        domain.setTenantId(existing.getTenantId());
         return EventSettingsMapper.toDto(EventSettingsEntityMapper.toEntity(repository.save(domain)));
     }
 

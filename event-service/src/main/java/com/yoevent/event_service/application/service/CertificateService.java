@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.CertificateUseCase;
 import com.yoevent.event_service.domain.port.out.CertificateRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -63,6 +64,7 @@ public class CertificateService implements CertificateUseCase {
         if (domain.getStatus() == null) {
             domain.setStatus("ISSUED");
         }
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return CertificateMapper.toDto(CertificateEntityMapper.toEntity(saved));
     }
@@ -70,10 +72,11 @@ public class CertificateService implements CertificateUseCase {
     @Override
     @Transactional
     public CertificateResponse update(UUID id, CertificateRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Certificate not found with id: " + id));
         var domain = CertificateEntityMapper.toDomain(CertificateMapper.toEntity(request));
         domain.setCertificateId(id);
+        domain.setTenantId(existing.getTenantId());
         return CertificateMapper.toDto(CertificateEntityMapper.toEntity(repository.save(domain)));
     }
 

@@ -11,7 +11,7 @@ public final class SavedEventEntityMapper {
         if (e == null) return null;
         return SavedEvent.builder()
                 .id(e.getId())
-                .tenantId(e.getEventTenantId())
+                .tenantId(e.getTenantId())
                 .userId(e.getUserId())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
                 .createdAt(e.getCreatedAt())
@@ -22,7 +22,7 @@ public final class SavedEventEntityMapper {
         if (d == null) return null;
         return com.yoevent.event_service.infrastructure.persistence.entity.SavedEvent.builder()
                 .id(d.getId())
-                .eventTenantId(d.getTenantId())
+                .tenantId(d.getTenantId())
                 .userId(d.getUserId())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
                 .createdAt(d.getCreatedAt())

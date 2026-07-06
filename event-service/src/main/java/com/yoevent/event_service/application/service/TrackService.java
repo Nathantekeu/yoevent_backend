@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.TrackUseCase;
 import com.yoevent.event_service.domain.port.out.TrackRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,24 +39,34 @@ public class TrackService implements TrackUseCase {
     @Override
     public TrackResponse save(TrackRequest request) {
         var domain = TrackEntityMapper.toDomain(TrackMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         var saved = repository.save(domain);
         return TrackMapper.toDto(TrackEntityMapper.toEntity(saved));
     }
 
     @Override
     public TrackResponse update(UUID id, TrackRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Track not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
+        
         var domain = TrackEntityMapper.toDomain(TrackMapper.toEntity(request));
         domain.setTrackId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         return TrackMapper.toDto(TrackEntityMapper.toEntity(repository.save(domain)));
     }
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Track not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Track not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 

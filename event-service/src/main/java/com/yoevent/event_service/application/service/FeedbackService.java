@@ -83,6 +83,7 @@ public class FeedbackService implements FeedbackUseCase {
         TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = FeedbackEntityMapper.toDomain(FeedbackMapper.toEntity(request));
         domain.setFeedbackId(id);
+        domain.setTenantId(existing.getTenantId());
         return FeedbackMapper.toDto(FeedbackEntityMapper.toEntity(repository.save(domain)));
     }
 

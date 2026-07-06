@@ -61,4 +61,7 @@ public class Sponsor {
 
     @Column(name = "message")
     private String message;
+
+    @Column(name = "website")
+    private String website;
 }

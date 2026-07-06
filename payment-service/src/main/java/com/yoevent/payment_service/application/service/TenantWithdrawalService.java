@@ -183,4 +183,9 @@ public class TenantWithdrawalService implements TenantWithdrawalUseCase {
             throw new BadRequestException("Stripe payout error: " + e.getMessage());
         }
     }
+
+    @Override
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

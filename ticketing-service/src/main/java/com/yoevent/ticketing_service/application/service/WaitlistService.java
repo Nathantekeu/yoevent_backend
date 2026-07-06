@@ -3,6 +3,7 @@ package com.yoevent.ticketing_service.application.service;
 import com.yoevent.ticketing_service.domain.model.WaitlistEntry;
 import com.yoevent.ticketing_service.domain.port.in.WaitlistUseCase;
 import com.yoevent.ticketing_service.domain.port.out.WaitlistRepositoryPort;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,10 @@ public class WaitlistService implements WaitlistUseCase {
         entry.setPosition((int) position);
         entry.setStatus("WAITING");
         entry.setAddedAt(LocalDateTime.now());
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            entry.setTenantId(UUID.fromString(contextTenantId));
+        }
         return repository.save(entry);
     }
 

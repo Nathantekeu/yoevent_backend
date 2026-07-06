@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventCategoryUseCase;
 import com.yoevent.event_service.domain.port.out.EventCategoryRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,16 +38,21 @@ public class EventCategoryService implements EventCategoryUseCase {
     @Override
     public EventCategoryResponse save(EventCategoryRequest request) {
         var domain = EventCategoryEntityMapper.toDomain(EventCategoryMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(UUID.fromString(tid));
+        }
         var saved = repository.save(domain);
         return EventCategoryMapper.toDto(EventCategoryEntityMapper.toEntity(saved));
     }
 
     @Override
     public EventCategoryResponse update(UUID id, EventCategoryRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventCategory not found with id: " + id));
         var domain = EventCategoryEntityMapper.toDomain(EventCategoryMapper.toEntity(request));
         domain.setCategoryId(id);
+        domain.setTenantId(existing.getTenantId());
         return EventCategoryMapper.toDto(EventCategoryEntityMapper.toEntity(repository.save(domain)));
     }
 

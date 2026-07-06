@@ -2,6 +2,7 @@ package com.yoevent.event_service.infrastructure.listener;
 
 import com.yoevent.event_service.infrastructure.persistence.entity.Event;
 import com.yoevent.event_service.infrastructure.persistence.repository.EventRepository;
+import com.yoevent.event_service.infrastructure.persistence.repository.SavedEventRepository;
 import com.yoevent.events.EventJsonMapper;
 import com.yoevent.events.KafkaTopics;
 import com.yoevent.events.TenantDeletedEvent;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class TenantDeletedListener {
 
     private final EventRepository eventRepository;
+    private final SavedEventRepository savedEventRepository;
 
     @KafkaListener(topics = KafkaTopics.TENANT_DELETED, groupId = "event-service-group")
     @Transactional
@@ -28,11 +30,12 @@ public class TenantDeletedListener {
         try {
             TenantDeletedEvent event = EventJsonMapper.fromJson(payload, TenantDeletedEvent.class);
             UUID tenantId = UUID.fromString(event.getTenantId());
+            savedEventRepository.deleteByTenantId(tenantId);
             List<Event> events = eventRepository.findByTenantId(tenantId);
             LocalDateTime now = LocalDateTime.now();
             events.forEach(e -> e.setDeletedAt(now));
             eventRepository.saveAll(events);
-            log.info("Soft-deleted {} events for tenant {}", events.size(), tenantId);
+            log.info("Soft-deleted {} events and purged saved-event bookmarks for tenant {}", events.size(), tenantId);
         } catch (Exception e) {
             log.error("Failed to process tenant-deleted payload: {}", payload, e);
         }

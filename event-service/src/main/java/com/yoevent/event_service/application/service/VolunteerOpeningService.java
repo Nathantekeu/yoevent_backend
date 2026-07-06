@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.VolunteerOpeningUseCase;
 import com.yoevent.event_service.domain.port.out.VolunteerOpeningRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,16 +38,18 @@ public class VolunteerOpeningService implements VolunteerOpeningUseCase {
     @Override
     public VolunteerOpeningResponse save(VolunteerOpeningRequest request) {
         var domain = VolunteerOpeningEntityMapper.toDomain(VolunteerOpeningMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         var saved = repository.save(domain);
         return VolunteerOpeningMapper.toDto(VolunteerOpeningEntityMapper.toEntity(saved));
     }
 
     @Override
     public VolunteerOpeningResponse update(UUID id, VolunteerOpeningRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("VolunteerOpening not found with id: " + id));
         var domain = VolunteerOpeningEntityMapper.toDomain(VolunteerOpeningMapper.toEntity(request));
         domain.setOpeningId(id);
+        domain.setTenantId(existing.getTenantId());
         return VolunteerOpeningMapper.toDto(VolunteerOpeningEntityMapper.toEntity(repository.save(domain)));
     }
 

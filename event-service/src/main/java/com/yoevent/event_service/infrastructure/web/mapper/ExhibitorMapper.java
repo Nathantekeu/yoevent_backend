@@ -19,6 +19,9 @@ public class ExhibitorMapper {
         dto.setWebsite(entity.getWebsite());
         dto.setStatus(entity.getStatus());
         dto.setLocationId(entity.getLocationId());
+        dto.setName(entity.getCompanyName());
+        dto.setLogoUrl(entity.getLogo());
+        dto.setEmail(entity.getEmail());
         return dto;
     }
 
@@ -31,12 +34,13 @@ public class ExhibitorMapper {
             entity.setEvent(related);
         }
         entity.setUserId(request.getUserId());
-        entity.setCompanyName(request.getCompanyName());
-        entity.setLogo(request.getLogo());
+        entity.setCompanyName(request.getCompanyName() != null ? request.getCompanyName() : request.getName());
+        entity.setLogo(request.getLogo() != null ? request.getLogo() : request.getLogoUrl());
         entity.setBoothNumber(request.getBoothNumber());
         entity.setWebsite(request.getWebsite());
         entity.setStatus(request.getStatus());
         entity.setLocationId(request.getLocationId());
+        entity.setEmail(request.getEmail());
         return entity;
     }
 }

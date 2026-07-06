@@ -41,7 +41,8 @@ public class SecurityConfig {
                         "/api/v1/eventschedules/**",
                         "/api/v1/sponsorshippackages/**",
                         "/api/v1/polls/**",
-                        "/api/v1/qa-questions/**",
+                        "/api/v1/qaquestions/**",
+                        "/api/v1/poll-responses/**",
                         "/api/v1/feedbacks/**",
                         "/api/v1/announcements/**",
                         "/api/v1/volunteer-openings/**",
@@ -51,6 +52,8 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/v1/saved-events", "/api/v1/saved-events/**").authenticated()
                     .requestMatchers(HttpMethod.DELETE, "/api/v1/saved-events/**").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/v1/feedbacks", "/api/v1/feedbacks/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/poll-responses", "/api/v1/poll-responses/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/qaquestions", "/api/v1/qaquestions/**").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/v1/sponsors", "/api/v1/sponsors/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/events/upload-image").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/networkings", "/api/v1/networkings/**").permitAll()

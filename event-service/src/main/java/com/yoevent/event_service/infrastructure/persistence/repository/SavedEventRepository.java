@@ -14,4 +14,5 @@ public interface SavedEventRepository extends JpaRepository<SavedEvent, UUID> {
     List<SavedEvent> findByUserId(UUID userId);
     Optional<SavedEvent> findByUserIdAndEvent_EventId(UUID userId, UUID eventId);
     boolean existsByUserIdAndEvent_EventId(UUID userId, UUID eventId);
+    void deleteByTenantId(UUID tenantId);
 }

@@ -5,6 +5,7 @@ import com.yoevent.ticketing_service.domain.model.TicketType;
 import com.yoevent.ticketing_service.domain.port.in.OrderItemUseCase;
 import com.yoevent.ticketing_service.domain.port.out.OrderItemRepositoryPort;
 import com.yoevent.ticketing_service.domain.port.out.TicketTypeRepositoryPort;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.ticketing_service.infrastructure.exception.BadRequestException;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,11 @@ public class OrderItemService implements OrderItemUseCase {
         int qty = orderItem.getQuantity() != null ? orderItem.getQuantity() : 1;
 
         ticketCapacityService.reserveCapacity(ticketTypeId, qty);
+
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            orderItem.setTenantId(UUID.fromString(contextTenantId));
+        }
 
         try {
             TicketType ticketType = ticketTypeRepository.findById(ticketTypeId)

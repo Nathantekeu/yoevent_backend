@@ -13,4 +13,6 @@ public interface TenantWithdrawalUseCase {
     BigDecimal getAvailableBalance(UUID tenantId);
 
     TenantWithdrawal withdraw(UUID tenantId, BigDecimal amount, String currency, String provider);
+
+    void deleteById(UUID id);
 }

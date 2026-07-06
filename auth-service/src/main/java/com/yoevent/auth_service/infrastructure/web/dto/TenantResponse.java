@@ -26,4 +26,17 @@ public class TenantResponse {
     private String stripeAccountId;
     private Boolean stripeOnboardingComplete;
     private LocalDateTime createdAt;
+    private String description;
+    private String websiteUrl;
+    private String twitterUrl;
+    private String linkedinUrl;
+    private String facebookUrl;
+    private String instagramUrl;
+    private String primaryColor;
+    private String secondaryColor;
+    private String accentColor;
+    private Integer attendeeCountStat;
+    private Integer eventCountStat;
+    private Integer partnerCountStat;
+    private String faqsJson;
 }

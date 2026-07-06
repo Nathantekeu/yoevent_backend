@@ -6,6 +6,7 @@ import com.yoevent.ticketing_service.domain.port.in.OrderUseCase;
 import com.yoevent.ticketing_service.domain.port.out.AuthServicePort;
 import com.yoevent.ticketing_service.domain.port.out.EventPublisherPort;
 import com.yoevent.ticketing_service.domain.port.out.OrderRepositoryPort;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.ticketing_service.infrastructure.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,10 @@ public class OrderService implements OrderUseCase {
 
     @Override
     public Order save(Order order, String planTier) {
+        String contextTenantId = TenantContext.getTenantId();
+        if (contextTenantId != null && !contextTenantId.isBlank()) {
+            order.setTenantId(UUID.fromString(contextTenantId));
+        }
         order.setPlatformFee(calculatePlatformFee(order.getTotalAmount(), planTier));
         Order saved = repository.save(order);
 

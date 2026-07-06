@@ -18,10 +18,12 @@ public class SponsorRequest {
     private UUID eventId;
     private UUID userId;
     private UUID packageId;
-    @NotBlank(message = "companyName is required")
     private String companyName;
+    private String name;
     private String logo;
+    private String logoUrl;
     private BigDecimal sponsorshipAmount;
+    private String website;
     private String status;
     private String contactName;
     @Email(message = "email must be valid")

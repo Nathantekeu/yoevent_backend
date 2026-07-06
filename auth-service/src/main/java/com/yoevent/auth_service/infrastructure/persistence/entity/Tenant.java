@@ -76,4 +76,43 @@ public class Tenant {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "description", length = 1024)
+    private String description;
+
+    @Column(name = "website_url")
+    private String websiteUrl;
+
+    @Column(name = "twitter_url")
+    private String twitterUrl;
+
+    @Column(name = "linkedin_url")
+    private String linkedinUrl;
+
+    @Column(name = "facebook_url")
+    private String facebookUrl;
+
+    @Column(name = "instagram_url")
+    private String instagramUrl;
+
+    @Column(name = "primary_color")
+    private String primaryColor;
+
+    @Column(name = "secondary_color")
+    private String secondaryColor;
+
+    @Column(name = "accent_color")
+    private String accentColor;
+
+    @Column(name = "attendee_count_stat")
+    private Integer attendeeCountStat;
+
+    @Column(name = "event_count_stat")
+    private Integer eventCountStat;
+
+    @Column(name = "partner_count_stat")
+    private Integer partnerCountStat;
+
+    @Column(name = "faqs_json", length = 4096)
+    private String faqsJson;
 }

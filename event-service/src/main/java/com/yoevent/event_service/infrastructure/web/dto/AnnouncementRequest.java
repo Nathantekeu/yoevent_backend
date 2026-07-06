@@ -19,4 +19,5 @@ public class AnnouncementRequest {
     private String content;
     private LocalDateTime publishedAt;
     private Boolean isPinned;
+    private String type;
 }

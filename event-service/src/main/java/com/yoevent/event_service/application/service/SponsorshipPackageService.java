@@ -1,6 +1,7 @@
 package com.yoevent.event_service.application.service;
 
 import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.common.tenant.TenantContext;
 
 import com.yoevent.event_service.domain.port.in.SponsorshipPackageUseCase;
 import com.yoevent.event_service.domain.port.out.SponsorshipPackageRepositoryPort;
@@ -47,6 +48,10 @@ public class SponsorshipPackageService implements SponsorshipPackageUseCase {
     @Override
     public SponsorshipPackageResponse save(SponsorshipPackageRequest request) {
         var domain = SponsorshipPackageEntityMapper.toDomain(SponsorshipPackageMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         var saved = repository.save(domain);
         return SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(saved));
     }
@@ -58,6 +63,10 @@ public class SponsorshipPackageService implements SponsorshipPackageUseCase {
         TenantGuard.requireTenantAccess(existing.getTenantId());
         var domain = SponsorshipPackageEntityMapper.toDomain(SponsorshipPackageMapper.toEntity(request));
         domain.setPackageId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         return SponsorshipPackageMapper.toDto(SponsorshipPackageEntityMapper.toEntity(repository.save(domain)));
     }
 

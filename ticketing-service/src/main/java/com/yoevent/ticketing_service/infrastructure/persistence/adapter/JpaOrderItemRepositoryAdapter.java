@@ -5,6 +5,7 @@ import com.yoevent.ticketing_service.domain.model.OrderItem;
 import com.yoevent.ticketing_service.domain.model.TicketType;
 import com.yoevent.ticketing_service.domain.port.out.OrderItemRepositoryPort;
 import com.yoevent.ticketing_service.infrastructure.persistence.repository.OrderItemRepository;
+import com.yoevent.ticketing_service.infrastructure.persistence.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class JpaOrderItemRepositoryAdapter implements OrderItemRepositoryPort {
 
     private final OrderItemRepository repository;
+    private final OrderRepository orderRepository;
 
     @Override
     public Optional<OrderItem> findById(UUID id) {
@@ -67,8 +69,7 @@ public class JpaOrderItemRepositoryAdapter implements OrderItemRepositoryPort {
     private com.yoevent.ticketing_service.infrastructure.persistence.entity.OrderItem toEntity(OrderItem d) {
         com.yoevent.ticketing_service.infrastructure.persistence.entity.Order order = null;
         if (d.getOrder() != null && d.getOrder().getOrderId() != null) {
-            order = new com.yoevent.ticketing_service.infrastructure.persistence.entity.Order();
-            order.setOrderId(d.getOrder().getOrderId());
+            order = orderRepository.findById(d.getOrder().getOrderId()).orElse(null);
         }
         com.yoevent.ticketing_service.infrastructure.persistence.entity.TicketType ticketType = null;
         if (d.getTicketType() != null && d.getTicketType().getTicketId() != null) {

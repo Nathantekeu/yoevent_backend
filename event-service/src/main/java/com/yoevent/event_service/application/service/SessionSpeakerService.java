@@ -1,5 +1,7 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantGuard;
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.SessionSpeakerUseCase;
 import com.yoevent.event_service.domain.port.out.SessionSpeakerRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,24 +39,34 @@ public class SessionSpeakerService implements SessionSpeakerUseCase {
     @Override
     public SessionSpeakerResponse save(SessionSpeakerRequest request) {
         var domain = SessionSpeakerEntityMapper.toDomain(SessionSpeakerMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         var saved = repository.save(domain);
         return SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(saved));
     }
 
     @Override
     public SessionSpeakerResponse update(UUID id, SessionSpeakerRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SessionSpeaker not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
+        
         var domain = SessionSpeakerEntityMapper.toDomain(SessionSpeakerMapper.toEntity(request));
         domain.setId(id);
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        }
         return SessionSpeakerMapper.toDto(SessionSpeakerEntityMapper.toEntity(repository.save(domain)));
     }
 
     @Override
     public void deleteById(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("SessionSpeaker not found with id: " + id);
-        }
+        var existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("SessionSpeaker not found with id: " + id));
+        TenantGuard.requireTenantAccess(existing.getTenantId());
         repository.deleteById(id);
     }
 }

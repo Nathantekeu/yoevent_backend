@@ -29,4 +29,5 @@ public class Announcement {
 
     private Boolean isPinned;
 
+    private String type;
 }

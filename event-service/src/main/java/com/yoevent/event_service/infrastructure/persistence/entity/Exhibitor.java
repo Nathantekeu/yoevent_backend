@@ -51,4 +51,6 @@ public class Exhibitor {
     @Column(name = "location_id")
     private UUID locationId;
 
+    @Column(name = "email")
+    private String email;
 }

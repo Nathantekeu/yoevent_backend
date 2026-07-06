@@ -19,4 +19,12 @@ databaseChangeLog:
       file: db/changelog/db.changelog-009-volunteer-opening.sql
   - include:
       file: db/changelog/db.changelog-010-indexes-hardening.sql
+  - include:
+      file: db/changelog/db.changelog-011-saved-event-tenant.sql
+  - include:
+      file: db/changelog/db.changelog-012-extend-session-speaker.sql
+  - include:
+      file: db/changelog/db.changelog-013-extend-sponsor-exhibitor-announcement.sql
+
+
 

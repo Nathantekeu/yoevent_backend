@@ -32,4 +32,5 @@ public class Exhibitor {
 
     private UUID locationId;
 
+    private String email;
 }

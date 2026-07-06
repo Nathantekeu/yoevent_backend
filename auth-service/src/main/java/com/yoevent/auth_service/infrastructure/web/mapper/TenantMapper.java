@@ -23,6 +23,19 @@ public class TenantMapper {
                 .stripeAccountId(domain.getStripeAccountId())
                 .stripeOnboardingComplete(domain.getStripeOnboardingComplete())
                 .createdAt(domain.getCreatedAt())
+                .description(domain.getDescription())
+                .websiteUrl(domain.getWebsiteUrl())
+                .twitterUrl(domain.getTwitterUrl())
+                .linkedinUrl(domain.getLinkedinUrl()) // wait, domain field name is linkedinUrl (lowercase i)
+                .facebookUrl(domain.getFacebookUrl())
+                .instagramUrl(domain.getInstagramUrl())
+                .primaryColor(domain.getPrimaryColor())
+                .secondaryColor(domain.getSecondaryColor())
+                .accentColor(domain.getAccentColor())
+                .attendeeCountStat(domain.getAttendeeCountStat())
+                .eventCountStat(domain.getEventCountStat())
+                .partnerCountStat(domain.getPartnerCountStat())
+                .faqsJson(domain.getFaqsJson())
                 .build();
     }
 
@@ -38,6 +51,19 @@ public class TenantMapper {
                 .industryType(request.getIndustryType())
                 .type(request.getType() != null ? request.getType() : "INDIVIDUAL")
                 .status(request.getStatus())
+                .description(request.getDescription())
+                .websiteUrl(request.getWebsiteUrl())
+                .twitterUrl(request.getTwitterUrl())
+                .linkedinUrl(request.getLinkedinUrl())
+                .facebookUrl(request.getFacebookUrl())
+                .instagramUrl(request.getInstagramUrl())
+                .primaryColor(request.getPrimaryColor())
+                .secondaryColor(request.getSecondaryColor())
+                .accentColor(request.getAccentColor())
+                .attendeeCountStat(request.getAttendeeCountStat())
+                .eventCountStat(request.getEventCountStat())
+                .partnerCountStat(request.getPartnerCountStat())
+                .faqsJson(request.getFaqsJson())
                 .build();
     }
 }

@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.RoomUseCase;
 import com.yoevent.event_service.domain.port.out.RoomRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -54,15 +55,17 @@ public class RoomService implements RoomUseCase {
             request.setStatus("AVAILABLE");
         }
         var domain = RoomEntityMapper.toDomain(RoomMapper.toEntity(request));
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         return RoomMapper.toDto(RoomEntityMapper.toEntity(repository.save(domain)));
     }
 
     @Override
     public RoomResponse update(UUID id, RoomRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id: " + id));
         var domain = RoomEntityMapper.toDomain(RoomMapper.toEntity(request));
         domain.setRoomId(id);
+        domain.setTenantId(existing.getTenantId());
         return RoomMapper.toDto(RoomEntityMapper.toEntity(repository.save(domain)));
     }
 

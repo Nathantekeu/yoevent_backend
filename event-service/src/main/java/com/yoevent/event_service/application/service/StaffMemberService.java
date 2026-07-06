@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.StaffMemberUseCase;
 import com.yoevent.event_service.domain.port.out.StaffMemberRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.BadRequestException;
@@ -48,15 +49,17 @@ public class StaffMemberService implements StaffMemberUseCase {
     public StaffMemberResponse save(StaffMemberRequest request) {
         var domain = StaffMemberEntityMapper.toDomain(StaffMemberMapper.toEntity(request));
         domain.setStatus("ASSIGNED");
+        domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
         return StaffMemberMapper.toDto(StaffMemberEntityMapper.toEntity(repository.save(domain)));
     }
 
     @Override
     public StaffMemberResponse update(UUID id, StaffMemberRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff member not found with id: " + id));
         var domain = StaffMemberEntityMapper.toDomain(StaffMemberMapper.toEntity(request));
         domain.setStaffId(id);
+        domain.setTenantId(existing.getTenantId());
         return StaffMemberMapper.toDto(StaffMemberEntityMapper.toEntity(repository.save(domain)));
     }
 

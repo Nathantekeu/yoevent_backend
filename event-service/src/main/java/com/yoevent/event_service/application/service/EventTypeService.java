@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.port.in.EventTypeUseCase;
 import com.yoevent.event_service.domain.port.out.EventTypeRepositoryPort;
 import com.yoevent.event_service.infrastructure.exception.ResourceNotFoundException;
@@ -37,16 +38,21 @@ public class EventTypeService implements EventTypeUseCase {
     @Override
     public EventTypeResponse save(EventTypeRequest request) {
         var domain = EventTypeEntityMapper.toDomain(EventTypeMapper.toEntity(request));
+        String tid = TenantContext.getTenantId();
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(UUID.fromString(tid));
+        }
         var saved = repository.save(domain);
         return EventTypeMapper.toDto(EventTypeEntityMapper.toEntity(saved));
     }
 
     @Override
     public EventTypeResponse update(UUID id, EventTypeRequest request) {
-        repository.findById(id)
+        var existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("EventType not found with id: " + id));
         var domain = EventTypeEntityMapper.toDomain(EventTypeMapper.toEntity(request));
         domain.setTypeId(id);
+        domain.setTenantId(existing.getTenantId());
         return EventTypeMapper.toDto(EventTypeEntityMapper.toEntity(repository.save(domain)));
     }
 

@@ -1,5 +1,6 @@
 package com.yoevent.event_service.application.service;
 
+import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.event_service.domain.exception.DuplicateVoteException;
 import com.yoevent.event_service.domain.port.in.PollResponseUseCase;
 import com.yoevent.event_service.domain.port.out.PollResponseRepositoryPort;
@@ -70,6 +71,9 @@ public class PollResponseService implements PollResponseUseCase {
                     "User " + userId + " has already responded to poll " + pollId);
         }
         var domain = PollResponseEntityMapper.toDomain(pollResponse);
+        if (TenantContext.getTenantId() != null) {
+            domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
+        }
         return PollResponseEntityMapper.toEntity(repository.save(domain));
     }
 

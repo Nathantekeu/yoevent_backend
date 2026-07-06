@@ -15,6 +15,12 @@ public class SessionSpeakerMapper {
         dto.setSpeakerId(entity.getSpeakerId());
         dto.setRole(entity.getRole());
         dto.setImageUrl(entity.getImageUrl());
+        dto.setEventId(entity.getEvent() != null ? entity.getEvent().getEventId() : null);
+        dto.setName(entity.getName());
+        dto.setBio(entity.getBio());
+        dto.setCompany(entity.getCompany());
+        dto.setTitle(entity.getTitle());
+        dto.setPhotoUrl(entity.getPhotoUrl() != null && !entity.getPhotoUrl().isBlank() ? entity.getPhotoUrl() : entity.getImageUrl());
         return dto;
     }
 
@@ -26,9 +32,19 @@ public class SessionSpeakerMapper {
             related.setSessionId(request.getSessionId());
             entity.setSession(related);
         }
+        if (request.getEventId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Event related = new com.yoevent.event_service.infrastructure.persistence.entity.Event();
+            related.setEventId(request.getEventId());
+            entity.setEvent(related);
+        }
         entity.setSpeakerId(request.getSpeakerId());
         entity.setRole(request.getRole());
-        entity.setImageUrl(request.getImageUrl());
+        entity.setImageUrl(request.getPhotoUrl() != null ? request.getPhotoUrl() : request.getImageUrl());
+        entity.setName(request.getName());
+        entity.setBio(request.getBio());
+        entity.setCompany(request.getCompany());
+        entity.setTitle(request.getTitle());
+        entity.setPhotoUrl(request.getPhotoUrl());
         return entity;
     }
 }

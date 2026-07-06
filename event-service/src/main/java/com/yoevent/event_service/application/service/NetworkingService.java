@@ -93,7 +93,11 @@ public class NetworkingService implements NetworkingUseCase {
         var domain = NetworkingEntityMapper.toDomain(NetworkingMapper.toEntity(request));
         domain.setConnectionId(id);
         String tid = TenantContext.getTenantId();
-        if (tid != null && !tid.isBlank()) domain.setTenantId(java.util.UUID.fromString(tid));
+        if (tid != null && !tid.isBlank()) {
+            domain.setTenantId(java.util.UUID.fromString(tid));
+        } else {
+            domain.setTenantId(existing.getTenantId());
+        }
         return NetworkingMapper.toDto(NetworkingEntityMapper.toEntity(repository.save(domain)));
     }
 

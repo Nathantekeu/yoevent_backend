@@ -73,6 +73,7 @@ services:
       dockerfile: auth-service/Dockerfile
     container_name: yoevent-auth-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
@@ -82,6 +83,7 @@ services:
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -102,6 +104,7 @@ services:
       dockerfile: event-service/Dockerfile
     container_name: yoevent-event-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -133,6 +136,7 @@ services:
       dockerfile: ticketing-service/Dockerfile
     container_name: yoevent-ticketing-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticketing_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -159,6 +163,7 @@ services:
       dockerfile: payment-service/Dockerfile
     container_name: yoevent-payment-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -189,6 +194,7 @@ services:
       dockerfile: notification-service/Dockerfile
     container_name: yoevent-notification-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: postgres
@@ -223,6 +229,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       AUTH_SERVICE_URL: http://auth-service:8080
       EVENT_SERVICE_URL: http://event-service:8080
       TICKETING_SERVICE_URL: http://ticketing-service:8080
@@ -274,6 +281,7 @@ services:
       dockerfile: search-service/Dockerfile
     container_name: yoevent-search-service
     environment:
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092

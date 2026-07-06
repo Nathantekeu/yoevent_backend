@@ -22,6 +22,9 @@ public class SponsorMapper {
         dto.setEmail(entity.getEmail());
         dto.setPhone(entity.getPhone());
         dto.setMessage(entity.getMessage());
+        dto.setName(entity.getCompanyName());
+        dto.setLogoUrl(entity.getLogo());
+        dto.setWebsite(entity.getWebsite());
         return dto;
     }
 
@@ -39,14 +42,15 @@ public class SponsorMapper {
             related.setPackageId(request.getPackageId());
             entity.setSponsorshipPackage(related);
         }
-        entity.setCompanyName(request.getCompanyName());
-        entity.setLogo(request.getLogo());
+        entity.setCompanyName(request.getCompanyName() != null ? request.getCompanyName() : request.getName());
+        entity.setLogo(request.getLogo() != null ? request.getLogo() : request.getLogoUrl());
         entity.setSponsorshipAmount(request.getSponsorshipAmount());
         entity.setStatus(request.getStatus());
         entity.setContactName(request.getContactName());
         entity.setEmail(request.getEmail());
         entity.setPhone(request.getPhone());
         entity.setMessage(request.getMessage());
+        entity.setWebsite(request.getWebsite());
         return entity;
     }
 }

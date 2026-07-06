@@ -46,4 +46,6 @@ public class Announcement {
     @Column(name = "is_pinned")
     private Boolean isPinned;
 
+    @Column(name = "type")
+    private String type;
 }

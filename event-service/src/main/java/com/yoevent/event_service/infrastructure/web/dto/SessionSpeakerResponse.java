@@ -17,4 +17,10 @@ public class SessionSpeakerResponse {
     private UUID speakerId;
     private String role;
     private String imageUrl;
+    private UUID eventId;
+    private String name;
+    private String bio;
+    private String company;
+    private String title;
+    private String photoUrl;
 }

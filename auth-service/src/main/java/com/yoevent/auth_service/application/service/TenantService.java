@@ -63,10 +63,31 @@ public class TenantService implements TenantUseCase {
 
     @Override
     public Tenant update(UUID id, Tenant tenant) {
-        repository.findById(id)
+        Tenant existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tenant not found with id: " + id));
-        tenant.setTenantId(id);
-        return repository.save(tenant);
+
+        if (tenant.getName() != null) existing.setName(tenant.getName());
+        if (tenant.getSlug() != null) existing.setSlug(tenant.getSlug());
+        if (tenant.getLogo() != null) existing.setLogo(tenant.getLogo());
+        if (tenant.getBannerUrl() != null) existing.setBannerUrl(tenant.getBannerUrl());
+        if (tenant.getIndustryType() != null) existing.setIndustryType(tenant.getIndustryType());
+        if (tenant.getType() != null) existing.setType(tenant.getType());
+        if (tenant.getStatus() != null) existing.setStatus(tenant.getStatus());
+        if (tenant.getDescription() != null) existing.setDescription(tenant.getDescription());
+        if (tenant.getWebsiteUrl() != null) existing.setWebsiteUrl(tenant.getWebsiteUrl());
+        if (tenant.getTwitterUrl() != null) existing.setTwitterUrl(tenant.getTwitterUrl());
+        if (tenant.getLinkedinUrl() != null) existing.setLinkedinUrl(tenant.getLinkedinUrl());
+        if (tenant.getFacebookUrl() != null) existing.setFacebookUrl(tenant.getFacebookUrl());
+        if (tenant.getInstagramUrl() != null) existing.setInstagramUrl(tenant.getInstagramUrl());
+        if (tenant.getPrimaryColor() != null) existing.setPrimaryColor(tenant.getPrimaryColor());
+        if (tenant.getSecondaryColor() != null) existing.setSecondaryColor(tenant.getSecondaryColor());
+        if (tenant.getAccentColor() != null) existing.setAccentColor(tenant.getAccentColor());
+        if (tenant.getAttendeeCountStat() != null) existing.setAttendeeCountStat(tenant.getAttendeeCountStat());
+        if (tenant.getEventCountStat() != null) existing.setEventCountStat(tenant.getEventCountStat());
+        if (tenant.getPartnerCountStat() != null) existing.setPartnerCountStat(tenant.getPartnerCountStat());
+        if (tenant.getFaqsJson() != null) existing.setFaqsJson(tenant.getFaqsJson());
+
+        return repository.save(existing);
     }
 
     @Override

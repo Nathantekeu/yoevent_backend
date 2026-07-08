@@ -92,7 +92,7 @@ public class AuthenticationService implements AuthUseCase {
                     .slug(slug)
                     .logo(command.getLogo())
                     .bannerUrl(command.getBannerUrl())
-                    .type("ORGANIZATION")
+                    .type(command.getType() != null && !command.getType().isBlank() ? command.getType() : "INDIVIDUAL")
                     .subscriptionPlanId(freePlan.getPlanId())
                     .subscriptionPlanName(freePlan.getName())
                     .status("ACTIVE")

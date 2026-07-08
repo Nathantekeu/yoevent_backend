@@ -16,6 +16,7 @@ public class RegisterCommand {
     private String phone;
     private String password;
     private String workspaceName;
+    private String type;
     private String logo;
     private String bannerUrl;
     private Boolean isAttendee;

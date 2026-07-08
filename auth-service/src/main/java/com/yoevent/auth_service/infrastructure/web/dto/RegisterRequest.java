@@ -30,6 +30,8 @@ public class RegisterRequest {
     // Optional: create a workspace/tenant immediately on registration
     private String workspaceName;
 
+    private String type;
+
     private String logo;
 
     private String bannerUrl;

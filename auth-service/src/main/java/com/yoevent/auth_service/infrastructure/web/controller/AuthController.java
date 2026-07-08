@@ -44,6 +44,7 @@ public class AuthController {
                 .phone(request.getPhone())
                 .password(request.getPassword())
                 .workspaceName(request.getWorkspaceName())
+                .type(request.getType())
                 .logo(request.getLogo())
                 .bannerUrl(request.getBannerUrl())
                 .isAttendee(request.getIsAttendee())

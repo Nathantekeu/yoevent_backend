@@ -35,7 +35,7 @@ public class SecurityConfig {
                     ).permitAll()
                     .requestMatchers("/api/v1/auth/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/subscriptionplans/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/tenants/by-slug/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/tenants/by-slug/**", "/api/v1/tenants/*").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/tenantsettingss/domain/**").permitAll()
                     .requestMatchers("/api/v1/admin/**").hasAuthority("SCOPE_SUPER_ADMIN")
                     .requestMatchers("/api/v1/platform/**").hasAuthority("SCOPE_SUPER_ADMIN")

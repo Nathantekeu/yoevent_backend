@@ -146,10 +146,6 @@ public class EventService implements EventUseCase {
         EventAuthorization.assertCanManage(request.getTenantId());
         validateEnums(request);
 
-        if (Boolean.TRUE.equals(request.getIsPaid())) {
-            requireAtLeastBasic(planTier, "Paid events require BASIC or PREMIUM plan");
-        }
-
         Event domain = EventEntityMapper.toDomain(EventMapper.toEntity(request));
         domain.setEventId(id);
         domain.setCreatedAt(existing.getCreatedAt());
@@ -349,9 +345,6 @@ public class EventService implements EventUseCase {
     private void enforceTierLimits(EventRequest request, String planTier) {
         String tier = planTier != null ? planTier.toUpperCase() : "FREE";
 
-        if ("FREE".equals(tier) && Boolean.TRUE.equals(request.getIsPaid())) {
-            throw new IllegalStateException("FREE plan cannot create paid events. Upgrade to BASIC or PREMIUM.");
-        }
         if (request.getTenantId() != null) {
             AuthServicePort.TenantLimits limits = authServicePort.getTenantLimits(request.getTenantId());
             if (limits.maxEvents() != null) {

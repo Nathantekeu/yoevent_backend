@@ -25,17 +25,35 @@ public class SecurityConfig {
                 ResourceServerJwtConfigurer.permitSharedPublicEndpoints(auth);
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/upgrade-to-organizer").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/subscriptionplans/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/search/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/tenants/by-slug/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/tenantsettingss/domain/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/events/mine").authenticated()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/eventcategorys/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/eventtypes/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/event-sections/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/tickettypes/**").permitAll()
+                    .requestMatchers(HttpMethod.GET,
+                        "/api/v1/subscriptionplans", "/api/v1/subscriptionplans/**",
+                        "/api/v1/search", "/api/v1/search/**",
+                        "/api/v1/tenants/by-slug/**",
+                        "/api/v1/tenantsettingss/domain/**",
+                        "/api/v1/events", "/api/v1/events/**",
+                        "/api/v1/categories", "/api/v1/categories/**",
+                        "/api/v1/eventcategorys", "/api/v1/eventcategorys/**",
+                        "/api/v1/eventtypes", "/api/v1/eventtypes/**",
+                        "/api/v1/event-sections", "/api/v1/event-sections/**",
+                        "/api/v1/tickettypes", "/api/v1/tickettypes/**",
+                        "/api/v1/eventlocations", "/api/v1/eventlocations/**",
+                        "/api/v1/sessions", "/api/v1/sessions/**",
+                        "/api/v1/sessionspeakers", "/api/v1/sessionspeakers/**",
+                        "/api/v1/sponsors", "/api/v1/sponsors/**",
+                        "/api/v1/exhibitors", "/api/v1/exhibitors/**",
+                        "/api/v1/eventschedules", "/api/v1/eventschedules/**",
+                        "/api/v1/sponsorshippackages", "/api/v1/sponsorshippackages/**",
+                        "/api/v1/polls", "/api/v1/polls/**",
+                        "/api/v1/qaquestions", "/api/v1/qaquestions/**",
+                        "/api/v1/poll-responses", "/api/v1/poll-responses/**",
+                        "/api/v1/feedbacks", "/api/v1/feedbacks/**",
+                        "/api/v1/announcements", "/api/v1/announcements/**",
+                        "/api/v1/volunteer-openings", "/api/v1/volunteer-openings/**",
+                        "/api/v1/networking", "/api/v1/networking/**",
+                        "/api/v1/networkings", "/api/v1/networkings/**",
+                        "/api/v1/staff", "/api/v1/staff/**"
+                    ).permitAll()
                     .requestMatchers("/api/v1/payments/webhook/**").permitAll()
                     .requestMatchers(
                             "/swagger-ui.html",

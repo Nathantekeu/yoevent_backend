@@ -97,10 +97,14 @@ public class OrderService implements OrderUseCase {
                     ? settings.premiumCommissionFlatFee()
                     : BigDecimal.ZERO;
         }
-        if (settings.baseCommissionRate() == null) {
+        BigDecimal rate = settings.baseCommissionRate();
+        if ("FREE".equals(tier)) {
+            rate = new BigDecimal("20.00");
+        }
+        if (rate == null) {
             return BigDecimal.ZERO;
         }
-        return totalAmount.multiply(settings.baseCommissionRate())
+        return totalAmount.multiply(rate)
                 .divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
     }
 }

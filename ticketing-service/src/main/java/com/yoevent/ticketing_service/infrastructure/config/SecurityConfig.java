@@ -29,7 +29,7 @@ public class SecurityConfig {
                                 "/api/v1/tickets/v3/api-docs",
                                 "/api/v1/tickets/v3/api-docs/**"
                         ).permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/tickettypes/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/tickettypes", "/api/v1/tickettypes/**").permitAll()
                     .anyRequest().authenticated();
             });
         ResourceServerJwtConfigurer.applyJwt(http);

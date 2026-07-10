@@ -1,174 +1,56 @@
 services:
   - type: web
-    name: api-gateway
+    name: yoevent-backend
     env: docker
-    dockerContext: .
-    dockerfilePath: api-gateway/Dockerfile
+    dockerContext: yoevent-backend
+    dockerfilePath: yoevent-backend/Dockerfile
     plan: starter
     healthCheckPath: /actuator/health
     envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: AUTH_SERVICE_URL
-        value: http://auth-service:8080
-      - key: EVENT_SERVICE_URL
-        value: http://event-service:8080
-      - key: TICKETING_SERVICE_URL
-        value: http://ticketing-service:8080
-      - key: PAYMENT_SERVICE_URL
-        value: http://payment-service:8080
-      - key: NOTIFICATION_SERVICE_URL
-        value: http://notification-service:8080
-      - key: SEARCH_SERVICE_URL
-        value: http://search-service:8080
-
-  - type: pservice
-    name: auth-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: auth-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: SPRING_DATASOURCE_URL
+      - key: DB_HOST
         fromDatabase:
-          name: yoevent-auth-db
-          property: connectionString
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
-        sync: false
-
-  - type: pservice
-    name: event-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: event-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: SPRING_DATASOURCE_URL
+          name: yoevent-db
+          property: host
+      - key: DB_PASSWORD
         fromDatabase:
-          name: yoevent-event-db
-          property: connectionString
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+          name: yoevent-db
+          property: password
+      - key: JWT_PUBLIC_KEY
         sync: false
-      - key: AUTH_SERVICE_URL
-        value: http://auth-service:8080
+      - key: JWT_PRIVATE_KEY
+        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
-
-  - type: pservice
-    name: ticketing-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: ticketing-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: yoevent-ticketing-db
-          property: connectionString
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
-        sync: false
-      - key: AUTH_SERVICE_URL
-        value: http://auth-service:8080
-      - key: EVENT_SERVICE_URL
-        value: http://event-service:8080
-      - key: REDIS_HOST
-        sync: false
-      - key: REDIS_PORT
-        value: "6379"
-
-  - type: pservice
-    name: payment-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: payment-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: yoevent-payment-db
-          property: connectionString
       - key: STRIPE_API_KEY
         sync: false
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+      - key: STRIPE_WEBHOOK_SECRET
         sync: false
-      - key: AUTH_SERVICE_URL
-        value: http://auth-service:8080
-      - key: TICKETING_SERVICE_URL
-        value: http://ticketing-service:8080
       - key: CAMPAY_APP_USERNAME
         sync: false
       - key: CAMPAY_APP_PASSWORD
         sync: false
       - key: CAMPAY_BASE_URL
-        sync: false
-
-  - type: pservice
-    name: notification-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: notification-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
-        sync: false
-      - key: SPRING_DATASOURCE_URL
-        fromDatabase:
-          name: yoevent-notification-db
-          property: connectionString
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
-        sync: false
-      - key: AUTH_SERVICE_URL
-        value: http://auth-service:8080
+        value: https://demo.campay.net/api
       - key: MAIL_HOST
         sync: false
       - key: MAIL_PORT
         value: "587"
-      - key: MAIL_FROM
+      - key: MAIL_USERNAME
         sync: false
-      - key: MAIL_SMTP_AUTH
-        value: "true"
-      - key: MAIL_SMTP_STARTTLS_ENABLE
-        value: "true"
-
-  - type: pservice
-    name: search-service
-    env: docker
-    dockerContext: .
-    dockerfilePath: search-service/Dockerfile
-    plan: starter
-    envVars:
-      - key: JWT_SECRET
+      - key: MAIL_PASSWORD
         sync: false
-      - key: ELASTICSEARCH_URIS
+      - key: REDIS_HOST
         sync: false
-      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+      - key: FRONTEND_URL
         sync: false
+      - key: SWAGGER_ENABLED
+        value: "false"
 
 databases:
-  - name: yoevent-auth-db
-    databaseName: auth_db
-    plan: starter
-  - name: yoevent-event-db
-    databaseName: event_db
-    plan: starter
-  - name: yoevent-ticketing-db
-    databaseName: ticketing_db
-    plan: starter
-  - name: yoevent-payment-db
-    databaseName: payment_db
-    plan: starter
-  - name: yoevent-notification-db
-    databaseName: notification_db
+  - name: yoevent-db
+    databaseName: yoevent_db
     plan: starter

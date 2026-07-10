@@ -5,7 +5,7 @@ spring:
   application:
     name: yoevent-backend
   config:
-    import: "optional:dotenv:../.env"
+    import: "optional:dotenv:.env"
 
   # Force servlet (MVC) mode — both web and webflux are on classpath for search service
   main:

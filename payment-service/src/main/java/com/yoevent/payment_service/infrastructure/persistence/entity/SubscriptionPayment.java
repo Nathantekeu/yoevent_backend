@@ -49,6 +49,9 @@ public class SubscriptionPayment {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "provider_reference")
+    private String providerReference;
+
     @Column(name = "current_period_start")
     private LocalDateTime currentPeriodStart;
 

@@ -84,10 +84,14 @@ services:
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      REDIS_HOST: redis
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - yoevent-network
@@ -116,6 +120,7 @@ services:
       SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: 10MB
       SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: 10MB
       REDIS_HOST: redis
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
     depends_on:
       postgres:
         condition: service_healthy
@@ -143,6 +148,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       REDIS_HOST: redis
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
     depends_on:
       postgres:
         condition: service_healthy
@@ -174,6 +180,7 @@ services:
       CAMPAY_APP_USERNAME: ${CAMPAY_APP_USERNAME:-}
       CAMPAY_APP_PASSWORD: ${CAMPAY_APP_PASSWORD:-}
       CAMPAY_BASE_URL: ${CAMPAY_BASE_URL:-https://demo.campay.net/api}
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
     depends_on:
       postgres:
         condition: service_healthy
@@ -207,6 +214,7 @@ services:
       MAIL_SMTP_AUTH: "false"
       MAIL_SMTP_STARTTLS_ENABLE: "false"
       MAIL_SMTP_STARTTLS_REQUIRED: "false"
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Xms128m"
     depends_on:
       postgres:
         condition: service_healthy
@@ -239,18 +247,10 @@ services:
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in .env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://172.31.64.1:3000}
     depends_on:
-      auth-service:
-        condition: service_healthy
       event-service:
         condition: service_healthy
       ticketing-service:
         condition: service_healthy
-      payment-service:
-        condition: service_healthy
-      notification-service:
-        condition: service_healthy
-      search-service:
-        condition: service_started
     networks:
       - yoevent-network
 

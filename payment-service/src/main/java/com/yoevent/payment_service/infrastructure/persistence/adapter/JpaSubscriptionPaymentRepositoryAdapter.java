@@ -59,6 +59,11 @@ public class JpaSubscriptionPaymentRepositoryAdapter implements SubscriptionPaym
                 .map(this::toDomain).collect(Collectors.toList());
     }
 
+    @Override
+    public List<SubscriptionPayment> findByStatus(String status) {
+        return repository.findByStatus(status).stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
     private SubscriptionPayment toDomain(com.yoevent.payment_service.infrastructure.persistence.entity.SubscriptionPayment e) {
         return SubscriptionPayment.builder()
                 .id(e.getId())
@@ -70,6 +75,7 @@ public class JpaSubscriptionPaymentRepositoryAdapter implements SubscriptionPaym
                 .stripeCustomerId(e.getStripeCustomerId())
                 .stripeSubscriptionId(e.getStripeSubscriptionId())
                 .status(e.getStatus())
+                .providerReference(e.getProviderReference())
                 .currentPeriodStart(e.getCurrentPeriodStart())
                 .currentPeriodEnd(e.getCurrentPeriodEnd())
                 .createdAt(e.getCreatedAt())
@@ -87,6 +93,7 @@ public class JpaSubscriptionPaymentRepositoryAdapter implements SubscriptionPaym
                 .stripeCustomerId(d.getStripeCustomerId())
                 .stripeSubscriptionId(d.getStripeSubscriptionId())
                 .status(d.getStatus())
+                .providerReference(d.getProviderReference())
                 .currentPeriodStart(d.getCurrentPeriodStart())
                 .currentPeriodEnd(d.getCurrentPeriodEnd())
                 .createdAt(d.getCreatedAt())

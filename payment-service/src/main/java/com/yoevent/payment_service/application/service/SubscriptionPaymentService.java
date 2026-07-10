@@ -8,13 +8,16 @@ import com.yoevent.payment_service.domain.port.out.EventPublisherPort;
 import com.yoevent.payment_service.domain.port.out.SubscriptionPaymentRepositoryPort;
 import com.yoevent.payment_service.infrastructure.exception.BadRequestException;
 import com.yoevent.payment_service.infrastructure.exception.ResourceNotFoundException;
+import com.yoevent.payment_service.infrastructure.web.dto.CampayInitiateResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -25,6 +28,7 @@ public class SubscriptionPaymentService implements SubscriptionPaymentUseCase {
     private final SubscriptionPaymentRepositoryPort repository;
     private final AuthServicePort authServicePort;
     private final EventPublisherPort eventPublisher;
+    private final CampayService campayService;
 
     @Value("${stripe.api.key}")
     private String stripeApiKey;
@@ -41,33 +45,89 @@ public class SubscriptionPaymentService implements SubscriptionPaymentUseCase {
     }
 
     @Override
-    public SubscriptionResult subscribe(SubscriptionPayment subscriptionPayment, String paymentMethodId) {
+    public SubscriptionResult subscribe(SubscriptionPayment subscriptionPayment, String paymentMethodId, String phoneNumber) {
         String clientSecret = null;
+        String provider = subscriptionPayment.getProvider() != null ? subscriptionPayment.getProvider().toLowerCase() : "";
 
-        if ("stripe".equalsIgnoreCase(subscriptionPayment.getProvider())) {
+        if ("stripe".equals(provider)) {
             clientSecret = handleStripeSubscription(subscriptionPayment, paymentMethodId);
+        } else if (isMobileMoneyProvider(provider)) {
+            handleMobileMoneySubscription(subscriptionPayment, phoneNumber);
         }
 
         SubscriptionPayment saved = repository.save(subscriptionPayment);
 
         if ("ACTIVE".equalsIgnoreCase(saved.getStatus())) {
-            try {
-                authServicePort.upgradeTenantPlan(saved.getTenantId(), saved.getPlanId());
-                log.info("Successfully updated tenant plan in auth-service for tenant {}", saved.getTenantId());
-            } catch (Exception e) {
-                log.error("Failed to update tenant plan in auth-service for tenant {}", saved.getTenantId(), e);
-            }
-
-            eventPublisher.publishSubscriptionPaymentSuccessful(SubscriptionPaymentSuccessfulEvent.builder()
-                    .tenantId(saved.getTenantId().toString())
-                    .planId(saved.getPlanId().toString())
-                    .amount(saved.getAmount())
-                    .currency(saved.getCurrency())
-                    .status("ACTIVE")
-                    .build());
+            activateTenantPlan(saved);
         }
 
         return new SubscriptionResult(saved, clientSecret);
+    }
+
+    @Override
+    public MobileMoneyStatus checkMobileMoneyStatus(UUID id) {
+        SubscriptionPayment subscription = findById(id);
+        String provider = subscription.getProvider() != null ? subscription.getProvider().toLowerCase() : "";
+
+        if (subscription.getProviderReference() != null
+                && "PENDING".equalsIgnoreCase(subscription.getStatus())
+                && isMobileMoneyProvider(provider)) {
+            try {
+                Map<String, Object> campayStatus = campayService.getTransactionStatus(subscription.getProviderReference());
+                String campayState = (String) campayStatus.get("status");
+                if ("SUCCESSFUL".equalsIgnoreCase(campayState)) {
+                    subscription.setStatus("ACTIVE");
+                    subscription.setCurrentPeriodStart(LocalDateTime.now());
+                    subscription.setCurrentPeriodEnd(LocalDateTime.now().plusMonths(1));
+                    subscription = repository.save(subscription);
+                    activateTenantPlan(subscription);
+                    log.info("Subscription {} transitioned PENDING -> ACTIVE via Campay poll", subscription.getId());
+                } else if ("FAILED".equalsIgnoreCase(campayState)) {
+                    subscription.setStatus("FAILED");
+                    subscription = repository.save(subscription);
+                    log.info("Subscription {} transitioned PENDING -> FAILED via Campay poll", subscription.getId());
+                }
+            } catch (Exception e) {
+                log.warn("Could not check Campay status for subscription {}: {}", id, e.getMessage());
+            }
+        }
+
+        return new MobileMoneyStatus(subscription.getId(), subscription.getStatus(),
+                subscription.getProvider(), subscription.getProviderReference());
+    }
+
+    private boolean isMobileMoneyProvider(String provider) {
+        return provider.contains("momo") || provider.contains("mtn")
+                || provider.contains("orange") || provider.contains("campay");
+    }
+
+    private void handleMobileMoneySubscription(SubscriptionPayment entity, String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw new BadRequestException("Phone number is required for Mobile Money subscription payments");
+        }
+        String currency = entity.getCurrency() != null ? entity.getCurrency().toUpperCase() : "XAF";
+        CampayInitiateResponse response = campayService.initiatePayment(
+                phoneNumber, entity.getAmount(), currency,
+                UUID.randomUUID().toString(), "YoEvent plan subscription");
+        entity.setProviderReference(response.getReference());
+        entity.setStatus("PENDING");
+    }
+
+    private void activateTenantPlan(SubscriptionPayment saved) {
+        try {
+            authServicePort.upgradeTenantPlan(saved.getTenantId(), saved.getPlanId());
+            log.info("Successfully updated tenant plan in auth-service for tenant {}", saved.getTenantId());
+        } catch (Exception e) {
+            log.error("Failed to update tenant plan in auth-service for tenant {}", saved.getTenantId(), e);
+        }
+
+        eventPublisher.publishSubscriptionPaymentSuccessful(SubscriptionPaymentSuccessfulEvent.builder()
+                .tenantId(saved.getTenantId().toString())
+                .planId(saved.getPlanId().toString())
+                .amount(saved.getAmount())
+                .currency(saved.getCurrency())
+                .status("ACTIVE")
+                .build());
     }
 
     private String handleStripeSubscription(SubscriptionPayment entity, String paymentMethodId) {

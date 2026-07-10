@@ -1,0 +1,90 @@
+# ============================================================================
+#  YoEvent — .gitlab-ci.yml
+#  Monorepo multi-service : build toutes les images puis déploie sur yowyob.
+#
+#  VARIABLES GitLab requises (Settings > CI/CD > Variables) :
+#    SSH_KEY    — clé privée SSH (type Variable, contenu PEM)
+#    HOST_ADDR  — 173.212.216.20
+#    HOST_USER  — gi
+#
+#  AVANT LE PREMIER DÉPLOIEMENT (à faire manuellement sur le serveur) :
+#    1. Créer /home/gi/yoevent et y déposer le fichier .env avec les secrets.
+#    2. Créer les bases de données sur le Postgres partagé :
+#         auth_db, event_db, ticketing_db, payment_db, notification_db
+#    3. S'assurer que le runner « kernel-core » a accès à ce dépôt.
+# ============================================================================
+
+variables:
+  DOCKER_BUILDKIT: "1"             # Active BuildKit (--mount=type=cache dans les Dockerfiles)
+  IMAGE_BASE: "yoevent"            # Préfixe commun des images locales
+  DEPLOY_DIR: "/home/gi/yoevent"   # Dossier du projet sur le serveur
+  TAG: "${CI_COMMIT_REF_SLUG}_${CI_COMMIT_SHORT_SHA}"
+
+stages:
+  - build
+  - deploy
+
+# ── 1. BUILD — construit les 7 images (contexte = racine du monorepo) ─────────
+build:
+  stage: build
+  tags:
+    - kernel-core
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - docker build -t ${IMAGE_BASE}/api-gateway:${TAG}          -f api-gateway/Dockerfile          .
+    - docker build -t ${IMAGE_BASE}/auth-service:${TAG}         -f auth-service/Dockerfile         .
+    - docker build -t ${IMAGE_BASE}/event-service:${TAG}        -f event-service/Dockerfile        .
+    - docker build -t ${IMAGE_BASE}/ticketing-service:${TAG}    -f ticketing-service/Dockerfile    .
+    - docker build -t ${IMAGE_BASE}/payment-service:${TAG}      -f payment-service/Dockerfile      .
+    - docker build -t ${IMAGE_BASE}/notification-service:${TAG} -f notification-service/Dockerfile .
+    - docker build -t ${IMAGE_BASE}/search-service:${TAG}       -f search-service/Dockerfile       .
+
+# ── 2. DEPLOY — transfère et démarre les conteneurs sur le serveur ────────────
+deploy:
+  stage: deploy
+  tags:
+    - kernel-core
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  needs:
+    - build
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$HOST_ADDR" >> ~/.ssh/known_hosts
+  script:
+    # Transférer le docker-compose.prod.yml sur le serveur
+    - scp docker-compose.prod.yml ${HOST_USER}@${HOST_ADDR}:${DEPLOY_DIR}/docker-compose.prod.yml
+
+    # Exporter les 7 images (compressé) et les charger directement sur le serveur
+    - |
+      docker save \
+        ${IMAGE_BASE}/api-gateway:${TAG} \
+        ${IMAGE_BASE}/auth-service:${TAG} \
+        ${IMAGE_BASE}/event-service:${TAG} \
+        ${IMAGE_BASE}/ticketing-service:${TAG} \
+        ${IMAGE_BASE}/payment-service:${TAG} \
+        ${IMAGE_BASE}/notification-service:${TAG} \
+        ${IMAGE_BASE}/search-service:${TAG} \
+      | gzip | ssh ${HOST_USER}@${HOST_ADDR} 'gunzip | docker load'
+
+    # Démarrer / redémarrer les services sur le serveur
+    - |
+      ssh ${HOST_USER}@${HOST_ADDR} "
+        set -e
+        cd ${DEPLOY_DIR}
+        IMAGE_BASE=${IMAGE_BASE} TAG=${TAG} \
+          docker compose -f docker-compose.prod.yml up -d --remove-orphans
+        docker image prune -f
+      "
+  after_script:
+    # Nettoyer les images construites sur le runner pour libérer de l'espace
+    - docker rmi ${IMAGE_BASE}/api-gateway:${TAG}          || true
+    - docker rmi ${IMAGE_BASE}/auth-service:${TAG}         || true
+    - docker rmi ${IMAGE_BASE}/event-service:${TAG}        || true
+    - docker rmi ${IMAGE_BASE}/ticketing-service:${TAG}    || true
+    - docker rmi ${IMAGE_BASE}/payment-service:${TAG}      || true
+    - docker rmi ${IMAGE_BASE}/notification-service:${TAG} || true
+    - docker rmi ${IMAGE_BASE}/search-service:${TAG}       || true

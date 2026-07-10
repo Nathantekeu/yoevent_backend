@@ -22,4 +22,5 @@ public class SessionSpeakerRequest {
     private String company;
     private String title;
     private String photoUrl;
+    private UUID locationId;
 }

@@ -343,17 +343,16 @@ public class EventService implements EventUseCase {
     }
 
     private void enforceTierLimits(EventRequest request, String planTier) {
-        String tier = planTier != null ? planTier.toUpperCase() : "FREE";
+        if (request.getTenantId() == null) return;
 
-        if (request.getTenantId() != null) {
-            AuthServicePort.TenantLimits limits = authServicePort.getTenantLimits(request.getTenantId());
-            if (limits.maxEvents() != null) {
-                long current = repository.countByTenantId(request.getTenantId());
-                if (current >= limits.maxEvents()) {
-                    throw new IllegalStateException(
-                            limits.planName() + " plan is limited to " + limits.maxEvents()
-                                    + " events. Upgrade to create more.");
-                }
+        AuthServicePort.TenantLimits limits = authServicePort.getTenantLimits(request.getTenantId());
+        Integer maxEvents = limits.maxEvents();
+        if (maxEvents != null && maxEvents >= 0) {
+            long current = repository.countByTenantId(request.getTenantId());
+            if (current >= maxEvents) {
+                throw new IllegalStateException(
+                        limits.planName() + " plan is limited to " + maxEvents
+                                + " events. Upgrade to create more.");
             }
         }
     }

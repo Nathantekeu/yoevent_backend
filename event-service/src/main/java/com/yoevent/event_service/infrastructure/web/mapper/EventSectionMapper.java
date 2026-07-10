@@ -17,6 +17,8 @@ public class EventSectionMapper {
         dto.setImageUrl(entity.getImageUrl());
         dto.setContent(entity.getContent());
         dto.setDisplayOrder(entity.getDisplayOrder());
+        dto.setSectionType(entity.getSectionType() != null ? entity.getSectionType() : "CUSTOM");
+        dto.setStatus(entity.getStatus() != null ? entity.getStatus() : "ACTIVE");
         return dto;
     }
 
@@ -36,6 +38,8 @@ public class EventSectionMapper {
         entity.setImageUrl(request.getImageUrl());
         entity.setContent(request.getContent());
         entity.setDisplayOrder(request.getDisplayOrder());
+        entity.setSectionType(request.getSectionType() != null ? request.getSectionType() : "CUSTOM");
+        entity.setStatus(request.getStatus() != null ? request.getStatus() : "ACTIVE");
         return entity;
     }
 }

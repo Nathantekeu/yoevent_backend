@@ -11,7 +11,11 @@ public interface SubscriptionPaymentUseCase {
 
     SubscriptionPayment findById(UUID id);
 
-    SubscriptionResult subscribe(SubscriptionPayment subscriptionPayment, String paymentMethodId);
+    SubscriptionResult subscribe(SubscriptionPayment subscriptionPayment, String paymentMethodId, String phoneNumber);
+
+    MobileMoneyStatus checkMobileMoneyStatus(UUID id);
 
     record SubscriptionResult(SubscriptionPayment subscriptionPayment, String clientSecret) {}
+
+    record MobileMoneyStatus(UUID subscriptionId, String status, String provider, String reference) {}
 }

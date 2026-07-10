@@ -57,4 +57,7 @@ public class SessionSpeaker {
 
     @Column(name = "photo_url")
     private String photoUrl;
+
+    @Column(name = "location_id")
+    private UUID locationId;
 }

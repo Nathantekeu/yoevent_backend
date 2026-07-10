@@ -26,4 +26,8 @@ public class EventSection {
     private String content;
 
     private Integer displayOrder;
+
+    private String sectionType;
+
+    private String status;
 }

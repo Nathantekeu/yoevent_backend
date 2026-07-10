@@ -64,6 +64,14 @@ public class SystemAdminBootstrapService implements CommandLineRunner {
                     .createdAt(LocalDateTime.now()).build());
             log.info("Created PREMIUM subscription plan.");
         }
+        if (subscriptionPlanRepository.findByName("MEGA").isEmpty()) {
+            subscriptionPlanRepository.save(SubscriptionPlan.builder()
+                    .name("MEGA").price(new BigDecimal("299.99")).billingCycle("MONTHLY")
+                    .maxEvents(-1).maxUsers(-1).maxAttendeesPerEvent(-1)
+                    .featuresEnabled("BASIC_EVENT,TICKET_SALES,ANALYTICS,CUSTOM_DOMAIN,EMAIL_CAMPAIGNS,NETWORKING,WHITE_LABEL,DEDICATED_SUPPORT,SLA,API_PRIORITY")
+                    .createdAt(LocalDateTime.now()).build());
+            log.info("Created MEGA subscription plan.");
+        }
     }
 
     private void bootstrapAdminUser() {

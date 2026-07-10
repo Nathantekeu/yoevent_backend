@@ -35,4 +35,5 @@ public class SessionSpeaker {
     private String title;
 
     private String photoUrl;
+    private UUID locationId;
 }

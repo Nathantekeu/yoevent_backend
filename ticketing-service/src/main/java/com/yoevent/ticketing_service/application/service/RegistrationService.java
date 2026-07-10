@@ -88,11 +88,14 @@ public class RegistrationService implements RegistrationUseCase {
             UUID tenantId = registration.getTenantId();
             if (tenantId != null) {
                 AuthServicePort.TenantLimits limits = authServicePort.getTenantLimits(tenantId);
-                long current = repository.countByEventId(eventId);
-                if (limits.maxAttendeesPerEvent() != null && current >= limits.maxAttendeesPerEvent()) {
-                    throw new BadRequestException(
-                            limits.planName() + " plan is limited to " + limits.maxAttendeesPerEvent()
-                                    + " attendees per event. Upgrade to continue.");
+                Integer maxAttendees = limits.maxAttendeesPerEvent();
+                if (maxAttendees != null && maxAttendees >= 0) {
+                    long current = repository.countByEventId(eventId);
+                    if (current >= maxAttendees) {
+                        throw new BadRequestException(
+                                limits.planName() + " plan is limited to " + maxAttendees
+                                        + " attendees per event. Upgrade to continue.");
+                    }
                 }
             }
         }

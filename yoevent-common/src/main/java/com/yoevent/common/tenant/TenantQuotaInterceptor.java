@@ -33,7 +33,8 @@ public class TenantQuotaInterceptor implements TenantQuotaEnforcer {
     private static final Map<String, Long> TIER_LIMITS = Map.of(
             "FREE", 1000L,
             "BASIC", 100000L,
-            "PREMIUM", 500000L
+            "PREMIUM", 500000L,
+            "MEGA", 5000000L
     );
 
     @Override

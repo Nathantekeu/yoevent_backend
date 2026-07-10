@@ -32,6 +32,8 @@ public class SubscriptionPayment {
 
     private String status;
 
+    private String providerReference;
+
     private LocalDateTime currentPeriodStart;
 
     private LocalDateTime currentPeriodEnd;

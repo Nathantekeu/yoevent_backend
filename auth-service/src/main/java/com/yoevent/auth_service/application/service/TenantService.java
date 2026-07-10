@@ -24,6 +24,7 @@ public class TenantService implements TenantUseCase {
     private final TenantSettingsRepositoryPort settingsRepository;
     private final com.yoevent.auth_service.domain.port.out.SubscriptionPlanRepositoryPort subscriptionPlanRepository;
     private final PlanLimitService planLimitService;
+    private final ApiKeyService apiKeyService;
 
     @Override
     public List<Tenant> findAll() {
@@ -115,6 +116,7 @@ public class TenantService implements TenantUseCase {
         }
         Tenant saved = repository.save(tenant);
         planLimitService.publishPlanChanged(saved.getTenantId());
+        apiKeyService.syncPlanTierForTenant(saved.getTenantId(), saved.getSubscriptionPlanName());
         return saved;
     }
 
@@ -134,6 +136,7 @@ public class TenantService implements TenantUseCase {
         tenant.setSubscriptionPlanName(freePlan.getName());
         Tenant saved = repository.save(tenant);
         planLimitService.publishPlanChanged(saved.getTenantId());
+        apiKeyService.syncPlanTierForTenant(saved.getTenantId(), "FREE");
         return saved;
     }
 

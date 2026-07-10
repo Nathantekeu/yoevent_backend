@@ -17,5 +17,6 @@ Thumbs.db
 # Docker volumes
 postgres-data/
 
-#AI directory
-.claude
+# Tool/CI directories — not for remote
+.claude/
+.github/

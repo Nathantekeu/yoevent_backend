@@ -2,6 +2,7 @@ package com.yoevent.payment_service.infrastructure.web.controller;
 
 import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.payment_service.domain.port.in.SubscriptionPaymentUseCase;
+import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionMobileMoneyStatusResponse;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.SubscriptionPaymentResponse;
 import com.yoevent.payment_service.infrastructure.web.mapper.SubscriptionPaymentMapper;
@@ -39,9 +40,21 @@ public class SubscriptionPaymentController {
     @PostMapping
     public ResponseEntity<SubscriptionPaymentResponse> subscribe(@RequestBody SubscriptionPaymentRequest request) {
         SubscriptionPaymentUseCase.SubscriptionResult result = subscriptionPaymentUseCase.subscribe(
-                SubscriptionPaymentMapper.toDomain(request), request.getPaymentMethodId());
+                SubscriptionPaymentMapper.toDomain(request), request.getPaymentMethodId(), request.getPhoneNumber());
         SubscriptionPaymentResponse response = SubscriptionPaymentMapper.toResponse(result.subscriptionPayment());
         response.setClientSecret(result.clientSecret());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}/mobile-money-status")
+    public ResponseEntity<SubscriptionMobileMoneyStatusResponse> getMobileMoneyStatus(@PathVariable UUID id) {
+        TenantGuard.requireTenantAccess(subscriptionPaymentUseCase.findById(id).getTenantId());
+        SubscriptionPaymentUseCase.MobileMoneyStatus status = subscriptionPaymentUseCase.checkMobileMoneyStatus(id);
+        SubscriptionMobileMoneyStatusResponse response = new SubscriptionMobileMoneyStatusResponse();
+        response.setSubscriptionId(status.subscriptionId());
+        response.setStatus(status.status());
+        response.setProvider(status.provider());
+        response.setReference(status.reference());
+        return ResponseEntity.ok(response);
     }
 }

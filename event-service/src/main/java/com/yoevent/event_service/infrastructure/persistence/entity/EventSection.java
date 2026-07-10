@@ -40,4 +40,10 @@ public class EventSection {
 
     @Column(name = "display_order")
     private Integer displayOrder;
+
+    @Column(name = "section_type", nullable = false)
+    private String sectionType;
+
+    @Column(name = "status", nullable = false)
+    private String status;
 }

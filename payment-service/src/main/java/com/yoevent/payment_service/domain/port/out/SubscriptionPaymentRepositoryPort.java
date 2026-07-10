@@ -24,4 +24,6 @@ public interface SubscriptionPaymentRepositoryPort {
     Optional<SubscriptionPayment> findByStripeSubscriptionId(String stripeSubscriptionId);
 
     List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, LocalDateTime now);
+
+    List<SubscriptionPayment> findByStatus(String status);
 }

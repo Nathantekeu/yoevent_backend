@@ -18,4 +18,6 @@ public class EventSectionRequest {
     private String imageUrl;
     private String content;
     private Integer displayOrder;
+    private String sectionType;
+    private String status;
 }

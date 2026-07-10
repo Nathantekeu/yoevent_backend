@@ -25,6 +25,10 @@ databaseChangeLog:
       file: db/changelog/db.changelog-012-extend-session-speaker.sql
   - include:
       file: db/changelog/db.changelog-013-extend-sponsor-exhibitor-announcement.sql
+  - include:
+      file: db/changelog/db.changelog-014-event-section-type.sql
+  - include:
+      file: db/changelog/db.changelog-015-add-location-to-session-speaker.sql
 
 
 

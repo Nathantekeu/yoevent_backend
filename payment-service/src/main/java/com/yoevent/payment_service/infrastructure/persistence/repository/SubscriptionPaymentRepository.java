@@ -14,4 +14,5 @@ public interface SubscriptionPaymentRepository extends JpaRepository<Subscriptio
     List<SubscriptionPayment> findByTenantId(UUID tenantId);
     Optional<SubscriptionPayment> findByStripeSubscriptionId(String stripeSubscriptionId);
     List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, java.time.LocalDateTime now);
+    List<SubscriptionPayment> findByStatus(String status);
 }

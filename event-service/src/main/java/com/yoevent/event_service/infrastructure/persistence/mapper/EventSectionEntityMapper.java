@@ -17,6 +17,8 @@ public final class EventSectionEntityMapper {
                 .imageUrl(e.getImageUrl())
                 .content(e.getContent())
                 .displayOrder(e.getDisplayOrder())
+                .sectionType(e.getSectionType() != null ? e.getSectionType() : "CUSTOM")
+                .status(e.getStatus() != null ? e.getStatus() : "ACTIVE")
                 .build();
     }
 
@@ -30,6 +32,8 @@ public final class EventSectionEntityMapper {
                 .imageUrl(d.getImageUrl())
                 .content(d.getContent())
                 .displayOrder(d.getDisplayOrder())
+                .sectionType(d.getSectionType() != null ? d.getSectionType() : "CUSTOM")
+                .status(d.getStatus() != null ? d.getStatus() : "ACTIVE")
                 .build();
     }
 }

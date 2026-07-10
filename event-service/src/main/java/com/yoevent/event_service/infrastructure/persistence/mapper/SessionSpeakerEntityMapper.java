@@ -22,6 +22,7 @@ public final class SessionSpeakerEntityMapper {
                 .company(e.getCompany())
                 .title(e.getTitle())
                 .photoUrl(e.getPhotoUrl())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -40,6 +41,7 @@ public final class SessionSpeakerEntityMapper {
                 .company(d.getCompany())
                 .title(d.getTitle())
                 .photoUrl(d.getPhotoUrl())
+                .locationId(d.getLocationId())
                 .build();
     }
 }

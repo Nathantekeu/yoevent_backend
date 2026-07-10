@@ -13,4 +13,5 @@ public class SubscriptionPaymentRequest {
     private String currency;
     private String provider;
     private String paymentMethodId; // Token or payment method ID for Stripe
+    private String phoneNumber; // MTN/Orange Mobile Money number
 }

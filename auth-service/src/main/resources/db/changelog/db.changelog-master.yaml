@@ -25,3 +25,5 @@ databaseChangeLog:
       file: db/changelog/db.changelog-012-extend-tenant-customization.sql
   - include:
       file: db/changelog/db.changelog-013-tenant-stats-faqs.sql
+  - include:
+      file: db/changelog/db.changelog-014-api-keys.sql

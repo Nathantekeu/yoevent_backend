@@ -6,6 +6,9 @@ spring:
     import: "optional:dotenv:../.env"
   application:
     name: api-gateway
+  servlet:
+    multipart:
+      enabled: false
   cloud:
     gateway:
       server:

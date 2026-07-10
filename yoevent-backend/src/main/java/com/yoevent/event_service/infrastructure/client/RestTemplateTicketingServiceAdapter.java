@@ -9,7 +9,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.UUID;
 
-@Component
+@Component("eventTicketingServiceAdapter")
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateTicketingServiceAdapter implements TicketingServicePort {

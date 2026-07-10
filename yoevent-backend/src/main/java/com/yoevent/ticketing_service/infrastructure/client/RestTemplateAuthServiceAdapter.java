@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
-@Component
+@Component("ticketingAuthServiceAdapter")
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateAuthServiceAdapter implements AuthServicePort {

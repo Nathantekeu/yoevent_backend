@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * to standard servlet security for the monolith.
  * GET /api/v1/search/** is public; all other search endpoints require authentication.
  */
-@Configuration
+@Configuration("searchSecurityConfig")
 @EnableWebSecurity
 public class SecurityConfig {
 

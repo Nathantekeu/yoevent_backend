@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * In the monolith, Kafka is replaced by Spring ApplicationEvents.
  */
-@Component
+@Component("paymentKafkaPublisher")
 @RequiredArgsConstructor
 @Slf4j
 public class KafkaEventPublisherAdapter implements EventPublisherPort {

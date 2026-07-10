@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * Events are published in-process and consumed by @EventListener methods
  * in the notification-service and event-service packages.
  */
-@Component
+@Component("ticketingKafkaPublisher")
 @RequiredArgsConstructor
 @Slf4j
 public class KafkaEventPublisherAdapter implements EventPublisherPort {

@@ -10,7 +10,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 
-@Component
+@Component("paymentTicketingServiceAdapter")
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateTicketingServiceAdapter implements TicketingServicePort {

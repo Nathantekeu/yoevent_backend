@@ -16,7 +16,7 @@ import java.util.Map;
  * Accepts plain Java {@link InputStream} — callers in the infrastructure
  * layer are responsible for converting Spring's MultipartFile to an InputStream.
  */
-@Service
+@Service("authCloudinaryService")
 @RequiredArgsConstructor
 @Slf4j
 public class CloudinaryService {

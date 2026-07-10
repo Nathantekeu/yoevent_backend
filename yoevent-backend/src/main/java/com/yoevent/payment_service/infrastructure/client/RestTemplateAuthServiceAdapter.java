@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-@Component
+@Component("paymentAuthServiceAdapter")
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateAuthServiceAdapter implements AuthServicePort {

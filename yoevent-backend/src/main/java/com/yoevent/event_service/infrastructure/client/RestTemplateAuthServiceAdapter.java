@@ -11,7 +11,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.Map;
 import java.util.UUID;
 
-@Component
+@Component("eventAuthServiceAdapter")
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateAuthServiceAdapter implements AuthServicePort {

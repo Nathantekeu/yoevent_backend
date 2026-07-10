@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
-@Component
+@Component("ticketingTenantDeletedListener")
 @RequiredArgsConstructor
 @Slf4j
 public class TenantDeletedListener {

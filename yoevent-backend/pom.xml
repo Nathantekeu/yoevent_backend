@@ -17,16 +17,6 @@
 	</properties>
 
 	<dependencies>
-		<!-- Internal shared libraries -->
-		<dependency>
-			<groupId>com.yoevent</groupId>
-			<artifactId>yoevent-common</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.yoevent</groupId>
-			<artifactId>yoevent-events</artifactId>
-		</dependency>
-
 		<!-- Core Spring Boot starters -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

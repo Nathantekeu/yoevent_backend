@@ -12,7 +12,7 @@ spring:
     web-application-type: servlet
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/yoevent_db
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/yoevent_db
     username: postgres
     password: ${DB_PASSWORD:00000000}
     driver-class-name: org.postgresql.Driver

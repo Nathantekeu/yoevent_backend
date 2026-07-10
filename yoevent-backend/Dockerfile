@@ -1,15 +1,15 @@
+# syntax=docker/dockerfile:1
 # ── Build stage ───────────────────────────────────────────────────────────────
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Download dependencies first — this layer is cached as long as pom.xml doesn't change
 COPY pom.xml .
-RUN mvn dependency:go-offline -B -q
-
-# Now copy source and build — only this layer reruns on code changes
 COPY lombok.config .
 COPY src ./src
-RUN mvn package -DskipTests -o -q
+
+# --mount=type=cache keeps ~/.m2 across builds — only new deps are downloaded
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn package -DskipTests -q
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre

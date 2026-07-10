@@ -1,0 +1,162 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: yoevent-backend
+  config:
+    import: "optional:dotenv:../.env"
+
+  # Force servlet (MVC) mode — both web and webflux are on classpath for search service
+  main:
+    web-application-type: servlet
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/yoevent_db
+    username: postgres
+    password: ${DB_PASSWORD:00000000}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      repositories:
+        enabled: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # Mail (notification-service)
+  mail:
+    host: ${MAIL_HOST:smtp.mailtrap.io}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+            required: ${MAIL_SMTP_STARTTLS_REQUIRED:true}
+
+  # Kafka bootstrap — only used if profile "kafka" is active
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: yoevent-backend-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  # Elasticsearch (search-service)
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+    connection-timeout: 10s
+    socket-timeout: 30s
+
+# JWT — accepts public-key (RSA) or JWKS URI
+jwt:
+  public-key: ${JWT_PUBLIC_KEY:}
+  private-key: ${JWT_PRIVATE_KEY:}
+
+# Kernel (external auth provider)
+services:
+  kernel:
+    url: ${KERNEL_BASE_URL:http://kernel-core-kernel-layer-1:8080}
+    client-id: ${KERNEL_CLIENT_ID:prod-platform-backend}
+    api-key: ${KERNEL_API_KEY:VbWi225xzYPoD8rQ2FRniTAqkylh34XYeWxa9HCU}
+    username: ${KERNEL_USERNAME:platform-admin}
+    password: ${KERNEL_PASSWORD:}
+  # All inter-service calls now loopback to the same process
+  event:
+    url: http://localhost:8080
+  auth:
+    url: http://localhost:8080
+  payment:
+    url: http://localhost:8080
+  ticketing:
+    url: http://localhost:8080
+
+# Cloudinary (event-service / auth-service)
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+# Stripe (payment-service / auth-service)
+stripe:
+  api:
+    key: ${STRIPE_API_KEY:}
+  webhook:
+    secret: ${STRIPE_WEBHOOK_SECRET:}
+
+# CamPay mobile money (payment-service)
+campay:
+  app-username: ${CAMPAY_APP_USERNAME:}
+  app-password: ${CAMPAY_APP_PASSWORD:}
+  base-url: ${CAMPAY_BASE_URL:https://demo.campay.net/api}
+
+# Frontend URL (auth-service, notification-service)
+frontend:
+  url: ${FRONTEND_URL:http://localhost:3000}
+
+# Mail from address (notification-service)
+mail:
+  from: ${MAIL_FROM:noreply@yoevent.com}
+
+# Resilience4j circuit breakers
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      payment-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      ticketing-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+
+# Swagger/OpenAPI — disabled by default
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+
+# Actuator
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

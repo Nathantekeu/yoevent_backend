@@ -30,6 +30,7 @@ public class SecurityConfig {
                         "/api/v1/subscriptionplans", "/api/v1/subscriptionplans/**",
                         "/api/v1/search", "/api/v1/search/**",
                         "/api/v1/tenants/by-slug/**",
+                        "/api/v1/tenants/*",
                         "/api/v1/tenantsettingss/domain/**",
                         "/api/v1/events", "/api/v1/events/**",
                         "/api/v1/categories", "/api/v1/categories/**",

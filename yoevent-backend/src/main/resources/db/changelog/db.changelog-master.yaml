@@ -1,0 +1,99 @@
+databaseChangeLog:
+
+  # ── auth-service ───────────────────────────────────────────────────────────
+  - include:
+      file: db/changelog/auth/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/auth/db.changelog-002-tenant-type.sql
+  - include:
+      file: db/changelog/auth/db.changelog-003-tenant-scoped-email.sql
+  - include:
+      file: db/changelog/auth/db.changelog-004-branding-fields.sql
+  - include:
+      file: db/changelog/auth/db.changelog-005-premium-settings.sql
+  - include:
+      file: db/changelog/auth/db.changelog-006-commission-settings.sql
+  - include:
+      file: db/changelog/auth/db.changelog-007-stripe-connect.sql
+  - include:
+      file: db/changelog/auth/db.changelog-008-payouts.sql
+  - include:
+      file: db/changelog/auth/db.changelog-009-remediation.sql
+  - include:
+      file: db/changelog/auth/db.changelog-010-seed-subscription-plans.sql
+  - include:
+      file: db/changelog/auth/db.changelog-011-unique-name-constraints.sql
+  - include:
+      file: db/changelog/auth/db.changelog-012-extend-tenant-customization.sql
+  - include:
+      file: db/changelog/auth/db.changelog-013-tenant-stats-faqs.sql
+  - include:
+      file: db/changelog/auth/db.changelog-014-api-keys.sql
+
+  # ── event-service ──────────────────────────────────────────────────────────
+  - include:
+      file: db/changelog/event/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/event/db.changelog-002-saved-events.sql
+  - include:
+      file: db/changelog/event/db.changelog-003-postgis.sql
+  - include:
+      file: db/changelog/event/db.changelog-004-additions.sql
+  - include:
+      file: db/changelog/event/db.changelog-005-remediation.sql
+  - include:
+      file: db/changelog/event/db.changelog-006-outbox.sql
+  - include:
+      file: db/changelog/event/db.changelog-007-missing-tables.sql
+  - include:
+      file: db/changelog/event/db.changelog-008-resource-location.sql
+  - include:
+      file: db/changelog/event/db.changelog-009-volunteer-opening.sql
+  - include:
+      file: db/changelog/event/db.changelog-010-indexes-hardening.sql
+  - include:
+      file: db/changelog/event/db.changelog-011-saved-event-tenant.sql
+  - include:
+      file: db/changelog/event/db.changelog-012-extend-session-speaker.sql
+  - include:
+      file: db/changelog/event/db.changelog-013-extend-sponsor-exhibitor-announcement.sql
+  - include:
+      file: db/changelog/event/db.changelog-014-event-section-type.sql
+  - include:
+      file: db/changelog/event/db.changelog-015-add-location-to-session-speaker.sql
+
+  # ── ticketing-service ──────────────────────────────────────────────────────
+  - include:
+      file: db/changelog/ticketing/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/ticketing/db.changelog-002-platform-fee.sql
+  - include:
+      file: db/changelog/ticketing/db.changelog-003-platform-withdrawal.sql
+  - include:
+      file: db/changelog/ticketing/db.changelog-004-remediation.sql
+  - include:
+      file: db/changelog/ticketing/db.changelog-005-waitlist.sql
+  - include:
+      file: db/changelog/ticketing/db.changelog-006-coupon-location.sql
+
+  # ── payment-service ────────────────────────────────────────────────────────
+  - include:
+      file: db/changelog/payment/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/payment/db.changelog-002-withdrawals.sql
+  - include:
+      file: db/changelog/payment/db.changelog-003-remediation.sql
+  - include:
+      file: db/changelog/payment/db.changelog-004-platform-withdrawal.sql
+  - include:
+      file: db/changelog/payment/db.changelog-005-shedlock.sql
+  - include:
+      file: db/changelog/payment/db.changelog-006-subscription-momo.sql
+
+  # ── notification-service ───────────────────────────────────────────────────
+  - include:
+      file: db/changelog/notification/db.changelog-001-init.sql
+  - include:
+      file: db/changelog/notification/db.changelog-002-fix-metadata.sql
+  - include:
+      file: db/changelog/notification/db.changelog-003-remediation.sql

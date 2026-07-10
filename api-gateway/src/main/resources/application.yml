@@ -51,7 +51,7 @@ spring:
                 - Path=/api/v1/search/**
 
 jwt:
-  public-key: ${JWT_PUBLIC_KEY}
+  public-key: ${JWT_PUBLIC_KEY:}
 
 springdoc:
   api-docs:

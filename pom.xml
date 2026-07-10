@@ -19,13 +19,6 @@
 	<modules>
 		<module>yoevent-common</module>
 		<module>yoevent-events</module>
-		<module>api-gateway</module>
-		<module>auth-service</module>
-		<module>event-service</module>
-		<module>ticketing-service</module>
-		<module>payment-service</module>
-		<module>notification-service</module>
-		<module>search-service</module>
 		<module>yoevent-backend</module>
 	</modules>
 

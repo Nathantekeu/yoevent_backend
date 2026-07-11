@@ -37,7 +37,13 @@ public class HeaderPropagationInterceptor implements ClientHttpRequestIntercepto
             request.getHeaders().set("X-Plan-Tier", planTier);
         }
 
-        // 3. Propagate JWT Token (Authorization Header)
+        // 3. Propagate JWT Token (Authorization Header) — but never clobber an
+        // Authorization header a caller has deliberately set for a third-party API
+        // (e.g. CampayService's "Token <access-token>" scheme).
+        if (request.getHeaders().containsKey("Authorization")) {
+            return execution.execute(request, body);
+        }
+
         String jwtToken = null;
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof JwtAuthenticationToken jwtAuth) {

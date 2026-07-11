@@ -1,7 +1,6 @@
 package com.yoevent.payment_service.application.service;
 
 import com.yoevent.payment_service.infrastructure.web.dto.CampayInitiateResponse;
-import com.yoevent.payment_service.infrastructure.web.dto.CampayTokenResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,35 +18,31 @@ public class CampayService {
 
     private final RestTemplate restTemplate;
 
-    @Value("${campay.app-username:}")
-    private String appUsername;
-
-    @Value("${campay.app-password:}")
-    private String appPassword;
+    @Value("${campay.access-token:}")
+    private String accessToken;
 
     @Value("${campay.base-url:https://demo.campay.net/api}")
     private String baseUrl;
 
-    private String getToken() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        Map<String, String> body = Map.of("username", appUsername, "password", appPassword);
-        HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
-        CampayTokenResponse response = restTemplate.postForObject(
-                baseUrl + "/token/", request, CampayTokenResponse.class);
-        if (response == null || response.getToken() == null) {
-            throw new RuntimeException("Failed to obtain Campay auth token");
+    /**
+     * Campay's collect/status/withdraw endpoints authenticate via the app's Permanent
+     * Access Token sent as "Authorization: Token <token>" — NOT a Bearer token obtained
+     * from /token/ (that short-lived token is rejected by these endpoints with a generic
+     * "Authentication credentials were not provided" 401, confirmed against Campay directly).
+     */
+    private void setAuth(HttpHeaders headers) {
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new RuntimeException("Campay access token is not configured");
         }
-        return response.getToken();
+        headers.set("Authorization", "Token " + accessToken);
     }
 
     public CampayInitiateResponse initiatePayment(String phone, BigDecimal amount,
                                                    String currency, String externalRef,
                                                    String description) {
-        String token = getToken();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(token);
+        setAuth(headers);
 
         Map<String, Object> body = Map.of(
                 "amount", amount.toBigInteger().toString(),
@@ -69,9 +64,8 @@ public class CampayService {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> getTransactionStatus(String reference) {
-        String token = getToken();
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(token);
+        setAuth(headers);
         HttpEntity<Void> request = new HttpEntity<>(headers);
 
         ResponseEntity<Map> response = restTemplate.exchange(
@@ -82,10 +76,9 @@ public class CampayService {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> withdraw(String phone, BigDecimal amount, String currency, String externalRef, String description) {
-        String token = getToken();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(token);
+        setAuth(headers);
 
         Map<String, Object> body = Map.of(
                 "amount", amount.toBigInteger().toString(),

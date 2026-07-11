@@ -4,6 +4,7 @@ import com.yoevent.auth_service.domain.model.UserRole;
 import com.yoevent.auth_service.domain.port.out.UserRoleRepositoryPort;
 import com.yoevent.auth_service.infrastructure.persistence.entity.Role;
 import com.yoevent.auth_service.infrastructure.persistence.entity.User;
+import com.yoevent.auth_service.infrastructure.persistence.repository.RoleRepository;
 import com.yoevent.auth_service.infrastructure.persistence.repository.UserRoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class JpaUserRoleRepositoryAdapter implements UserRoleRepositoryPort {
 
     private final UserRoleRepository repository;
+    private final RoleRepository roleRepository;
 
     @Override
     public Optional<UserRole> findById(UUID id) {
@@ -73,11 +75,10 @@ public class JpaUserRoleRepositoryAdapter implements UserRoleRepositoryPort {
             user = new User();
             user.setUserId(d.getUserId());
         }
-        Role role = null;
-        if (d.getRoleId() != null) {
-            role = new Role();
-            role.setRoleId(d.getRoleId());
-        }
+        // Use a Hibernate-managed reference (not a bare POJO stub) so that a subsequent
+        // read within the same transaction/persistence-context resolves the real role
+        // name from the DB instead of reusing this incomplete instance by identity.
+        Role role = d.getRoleId() != null ? roleRepository.getReferenceById(d.getRoleId()) : null;
         return com.yoevent.auth_service.infrastructure.persistence.entity.UserRole.builder()
                 .id(d.getId())
                 .user(user)

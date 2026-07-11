@@ -110,6 +110,7 @@ stripe:
 campay:
   app-username: ${CAMPAY_APP_USERNAME:}
   app-password: ${CAMPAY_APP_PASSWORD:}
+  access-token: ${CAMPAY_ACCESS_TOKEN:}
   base-url: ${CAMPAY_BASE_URL:https://demo.campay.net/api}
 
 # Frontend URL (auth-service, notification-service)

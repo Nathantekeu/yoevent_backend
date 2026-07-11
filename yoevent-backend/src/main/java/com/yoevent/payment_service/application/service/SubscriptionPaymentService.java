@@ -156,12 +156,15 @@ public class SubscriptionPaymentService implements SubscriptionPaymentUseCase {
 
             if (paymentMethodId != null && !paymentMethodId.isEmpty()) {
                 com.stripe.model.PaymentMethod pm = com.stripe.model.PaymentMethod.retrieve(paymentMethodId);
-                pm.attach(com.stripe.param.PaymentMethodAttachParams.builder().setCustomer(customer.getId()).build());
+                pm = pm.attach(com.stripe.param.PaymentMethodAttachParams.builder().setCustomer(customer.getId()).build());
 
+                // Use the resolved PaymentMethod's real ID, not the raw input: Stripe test
+                // shorthand tokens (e.g. "pm_card_visa") resolve to a different concrete ID
+                // on attach, and setting default_payment_method to the original alias fails.
                 customer.update(com.stripe.param.CustomerUpdateParams.builder()
                         .setInvoiceSettings(
                                 com.stripe.param.CustomerUpdateParams.InvoiceSettings.builder()
-                                        .setDefaultPaymentMethod(paymentMethodId)
+                                        .setDefaultPaymentMethod(pm.getId())
                                         .build())
                         .build());
             }

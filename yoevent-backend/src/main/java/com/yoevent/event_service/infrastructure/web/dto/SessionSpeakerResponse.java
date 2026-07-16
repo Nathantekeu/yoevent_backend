@@ -24,4 +24,5 @@ public class SessionSpeakerResponse {
     private String title;
     private String photoUrl;
     private UUID locationId;
+    private UUID tenantId;
 }

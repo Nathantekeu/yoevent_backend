@@ -25,4 +25,7 @@ public class StaffMemberResponse {
     private String status;
     private String notes;
     private UUID locationId;
+    private String shift;
+    private String workingDays;
+    private String workingHours;
 }

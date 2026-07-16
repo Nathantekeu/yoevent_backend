@@ -19,6 +19,8 @@ public class QaQuestionMapper {
         dto.setAnswerText(entity.getAnswerText());
         dto.setUpvotes(entity.getUpvotes());
         dto.setCreatedAt(entity.getCreatedAt());
+        dto.setTenantId(entity.getTenantId());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -36,6 +38,7 @@ public class QaQuestionMapper {
         entity.setIsAnswered(request.getIsAnswered());
         entity.setAnswerText(request.getAnswerText());
         entity.setUpvotes(request.getUpvotes());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

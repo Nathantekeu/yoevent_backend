@@ -4,6 +4,7 @@ import com.yoevent.auth_service.infrastructure.exception.BadRequestException;
 import com.yoevent.auth_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.auth_service.infrastructure.persistence.entity.TenantApiKey;
 import com.yoevent.auth_service.infrastructure.persistence.repository.TenantApiKeyRepository;
+import com.yoevent.auth_service.infrastructure.web.dto.TenantLimitsResponse;
 import com.yoevent.auth_service.domain.port.out.TenantRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,10 @@ public class ApiKeyService {
             throw new BadRequestException("Maximum of " + MAX_KEYS_PER_TENANT + " active API keys allowed.");
         }
 
-        String planTier = planLimitService.getLimitsForTenant(tenantId).getPlanName();
+        TenantLimitsResponse limits = planLimitService.getLimitsForTenant(tenantId);
+        String planTier = limits.getPlanName();
+        String featuresEnabled = limits.getFeaturesEnabled() != null
+                ? String.join(",", limits.getFeaturesEnabled()) : "";
 
         byte[] randomBytes = new byte[32];
         new SecureRandom().nextBytes(randomBytes);
@@ -69,7 +73,7 @@ public class ApiKeyService {
                 .build();
         repository.save(entity);
 
-        writeToRedis(rawKey, tenantId.toString(), planTier, hash);
+        writeToRedis(rawKey, tenantId.toString(), planTier, featuresEnabled, hash);
 
         log.info("Generated API key '{}' for tenant {}", keyName, tenantId);
         return rawKey;
@@ -99,26 +103,32 @@ public class ApiKeyService {
         log.info("Revoked API key {} for tenant {}", keyId, tenantId);
     }
 
-    /** Called when a tenant upgrades plan — syncs planTier in Redis for all their active keys. */
+    /** Called when a tenant upgrades plan — syncs planTier and featuresEnabled in Redis for all their active keys. */
     @Transactional
     public void syncPlanTierForTenant(UUID tenantId, String newPlanTier) {
+        TenantLimitsResponse limits = planLimitService.getLimitsForTenant(tenantId);
+        String featuresEnabled = limits.getFeaturesEnabled() != null
+                ? String.join(",", limits.getFeaturesEnabled()) : "";
+
         List<TenantApiKey> active = repository.findByTenantIdAndRevokedFalse(tenantId);
         for (TenantApiKey key : active) {
             String redisPointer = REDIS_PREFIX + "ptr:" + key.getKeyHash();
             String redisKey = redisTemplate.opsForValue().get(redisPointer);
             if (redisKey != null) {
                 redisTemplate.opsForHash().put(redisKey, "planTier", newPlanTier);
+                redisTemplate.opsForHash().put(redisKey, "featuresEnabled", featuresEnabled);
             }
             key.setPlanTier(newPlanTier);
             repository.save(key);
         }
     }
 
-    private void writeToRedis(String rawKey, String tenantId, String planTier, String hash) {
+    private void writeToRedis(String rawKey, String tenantId, String planTier, String featuresEnabled, String hash) {
         String redisKey = REDIS_PREFIX + rawKey;
         redisTemplate.opsForHash().putAll(redisKey, Map.of(
                 "tenantId", tenantId,
                 "planTier", planTier,
+                "featuresEnabled", featuresEnabled,
                 "keyHash", hash
         ));
         redisTemplate.expire(redisKey, 400, TimeUnit.DAYS);

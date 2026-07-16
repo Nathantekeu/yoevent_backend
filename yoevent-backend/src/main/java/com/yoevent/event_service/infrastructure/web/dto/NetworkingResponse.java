@@ -26,4 +26,6 @@ public class NetworkingResponse {
     private String skills;
     private String availability;
     private String photoUrl;
+    private UUID tenantId;
+    private UUID locationId;
 }

@@ -18,6 +18,7 @@ public class SponsorshipPackageMapper {
         dto.setMaxSponsors(entity.getMaxSponsors());
         dto.setApplicationStart(entity.getApplicationStart());
         dto.setApplicationEnd(entity.getApplicationEnd());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

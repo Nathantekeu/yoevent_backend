@@ -15,8 +15,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class TenantAutoConfiguration {
 
     @Bean
-    public TenantInterceptor tenantInterceptor() {
-        return new TenantInterceptor();
+    public TenantInterceptor tenantInterceptor(org.springframework.jdbc.core.JdbcTemplate jdbcTemplate) {
+        return new TenantInterceptor(jdbcTemplate);
     }
 
     @org.springframework.context.annotation.Configuration(proxyBeanMethods = false)

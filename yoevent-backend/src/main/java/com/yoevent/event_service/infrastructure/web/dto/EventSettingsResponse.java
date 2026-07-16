@@ -20,4 +20,5 @@ public class EventSettingsResponse {
     private Boolean enableNetworking;
     private Boolean enableLiveStream;
     private String customFields;
+    private UUID tenantId;
 }

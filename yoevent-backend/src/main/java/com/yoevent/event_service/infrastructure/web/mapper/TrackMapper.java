@@ -16,6 +16,7 @@ public class TrackMapper {
         dto.setDescription(entity.getDescription());
         dto.setCapacity(entity.getCapacity());
         dto.setLocationId(entity.getLocationId());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

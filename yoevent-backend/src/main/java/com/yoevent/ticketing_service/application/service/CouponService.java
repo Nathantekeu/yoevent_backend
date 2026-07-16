@@ -30,9 +30,11 @@ public class CouponService implements CouponUseCase {
 
     @Override
     public Coupon save(Coupon coupon) {
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId != null && !contextTenantId.isBlank()) {
-            coupon.setTenantId(UUID.fromString(contextTenantId));
+        if (coupon.getTenantId() == null) {
+            String contextTenantId = TenantContext.getTenantId();
+            if (contextTenantId != null && !contextTenantId.isBlank()) {
+                coupon.setTenantId(UUID.fromString(contextTenantId));
+            }
         }
         return repository.save(coupon);
     }

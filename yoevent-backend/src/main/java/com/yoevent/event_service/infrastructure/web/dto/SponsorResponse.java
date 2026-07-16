@@ -17,6 +17,7 @@ public class SponsorResponse {
     private UUID eventId;
     private UUID userId;
     private UUID packageId;
+    private UUID organizationId;
     private String companyName;
     private String logo;
     private BigDecimal sponsorshipAmount;
@@ -28,4 +29,5 @@ public class SponsorResponse {
     private String name;
     private String logoUrl;
     private String website;
+    private UUID tenantId;
 }

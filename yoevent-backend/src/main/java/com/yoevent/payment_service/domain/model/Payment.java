@@ -34,4 +34,10 @@ public class Payment {
 
     private LocalDateTime paidAt;
 
+    private UUID userId;
+
+    private UUID eventId;
+
+    private Long version;
+
 }

@@ -20,4 +20,6 @@ public class PollResponse {
     private String options;
     private Boolean isActive;
     private LocalDateTime createdAt;
+    private UUID tenantId;
+    private UUID locationId;
 }

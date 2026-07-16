@@ -21,4 +21,5 @@ public interface SessionRepositoryPort {
 
     boolean existsById(UUID id);
     List<Session> findByLocationId(UUID locationId);
+    List<Session> findByTrackId(UUID trackId);
 }

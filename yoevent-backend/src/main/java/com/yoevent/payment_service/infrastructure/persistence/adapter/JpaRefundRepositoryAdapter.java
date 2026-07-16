@@ -68,6 +68,7 @@ public class JpaRefundRepositoryAdapter implements RefundRepositoryPort {
                 .reason(e.getReason())
                 .status(e.getStatus())
                 .processedAt(e.getProcessedAt())
+                .userId(e.getUserId())
                 .build();
     }
 
@@ -89,6 +90,7 @@ public class JpaRefundRepositoryAdapter implements RefundRepositoryPort {
                 .reason(d.getReason())
                 .status(d.getStatus())
                 .processedAt(d.getProcessedAt())
+                .userId(d.getUserId())
                 .build();
     }
 }

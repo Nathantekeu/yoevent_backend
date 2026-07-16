@@ -31,6 +31,7 @@ public class SponsorService implements SponsorUseCase {
     private final EventRepositoryPort eventRepository;
     private final EventScheduleRepositoryPort eventScheduleRepository;
     private final SponsorshipPackageRepositoryPort sponsorshipPackageRepository;
+    private final com.yoevent.event_service.domain.port.out.OrganizationRepositoryPort organizationRepository;
 
     @Override
     public List<SponsorResponse> findAll() {
@@ -78,6 +79,22 @@ public class SponsorService implements SponsorUseCase {
 
         var domain = SponsorEntityMapper.toDomain(SponsorMapper.toEntity(request));
         domain.setTenantId(event.getTenantId());
+
+        if (request.getOrganizationId() == null) {
+            String orgName = request.getCompanyName() != null ? request.getCompanyName() : request.getName();
+            if (orgName != null && !orgName.isBlank()) {
+                var org = com.yoevent.event_service.domain.model.Organization.builder()
+                        .tenantId(event.getTenantId())
+                        .name(orgName)
+                        .website(request.getWebsite())
+                        .logo(request.getLogoUrl() != null ? request.getLogoUrl() : request.getLogo())
+                        .type("sponsor")
+                        .build();
+                var savedOrg = organizationRepository.save(org);
+                domain.setOrganization(savedOrg);
+            }
+        }
+
         var saved = repository.save(domain);
         return SponsorMapper.toDto(SponsorEntityMapper.toEntity(saved));
     }

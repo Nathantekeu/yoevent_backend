@@ -19,6 +19,7 @@ public class PaymentMapper {
         dto.setProviderReference(domain.getProviderReference());
         dto.setStatus(domain.getStatus());
         dto.setPaidAt(domain.getPaidAt());
+        dto.setUserId(domain.getUserId());
         return dto;
     }
 
@@ -34,6 +35,7 @@ public class PaymentMapper {
                 .providerReference(request.getProviderReference())
                 .status(request.getStatus())
                 .paidAt(request.getPaidAt())
+                .userId(request.getUserId())
                 .build();
     }
 }

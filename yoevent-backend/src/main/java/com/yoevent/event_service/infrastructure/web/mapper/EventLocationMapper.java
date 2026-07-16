@@ -21,6 +21,7 @@ public class EventLocationMapper {
         dto.setLongitude(entity.getLongitude());
         dto.setVirtualPlatform(entity.getVirtualPlatform());
         dto.setVirtualLink(entity.getVirtualLink());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

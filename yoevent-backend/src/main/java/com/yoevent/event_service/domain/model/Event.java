@@ -38,9 +38,15 @@ public class Event {
 
     private Integer maxCapacity;
 
+    private Integer maxExhibitors;
+
     private Boolean isPaid;
 
     private String currency;
+
+    private String themes;
+
+    private String motto;
 
     private LocalDateTime createdAt;
 

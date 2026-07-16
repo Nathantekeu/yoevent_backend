@@ -20,6 +20,7 @@ public final class QaQuestionEntityMapper {
                 .upvotes(e.getUpvotes())
                 .createdAt(e.getCreatedAt())
                 .session(e.getSession() != null ? RelationRefs.sessionDomain(e.getSession().getSessionId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -36,6 +37,7 @@ public final class QaQuestionEntityMapper {
                 .upvotes(d.getUpvotes())
                 .createdAt(d.getCreatedAt())
                 .session(d.getSession() != null ? RelationRefs.sessionEntity(d.getSession().getSessionId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

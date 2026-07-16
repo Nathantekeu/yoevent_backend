@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegistrationRequest {
+    private UUID tenantId;
     private UUID eventId;
     private UUID userId;
     private UUID ticketTypeId;

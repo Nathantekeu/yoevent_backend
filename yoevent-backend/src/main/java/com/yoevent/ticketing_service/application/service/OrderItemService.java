@@ -45,9 +45,11 @@ public class OrderItemService implements OrderItemUseCase {
 
         ticketCapacityService.reserveCapacity(ticketTypeId, qty);
 
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId != null && !contextTenantId.isBlank()) {
-            orderItem.setTenantId(UUID.fromString(contextTenantId));
+        if (orderItem.getTenantId() == null) {
+            String contextTenantId = TenantContext.getTenantId();
+            if (contextTenantId != null && !contextTenantId.isBlank()) {
+                orderItem.setTenantId(UUID.fromString(contextTenantId));
+            }
         }
 
         try {

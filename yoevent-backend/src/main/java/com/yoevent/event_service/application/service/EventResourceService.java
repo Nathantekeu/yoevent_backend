@@ -49,6 +49,14 @@ public class EventResourceService implements EventResourceUseCase {
         }
         var domain = EventResourceEntityMapper.toDomain(EventResourceMapper.toEntity(request));
         domain.setTenantId(UUID.fromString(TenantContext.getTenantId()));
+        
+        int available = domain.getQuantityAvailable() != null ? domain.getQuantityAvailable() : (domain.getQuantity() != null ? domain.getQuantity() : 0);
+        int reserved = domain.getQuantityReserved() != null ? domain.getQuantityReserved() : 0;
+        domain.setQuantityAvailable(available);
+        domain.setQuantityReserved(reserved);
+        domain.setQuantityRemaining(available - reserved);
+        domain.setQuantity(available);
+
         return EventResourceMapper.toDto(EventResourceEntityMapper.toEntity(repository.save(domain)));
     }
 
@@ -59,6 +67,14 @@ public class EventResourceService implements EventResourceUseCase {
         var domain = EventResourceEntityMapper.toDomain(EventResourceMapper.toEntity(request));
         domain.setResourceId(id);
         domain.setTenantId(existing.getTenantId());
+
+        int available = domain.getQuantityAvailable() != null ? domain.getQuantityAvailable() : (domain.getQuantity() != null ? domain.getQuantity() : 0);
+        int reserved = domain.getQuantityReserved() != null ? domain.getQuantityReserved() : 0;
+        domain.setQuantityAvailable(available);
+        domain.setQuantityReserved(reserved);
+        domain.setQuantityRemaining(available - reserved);
+        domain.setQuantity(available);
+
         return EventResourceMapper.toDto(EventResourceEntityMapper.toEntity(repository.save(domain)));
     }
 

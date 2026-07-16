@@ -24,4 +24,5 @@ public class ExhibitorResponse {
     private String status;
     private UUID locationId;
     private String email;
+    private UUID tenantId;
 }

@@ -21,4 +21,23 @@ public class EventResourceResponse {
     private String location;
     private String status;
     private UUID locationId;
+    private String category;
+    private Integer quantityAvailable;
+    private Integer quantityReserved;
+    private Integer quantityRemaining;
+    private String unit;
+    private String condition;
+    private UUID assignedRoomId;
+    private UUID assignedToStaffId;
+    private java.time.LocalDate purchaseDate;
+    private java.math.BigDecimal purchaseCost;
+    private String supplier;
+    private java.time.LocalDate warrantyExpiry;
+    private java.time.LocalDate lastMaintenance;
+    private java.time.LocalDate nextMaintenance;
+    private String barcode;
+    private String image;
+    private String notes;
+    private java.time.LocalDateTime createdAt;
+    private java.time.LocalDateTime updatedAt;
 }

@@ -22,4 +22,7 @@ public class StaffMemberRequest {
     private LocalDateTime shiftEnd;
     private String notes;
     private UUID locationId;
+    private String shift;
+    private String workingDays;
+    private String workingHours;
 }

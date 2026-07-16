@@ -36,7 +36,7 @@ public class RegistrationController {
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationResponse> getById(@PathVariable UUID id) {
         com.yoevent.ticketing_service.domain.model.Registration registration = registrationUseCase.findById(id);
-        TenantGuard.requireTenantAccess(registration.getTenantId());
+        requireOwnerOrTenantAccess(registration);
         return ResponseEntity.ok(RegistrationMapper.toResponse(registration));
     }
 
@@ -106,5 +106,14 @@ public class RegistrationController {
             @RequestParam UUID userId,
             @RequestParam UUID eventId) {
         return ResponseEntity.ok(registrationUseCase.existsByUserIdAndEventId(userId, eventId));
+    }
+
+    private void requireOwnerOrTenantAccess(com.yoevent.ticketing_service.domain.model.Registration registration) {
+        String currentUserId = TenantContext.getUserId();
+        if (currentUserId != null && registration.getUserId() != null
+                && currentUserId.equals(registration.getUserId().toString())) {
+            return;
+        }
+        TenantGuard.requireTenantAccess(registration.getTenantId());
     }
 }

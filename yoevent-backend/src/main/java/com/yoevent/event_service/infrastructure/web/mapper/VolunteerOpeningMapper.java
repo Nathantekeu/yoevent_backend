@@ -19,6 +19,7 @@ public class VolunteerOpeningMapper {
         dto.setApplicationEnd(entity.getApplicationEnd());
         dto.setMaxVolunteers(entity.getMaxVolunteers());
         dto.setStatus(entity.getStatus());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -39,6 +40,7 @@ public class VolunteerOpeningMapper {
         entity.setApplicationEnd(request.getApplicationEnd());
         entity.setMaxVolunteers(request.getMaxVolunteers());
         entity.setStatus(request.getStatus() != null ? request.getStatus() : "ACTIVE");
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

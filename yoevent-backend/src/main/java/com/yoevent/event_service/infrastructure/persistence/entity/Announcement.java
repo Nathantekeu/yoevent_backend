@@ -31,6 +31,10 @@ public class Announcement {
     @JoinColumn(name = "event_id")
     private Event event;
 
+    @ManyToOne
+    @JoinColumn(name = "session_id")
+    private Session session;
+
     @Column(name = "author_id")
     private UUID authorId;
 
@@ -48,4 +52,7 @@ public class Announcement {
 
     @Column(name = "type")
     private String type;
+
+    @Column(name = "location_id")
+    private UUID locationId;
 }

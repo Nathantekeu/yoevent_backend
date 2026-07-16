@@ -28,4 +28,5 @@ public class Refund {
 
     private LocalDateTime processedAt;
 
+    private UUID userId;
 }

@@ -22,4 +22,5 @@ public class VolunteerOpening {
     private LocalDateTime applicationEnd;
     private Integer maxVolunteers;
     private String status;
+    private UUID locationId;
 }

@@ -70,9 +70,11 @@ public class RegistrationService implements RegistrationUseCase {
             throw new BadRequestException("Ticket type ID is required");
         }
 
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId != null && !contextTenantId.isBlank()) {
-            registration.setTenantId(UUID.fromString(contextTenantId));
+        if (registration.getTenantId() == null) {
+            String contextTenantId = TenantContext.getTenantId();
+            if (contextTenantId != null && !contextTenantId.isBlank()) {
+                registration.setTenantId(UUID.fromString(contextTenantId));
+            }
         }
 
         UUID eventId = registration.getEventId();

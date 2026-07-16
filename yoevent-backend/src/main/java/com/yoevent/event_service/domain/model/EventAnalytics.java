@@ -34,4 +34,5 @@ public class EventAnalytics {
 
     private LocalDate recordDate;
 
+    private UUID locationId;
 }

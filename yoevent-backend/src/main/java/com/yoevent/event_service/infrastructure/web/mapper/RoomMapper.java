@@ -19,6 +19,11 @@ public class RoomMapper {
         dto.setFloor(entity.getFloor());
         dto.setAmenities(entity.getAmenities());
         dto.setStatus(entity.getStatus());
+        dto.setRoomNumber(entity.getRoomNumber());
+        dto.setRoomType(entity.getRoomType());
+        dto.setAccessibilityFeatures(entity.getAccessibilityFeatures());
+        dto.setAssignedSessionId(entity.getAssignedSession() != null ? entity.getAssignedSession().getSessionId() : null);
+        dto.setRoomManagerId(entity.getRoomManager() != null ? entity.getRoomManager().getId() : null);
         return dto;
     }
 
@@ -38,6 +43,19 @@ public class RoomMapper {
         entity.setFloor(request.getFloor());
         entity.setAmenities(request.getAmenities());
         entity.setStatus(request.getStatus());
+        entity.setRoomNumber(request.getRoomNumber());
+        entity.setRoomType(request.getRoomType());
+        entity.setAccessibilityFeatures(request.getAccessibilityFeatures());
+        if (request.getAssignedSessionId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Session session = new com.yoevent.event_service.infrastructure.persistence.entity.Session();
+            session.setSessionId(request.getAssignedSessionId());
+            entity.setAssignedSession(session);
+        }
+        if (request.getRoomManagerId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Person person = new com.yoevent.event_service.infrastructure.persistence.entity.Person();
+            person.setId(request.getRoomManagerId());
+            entity.setRoomManager(person);
+        }
         return entity;
     }
 }

@@ -21,4 +21,9 @@ public class Room {
     private String floor;
     private String amenities;
     private String status;
+    private String roomNumber;
+    private String roomType;
+    private String accessibilityFeatures;
+    private Session assignedSession;
+    private Person roomManager;
 }

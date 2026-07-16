@@ -25,4 +25,5 @@ public class PaymentResponse {
     private String status;
     private LocalDateTime paidAt;
     private String clientSecret;
+    private UUID userId;
 }

@@ -41,4 +41,5 @@ public class Networking {
 
     private String photoUrl;
 
+    private UUID locationId;
 }

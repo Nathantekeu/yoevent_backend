@@ -25,8 +25,11 @@ public class EventResponse {
     private String visibility;
     private String coverImage;
     private Integer maxCapacity;
+    private Integer maxExhibitors;
     private Boolean isPaid;
     private String currency;
+    private String themes;
+    private String motto;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime publishedAt;

@@ -18,6 +18,7 @@ public class EventSettingsMapper {
         dto.setEnableNetworking(entity.getEnableNetworking());
         dto.setEnableLiveStream(entity.getEnableLiveStream());
         dto.setCustomFields(entity.getCustomFields());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

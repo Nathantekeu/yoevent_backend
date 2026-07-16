@@ -25,4 +25,5 @@ public class FeedbackRequest {
     private Integer rating;
     private String comment;
     private LocalDateTime submittedAt;
+    private UUID locationId;
 }

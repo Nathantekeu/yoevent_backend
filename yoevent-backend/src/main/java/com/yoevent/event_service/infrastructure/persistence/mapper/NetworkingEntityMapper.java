@@ -24,6 +24,7 @@ public final class NetworkingEntityMapper {
                 .skills(e.getSkills())
                 .availability(e.getAvailability())
                 .photoUrl(e.getPhotoUrl())
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -44,6 +45,7 @@ public final class NetworkingEntityMapper {
                 .skills(d.getSkills())
                 .availability(d.getAvailability())
                 .photoUrl(d.getPhotoUrl())
+                .locationId(d.getLocationId())
                 .build();
     }
 }

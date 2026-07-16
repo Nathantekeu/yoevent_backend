@@ -20,4 +20,5 @@ public class CertificateRequest {
     private LocalDateTime issuedAt;
     private String templateUrl;
     private String status;
+    private UUID locationId;
 }

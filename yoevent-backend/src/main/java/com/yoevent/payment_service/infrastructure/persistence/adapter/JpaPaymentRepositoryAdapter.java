@@ -58,6 +58,11 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepositoryPort {
     }
 
     @Override
+    public List<Payment> findByUserId(UUID userId) {
+        return repository.findByUserId(userId).stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
     public List<Payment> findByTenantIdAndStatusIn(UUID tenantId, List<String> statuses) {
         return repository.findByTenantIdAndStatusIn(tenantId, statuses).stream()
                 .map(this::toDomain).collect(Collectors.toList());
@@ -80,6 +85,9 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepositoryPort {
                 .providerReference(e.getProviderReference())
                 .status(e.getStatus())
                 .paidAt(e.getPaidAt())
+                .userId(e.getUserId())
+                .eventId(e.getEventId())
+                .version(e.getVersion())
                 .build();
     }
 
@@ -95,6 +103,9 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepositoryPort {
                 .providerReference(d.getProviderReference())
                 .status(d.getStatus())
                 .paidAt(d.getPaidAt())
+                .userId(d.getUserId())
+                .eventId(d.getEventId())
+                .version(d.getVersion())
                 .build();
     }
 }

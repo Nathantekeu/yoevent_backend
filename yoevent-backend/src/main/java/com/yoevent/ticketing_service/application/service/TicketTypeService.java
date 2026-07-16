@@ -72,9 +72,11 @@ public class TicketTypeService implements TicketTypeUseCase {
     }
 
     private void applyTenantContext(TicketType ticketType) {
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId != null && !contextTenantId.isBlank()) {
-            ticketType.setTenantId(UUID.fromString(contextTenantId));
+        if (ticketType.getTenantId() == null) {
+            String contextTenantId = TenantContext.getTenantId();
+            if (contextTenantId != null && !contextTenantId.isBlank()) {
+                ticketType.setTenantId(UUID.fromString(contextTenantId));
+            }
         }
     }
 }

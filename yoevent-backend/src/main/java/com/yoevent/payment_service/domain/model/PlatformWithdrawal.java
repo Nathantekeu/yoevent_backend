@@ -19,4 +19,5 @@ public class PlatformWithdrawal {
     private BigDecimal amount;
     private String note;
     private LocalDateTime recordedAt;
+    private UUID tenantId;
 }

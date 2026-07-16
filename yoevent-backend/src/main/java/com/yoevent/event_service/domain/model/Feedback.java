@@ -29,4 +29,5 @@ public class Feedback {
 
     private LocalDateTime submittedAt;
 
+    private UUID locationId;
 }

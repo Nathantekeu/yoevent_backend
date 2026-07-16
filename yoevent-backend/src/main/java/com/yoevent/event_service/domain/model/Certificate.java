@@ -22,4 +22,5 @@ public class Certificate {
     private String certificateCode;
     private String templateUrl;
     private String status;
+    private UUID locationId;
 }

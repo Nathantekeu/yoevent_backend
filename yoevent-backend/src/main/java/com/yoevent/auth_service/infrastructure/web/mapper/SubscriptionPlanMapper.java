@@ -19,6 +19,9 @@ public class SubscriptionPlanMapper {
                 .maxAttendeesPerEvent(domain.getMaxAttendeesPerEvent())
                 .featuresEnabled(domain.getFeaturesEnabled())
                 .createdAt(domain.getCreatedAt())
+                .description(domain.getDescription())
+                .currency(domain.getCurrency())
+                .status(domain.getStatus())
                 .build();
     }
 
@@ -32,6 +35,9 @@ public class SubscriptionPlanMapper {
                 .maxUsers(request.getMaxUsers())
                 .maxAttendeesPerEvent(request.getMaxAttendeesPerEvent())
                 .featuresEnabled(request.getFeaturesEnabled())
+                .description(request.getDescription())
+                .currency(request.getCurrency())
+                .status(request.getStatus())
                 .build();
     }
 }

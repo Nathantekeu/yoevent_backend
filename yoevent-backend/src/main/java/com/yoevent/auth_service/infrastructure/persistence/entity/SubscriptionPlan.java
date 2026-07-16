@@ -52,4 +52,12 @@ public class SubscriptionPlan {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "currency")
+    private String currency;
+
+    @Column(name = "status")
+    private String status;
 }

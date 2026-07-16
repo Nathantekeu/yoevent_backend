@@ -19,4 +19,5 @@ public class QaQuestionRequest {
     private Boolean isAnswered;
     private String answerText;
     private Integer upvotes;
+    private UUID locationId;
 }

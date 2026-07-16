@@ -13,6 +13,8 @@ public interface PaymentUseCase {
 
     List<Payment> findByOrderId(UUID orderId);
 
+    List<Payment> findByUserId(UUID userId);
+
     Payment findById(UUID id);
 
     PaymentResult save(Payment payment, String phoneNumber, java.math.BigDecimal applicationFeeAmount);

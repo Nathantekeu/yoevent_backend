@@ -40,4 +40,9 @@ public class PollResponse {
     @Column(name = "responded_at")
     private LocalDateTime respondedAt;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
+    @Column(name = "session_id")
+    private UUID sessionId;
 }

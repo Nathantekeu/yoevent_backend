@@ -19,4 +19,7 @@ public class SubscriptionPlanRequest {
     private Integer maxUsers;
     private Integer maxAttendeesPerEvent;
     private String featuresEnabled;
+    private String description;
+    private String currency;
+    private String status;
 }

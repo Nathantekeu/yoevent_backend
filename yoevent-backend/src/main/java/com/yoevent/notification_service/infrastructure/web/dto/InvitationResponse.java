@@ -20,4 +20,5 @@ public class InvitationResponse {
     private String status;
     private String token;
     private LocalDateTime expiresAt;
+    private UUID tenantId;
 }

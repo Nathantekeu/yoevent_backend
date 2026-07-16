@@ -28,4 +28,7 @@ public class PlatformWithdrawal {
 
     @Column(name = "recorded_at")
     private LocalDateTime recordedAt;
+
+    @Column(name = "tenant_id")
+    private UUID tenantId;
 }

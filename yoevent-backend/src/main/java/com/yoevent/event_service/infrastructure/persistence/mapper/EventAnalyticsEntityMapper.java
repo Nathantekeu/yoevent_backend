@@ -20,6 +20,7 @@ public final class EventAnalyticsEntityMapper {
                 .averageRating(e.getAverageRating())
                 .recordDate(e.getRecordDate())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -36,6 +37,7 @@ public final class EventAnalyticsEntityMapper {
                 .averageRating(d.getAverageRating())
                 .recordDate(d.getRecordDate())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

@@ -4,6 +4,7 @@ import com.yoevent.common.tenant.TenantContext;
 import com.yoevent.common.tenant.TenantGuard;
 import com.yoevent.payment_service.domain.model.Payment;
 import com.yoevent.payment_service.domain.port.in.PaymentUseCase;
+import com.yoevent.payment_service.domain.port.out.TicketingServicePort;
 import com.yoevent.payment_service.infrastructure.web.dto.MobileMoneyStatusResponse;
 import com.yoevent.payment_service.infrastructure.web.dto.PaymentRequest;
 import com.yoevent.payment_service.infrastructure.web.dto.PaymentResponse;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 public class PaymentController {
 
     private final PaymentUseCase paymentUseCase;
+    private final TicketingServicePort ticketingServicePort;
 
     @GetMapping
     public ResponseEntity<List<PaymentResponse>> getAll() {
@@ -41,6 +43,28 @@ public class PaymentController {
                 .collect(Collectors.toList()));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<List<PaymentResponse>> getMyPayments() {
+        String userId = TenantContext.getUserId();
+        if (userId == null || userId.isBlank()) {
+            throw new com.yoevent.common.exception.TenantAccessDeniedException("User context is required");
+        }
+        return ResponseEntity.ok(paymentUseCase.findByUserId(UUID.fromString(userId)).stream()
+                .map(PaymentMapper::toResponse)
+                .collect(Collectors.toList()));
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<PaymentResponse>> getByUserId(@PathVariable UUID userId) {
+        String currentUserId = TenantContext.getUserId();
+        if (currentUserId == null || !currentUserId.equals(userId.toString())) {
+            TenantGuard.requireTenantAccess(TenantGuard.currentTenantUuid());
+        }
+        return ResponseEntity.ok(paymentUseCase.findByUserId(userId).stream()
+                .map(PaymentMapper::toResponse)
+                .collect(Collectors.toList()));
+    }
+
     @GetMapping("/by-order/{orderId}")
     public ResponseEntity<List<PaymentResponse>> getByOrderId(@PathVariable UUID orderId) {
         return ResponseEntity.ok(paymentUseCase.findByOrderId(orderId).stream()
@@ -51,7 +75,7 @@ public class PaymentController {
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getById(@PathVariable UUID id) {
         Payment payment = paymentUseCase.findById(id);
-        TenantGuard.requireTenantAccess(payment.getTenantId());
+        requireOwnerOrTenantAccess(payment);
         return ResponseEntity.ok(PaymentMapper.toResponse(payment));
     }
 
@@ -78,15 +102,30 @@ public class PaymentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PaymentResponse> update(@PathVariable UUID id, @RequestBody PaymentRequest request) {
-        TenantGuard.requireTenantAccess(paymentUseCase.findById(id).getTenantId());
+        requireOwnerOrTenantAccess(paymentUseCase.findById(id));
         return ResponseEntity.ok(PaymentMapper.toResponse(
                 paymentUseCase.update(id, PaymentMapper.toDomain(request))));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        TenantGuard.requireTenantAccess(paymentUseCase.findById(id).getTenantId());
+        requireOwnerOrTenantAccess(paymentUseCase.findById(id));
         paymentUseCase.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Payment owners (the attendee whose order this payment is for) may read/sync
+    // their own payment; otherwise fall back to tenant-staff access (organizer/admin).
+    private void requireOwnerOrTenantAccess(Payment payment) {
+        String currentUserId = TenantContext.getUserId();
+        if (currentUserId != null && payment.getOrderId() != null) {
+            boolean isOwner = ticketingServicePort.getOrderOwnerId(payment.getOrderId())
+                    .map(ownerId -> currentUserId.equals(ownerId.toString()))
+                    .orElse(false);
+            if (isOwner) {
+                return;
+            }
+        }
+        TenantGuard.requireTenantAccess(payment.getTenantId());
     }
 }

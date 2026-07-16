@@ -19,6 +19,8 @@ public class Announcement {
 
     private Event event;
 
+    private Session session;
+
     private UUID authorId;
 
     private String title;
@@ -30,4 +32,6 @@ public class Announcement {
     private Boolean isPinned;
 
     private String type;
+
+    private UUID locationId;
 }

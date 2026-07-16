@@ -49,9 +49,11 @@ public class OrderService implements OrderUseCase {
 
     @Override
     public Order save(Order order, String planTier) {
-        String contextTenantId = TenantContext.getTenantId();
-        if (contextTenantId != null && !contextTenantId.isBlank()) {
-            order.setTenantId(UUID.fromString(contextTenantId));
+        if (order.getTenantId() == null) {
+            String contextTenantId = TenantContext.getTenantId();
+            if (contextTenantId != null && !contextTenantId.isBlank()) {
+                order.setTenantId(UUID.fromString(contextTenantId));
+            }
         }
         order.setPlatformFee(calculatePlatformFee(order.getTotalAmount(), planTier));
         Order saved = repository.save(order);

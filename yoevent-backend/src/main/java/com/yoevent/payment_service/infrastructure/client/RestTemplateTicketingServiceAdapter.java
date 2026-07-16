@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component("paymentTicketingServiceAdapter")
 @RequiredArgsConstructor
@@ -32,5 +35,23 @@ public class RestTemplateTicketingServiceAdapter implements TicketingServicePort
     private BigDecimal getTotalPlatformFeesFallback(Throwable t) {
         log.warn("Could not fetch platform fees from ticketing-service: {}", t.getMessage());
         return BigDecimal.ZERO;
+    }
+
+    @Override
+    @CircuitBreaker(name = "ticketing-service", fallbackMethod = "getOrderOwnerIdFallback")
+    @SuppressWarnings("unchecked")
+    public Optional<UUID> getOrderOwnerId(UUID orderId) {
+        Map<String, Object> result = restTemplate.getForObject(
+                ticketingServiceUrl + "/api/v1/orders/" + orderId + "/owner", Map.class);
+        if (result == null || result.get("userId") == null) {
+            return Optional.empty();
+        }
+        return Optional.of(UUID.fromString(result.get("userId").toString()));
+    }
+
+    @SuppressWarnings("unused")
+    private Optional<UUID> getOrderOwnerIdFallback(UUID orderId, Throwable t) {
+        log.warn("Could not fetch order {} owner from ticketing-service: {}", orderId, t.getMessage());
+        return Optional.empty();
     }
 }

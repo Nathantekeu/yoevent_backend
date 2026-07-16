@@ -13,6 +13,13 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
@@ -29,6 +36,9 @@ public class SecurityConfig {
                 ResourceServerJwtConfigurer.permitSharedPublicEndpoints(auth);
 
                 auth
+                    // ── Swagger / OpenAPI ─────────────────────────────────────
+                    .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
+
                     // ── Auth service ──────────────────────────────────────────
                     // specific POST before general auth/** permitAll
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/upgrade-to-organizer").authenticated()
@@ -75,8 +85,20 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/v1/poll-responses", "/api/v1/poll-responses/**").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/v1/qaquestions", "/api/v1/qaquestions/**").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/v1/sponsors", "/api/v1/sponsors/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/exhibitors", "/api/v1/exhibitors/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/events/upload-image").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/networkings", "/api/v1/networkings/**").permitAll()
+
+                    // Ticket checkout — any authenticated user may buy a ticket,
+                    // not just organizers/admins
+                    .requestMatchers(HttpMethod.POST, "/api/v1/orders", "/api/v1/orders/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/orderitems", "/api/v1/orderitems/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/registrations", "/api/v1/registrations/**").authenticated()
+
+                    // Order owners may cancel/update their own order (e.g. refund
+                    // status, self-cancellation) — ownership enforced in OrderController
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/orders/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/orders/**").authenticated()
 
                     // ── Ticketing service ─────────────────────────────────────
                     .requestMatchers("/api/v1/tickets/v3/api-docs", "/api/v1/tickets/v3/api-docs/**").permitAll()
@@ -84,9 +106,15 @@ public class SecurityConfig {
                     // ── Payment service ───────────────────────────────────────
                     .requestMatchers("/api/v1/payments/v3/api-docs", "/api/v1/payments/v3/api-docs/**").permitAll()
                     .requestMatchers("/api/v1/payments/webhook/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/payments", "/api/v1/payments/**").authenticated()
 
                     // ── Notification service ──────────────────────────────────
                     .requestMatchers("/api/v1/notifications/v3/api-docs", "/api/v1/notifications/v3/api-docs/**").permitAll()
+
+                    // Any authenticated user may update their own profile / avatar —
+                    // self-only ownership is enforced in the service layer, not here.
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/users/*").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/media/users/*/avatar").authenticated()
 
                     // ── Write operations require organizer/admin role ─────────
                     .requestMatchers(HttpMethod.POST, "/api/v1/**")
@@ -108,5 +136,23 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${CORS_ALLOWED_ORIGINS:http://localhost:3000}") String allowedOriginsStr) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        List<String> origins = Arrays.stream(allowedOriginsStr.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        configuration.setAllowedOrigins(origins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Tenant-Id", "X-Plan-Tier"));
+        configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 }

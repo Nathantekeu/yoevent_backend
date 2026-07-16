@@ -22,6 +22,7 @@ public class SessionMapper {
         dto.setIsRecorded(entity.getIsRecorded());
         dto.setRecordingUrl(entity.getRecordingUrl());
         dto.setLocationId(entity.getLocationId());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

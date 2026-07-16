@@ -22,4 +22,6 @@ public class QaQuestionResponse {
     private String answerText;
     private Integer upvotes;
     private LocalDateTime createdAt;
+    private UUID tenantId;
+    private UUID locationId;
 }

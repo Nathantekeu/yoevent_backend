@@ -26,4 +26,5 @@ public class TicketTypeResponse {
     private LocalDateTime saleEnd;
     private Integer maxPerOrder;
     private UUID locationId;
+    private UUID tenantId;
 }

@@ -32,6 +32,7 @@ public class RegistrationMapper {
             ticketType = TicketType.builder().ticketId(request.getTicketTypeId()).build();
         }
         return Registration.builder()
+                .tenantId(request.getTenantId())
                 .eventId(request.getEventId())
                 .userId(request.getUserId())
                 .ticketType(ticketType)

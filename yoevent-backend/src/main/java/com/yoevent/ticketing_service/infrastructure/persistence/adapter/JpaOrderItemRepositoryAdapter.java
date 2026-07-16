@@ -53,7 +53,10 @@ public class JpaOrderItemRepositoryAdapter implements OrderItemRepositoryPort {
         }
         TicketType ticketType = null;
         if (e.getTicketType() != null) {
-            ticketType = TicketType.builder().ticketId(e.getTicketType().getTicketId()).build();
+            ticketType = TicketType.builder()
+                    .ticketId(e.getTicketType().getTicketId())
+                    .locationId(e.getTicketType().getLocationId())
+                    .build();
         }
         return OrderItem.builder()
                 .itemId(e.getItemId())

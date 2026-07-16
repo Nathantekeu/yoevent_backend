@@ -6,13 +6,17 @@ import com.yoevent.auth_service.domain.port.out.SubscriptionPlanRepositoryPort;
 import com.yoevent.auth_service.domain.port.out.TenantRepositoryPort;
 import com.yoevent.auth_service.infrastructure.exception.ResourceNotFoundException;
 import com.yoevent.auth_service.infrastructure.web.dto.TenantLimitsResponse;
+import com.yoevent.common.tenant.PlanFeature;
 import com.yoevent.events.TenantPlanChangedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,12 +39,19 @@ public class PlanLimitService {
             plan = planRepository.findByName("FREE").orElse(null);
         }
 
+        Set<String> features = Set.of();
+        if (plan != null && plan.getFeaturesEnabled() != null) {
+            features = Arrays.stream(PlanFeature.parseNames(plan.getFeaturesEnabled()))
+                    .collect(Collectors.toSet());
+        }
+
         return TenantLimitsResponse.builder()
                 .tenantId(tenantId)
                 .planName(plan != null ? plan.getName() : "FREE")
                 .maxEvents(plan != null ? plan.getMaxEvents() : 3)
                 .maxUsers(plan != null ? plan.getMaxUsers() : 1)
                 .maxAttendeesPerEvent(plan != null ? plan.getMaxAttendeesPerEvent() : 100)
+                .featuresEnabled(features)
                 .build();
     }
 

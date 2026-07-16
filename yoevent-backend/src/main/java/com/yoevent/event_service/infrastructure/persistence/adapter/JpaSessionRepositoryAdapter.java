@@ -49,4 +49,11 @@ public class JpaSessionRepositoryAdapter implements SessionRepositoryPort {
                 .map(SessionEntityMapper::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<Session> findByTrackId(UUID trackId) {
+        return repository.findByTrackTrackId(trackId).stream()
+                .map(SessionEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
 }

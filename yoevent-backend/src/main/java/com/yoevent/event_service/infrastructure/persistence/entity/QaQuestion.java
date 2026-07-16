@@ -52,4 +52,6 @@ public class QaQuestion {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "location_id")
+    private UUID locationId;
 }

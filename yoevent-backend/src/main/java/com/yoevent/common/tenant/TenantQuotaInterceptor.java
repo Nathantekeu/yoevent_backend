@@ -10,8 +10,11 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * Interceptor that intercepts external developer requests (identified by X-API-Key header)
@@ -75,7 +78,22 @@ public class TenantQuotaInterceptor implements TenantQuotaEnforcer {
                 TenantContext.setPlanTier(planTier);
             }
 
-            // 3. Count request and check quota limits
+            // 3. Check feature-level access for this path
+            String rawFeatures = (String) metadata.get("featuresEnabled");
+            Set<String> enabledFeatures = (rawFeatures != null && !rawFeatures.isBlank())
+                    ? Arrays.stream(rawFeatures.split(",")).map(String::trim).collect(Collectors.toSet())
+                    : Set.of();
+
+            PlanFeature requiredFeature = PlanFeature.forPath(request.getRequestURI());
+            if (requiredFeature != null && !enabledFeatures.contains(requiredFeature.name())) {
+                log.warn("Feature {} not available for tenant {} on {} plan", requiredFeature, tenantId, planTier);
+                response.setStatus(HttpStatus.FORBIDDEN.value());
+                response.setContentType("application/json");
+                response.getWriter().write("{\"error\": \"Feature Not Available\", \"message\": \"The " + requiredFeature.name() + " feature is not included in your current plan. Please upgrade to access it.\"}");
+                return false;
+            }
+
+            // 5. Count request and check monthly quota limits
             String tier = (planTier != null) ? planTier.toUpperCase() : "FREE";
             long limit = TIER_LIMITS.getOrDefault(tier, 1000L);
 

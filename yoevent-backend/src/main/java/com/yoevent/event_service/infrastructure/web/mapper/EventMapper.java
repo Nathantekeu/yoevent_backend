@@ -22,8 +22,11 @@ public class EventMapper {
         dto.setVisibility(entity.getVisibility());
         dto.setCoverImage(entity.getCoverImage());
         dto.setMaxCapacity(entity.getMaxCapacity());
+        dto.setMaxExhibitors(entity.getMaxExhibitors());
         dto.setIsPaid(entity.getIsPaid());
         dto.setCurrency(entity.getCurrency());
+        dto.setThemes(entity.getThemes());
+        dto.setMotto(entity.getMotto());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
         dto.setPublishedAt(entity.getPublishedAt());
@@ -53,8 +56,11 @@ public class EventMapper {
         entity.setVisibility(request.getVisibility());
         entity.setCoverImage(request.getCoverImage());
         entity.setMaxCapacity(request.getMaxCapacity());
+        entity.setMaxExhibitors(request.getMaxExhibitors());
         entity.setIsPaid(request.getIsPaid());
         entity.setCurrency(request.getCurrency());
+        entity.setThemes(request.getThemes());
+        entity.setMotto(request.getMotto());
         return entity;
     }
 }

@@ -47,4 +47,6 @@ public class Feedback {
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
 
+    @Column(name = "location_id")
+    private UUID locationId;
 }

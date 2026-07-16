@@ -23,9 +23,7 @@ public class Sponsor {
 
     private SponsorshipPackage sponsorshipPackage;
 
-    private String companyName;
-
-    private String logo;
+    private Organization organization;
 
     private BigDecimal sponsorshipAmount;
 
@@ -35,5 +33,4 @@ public class Sponsor {
     private String email;
     private String phone;
     private String message;
-    private String website;
 }

@@ -15,4 +15,5 @@ public interface SubscriptionPaymentRepository extends JpaRepository<Subscriptio
     Optional<SubscriptionPayment> findByStripeSubscriptionId(String stripeSubscriptionId);
     List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, java.time.LocalDateTime now);
     List<SubscriptionPayment> findByStatus(String status);
+    Optional<SubscriptionPayment> findByProviderReference(String providerReference);
 }

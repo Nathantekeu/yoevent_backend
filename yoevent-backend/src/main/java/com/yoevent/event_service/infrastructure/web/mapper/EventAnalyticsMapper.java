@@ -17,6 +17,8 @@ public class EventAnalyticsMapper {
         dto.setTotalRevenue(entity.getTotalRevenue());
         dto.setPageViews(entity.getPageViews());
         dto.setRecordDate(entity.getRecordDate());
+        dto.setTenantId(entity.getTenantId());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 

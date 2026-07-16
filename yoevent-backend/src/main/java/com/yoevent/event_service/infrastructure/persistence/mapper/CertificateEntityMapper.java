@@ -20,6 +20,7 @@ public final class CertificateEntityMapper {
                 .templateUrl(e.getTemplateUrl())
                 .status(e.getStatus())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -36,6 +37,7 @@ public final class CertificateEntityMapper {
                 .templateUrl(d.getTemplateUrl())
                 .status(d.getStatus())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

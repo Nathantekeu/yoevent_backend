@@ -48,4 +48,21 @@ public class Room {
 
     @Column(name = "status")
     private String status;
+
+    @Column(name = "room_number")
+    private String roomNumber;
+
+    @Column(name = "room_type")
+    private String roomType;
+
+    @Column(name = "accessibility_features")
+    private String accessibilityFeatures;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_session_id")
+    private Session assignedSession;
+
+    @ManyToOne
+    @JoinColumn(name = "room_manager_id")
+    private Person roomManager;
 }

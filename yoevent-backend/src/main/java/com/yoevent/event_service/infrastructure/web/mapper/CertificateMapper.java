@@ -19,6 +19,7 @@ public class CertificateMapper {
         dto.setCertificateCode(entity.getCertificateCode());
         dto.setTemplateUrl(entity.getTemplateUrl());
         dto.setStatus(entity.getStatus());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -37,6 +38,7 @@ public class CertificateMapper {
         entity.setIssuedAt(request.getIssuedAt());
         entity.setTemplateUrl(request.getTemplateUrl());
         entity.setStatus(request.getStatus());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

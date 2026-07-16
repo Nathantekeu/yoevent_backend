@@ -20,4 +20,5 @@ public class PollRequest {
     @NotBlank(message = "options are required")
     private String options;
     private Boolean isActive;
+    private UUID locationId;
 }

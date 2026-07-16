@@ -42,6 +42,11 @@ public class PaymentService implements PaymentUseCase {
     }
 
     @Override
+    public List<Payment> findByUserId(UUID userId) {
+        return repository.findByUserId(userId);
+    }
+
+    @Override
     public Payment findById(UUID id) {
         Payment payment = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));

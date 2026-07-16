@@ -27,4 +27,5 @@ public class PaymentRequest {
     private BigDecimal applicationFeeAmount;
     /** Phone number for Mobile Money payments — must include country code (e.g. 237677123456). */
     private String phoneNumber;
+    private UUID userId;
 }

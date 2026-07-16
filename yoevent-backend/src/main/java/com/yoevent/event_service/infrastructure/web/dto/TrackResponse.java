@@ -18,4 +18,5 @@ public class TrackResponse {
     private String description;
     private Integer capacity;
     private UUID locationId;
+    private UUID tenantId;
 }

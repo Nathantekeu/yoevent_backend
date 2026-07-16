@@ -50,4 +50,6 @@ public class Refund {
     @Column(name = "provider_reference")
     private String providerReference;
 
+    @Column(name = "user_id")
+    private UUID userId;
 }

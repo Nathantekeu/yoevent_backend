@@ -26,4 +26,6 @@ public interface SubscriptionPaymentRepositoryPort {
     List<SubscriptionPayment> findByStatusAndCurrentPeriodEndBefore(String status, LocalDateTime now);
 
     List<SubscriptionPayment> findByStatus(String status);
+
+    Optional<SubscriptionPayment> findByProviderReference(String providerReference);
 }

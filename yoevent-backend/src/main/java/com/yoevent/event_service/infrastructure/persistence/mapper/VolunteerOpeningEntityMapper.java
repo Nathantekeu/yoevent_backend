@@ -19,6 +19,7 @@ public final class VolunteerOpeningEntityMapper {
                 .maxVolunteers(e.getMaxVolunteers())
                 .status(e.getStatus())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -35,6 +36,7 @@ public final class VolunteerOpeningEntityMapper {
                 .maxVolunteers(d.getMaxVolunteers())
                 .status(d.getStatus())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

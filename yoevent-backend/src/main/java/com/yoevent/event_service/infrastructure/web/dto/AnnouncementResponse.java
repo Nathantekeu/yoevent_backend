@@ -15,10 +15,13 @@ import java.time.LocalDateTime;
 public class AnnouncementResponse {
     private UUID announcementId;
     private UUID eventId;
+    private UUID sessionId;
     private UUID authorId;
     private String title;
     private String content;
     private LocalDateTime publishedAt;
     private Boolean isPinned;
     private String type;
+    private UUID tenantId;
+    private UUID locationId;
 }

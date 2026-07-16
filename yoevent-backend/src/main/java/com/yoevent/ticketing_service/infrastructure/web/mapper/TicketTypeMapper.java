@@ -21,6 +21,7 @@ public class TicketTypeMapper {
         dto.setSaleEnd(domain.getSaleEnd());
         dto.setMaxPerOrder(domain.getMaxPerOrder());
         dto.setLocationId(domain.getLocationId());
+        dto.setTenantId(domain.getTenantId());
         return dto;
     }
 

@@ -25,4 +25,5 @@ public class SessionResponse {
     private Boolean isRecorded;
     private String recordingUrl;
     private UUID locationId;
+    private UUID tenantId;
 }

@@ -33,4 +33,5 @@ public class QaQuestion {
 
     private LocalDateTime createdAt;
 
+    private UUID locationId;
 }

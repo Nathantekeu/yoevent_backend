@@ -13,6 +13,7 @@ public class EventTypeMapper {
         dto.setTypeId(entity.getTypeId());
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 

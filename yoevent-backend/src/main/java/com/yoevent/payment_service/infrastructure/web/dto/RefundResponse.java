@@ -20,4 +20,6 @@ public class RefundResponse {
     private String reason;
     private String status;
     private LocalDateTime processedAt;
+    private UUID tenantId;
+    private UUID userId;
 }

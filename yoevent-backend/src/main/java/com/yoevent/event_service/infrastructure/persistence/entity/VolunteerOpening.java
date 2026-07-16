@@ -50,4 +50,7 @@ public class VolunteerOpening {
 
     @Column(name = "status")
     private String status;
+
+    @Column(name = "location_id")
+    private UUID locationId;
 }

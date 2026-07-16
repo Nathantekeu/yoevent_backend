@@ -16,6 +16,7 @@ public class InvitationMapper {
         dto.setStatus(domain.getStatus());
         dto.setToken(domain.getToken());
         dto.setExpiresAt(domain.getExpiresAt());
+        dto.setTenantId(domain.getTenantId());
         return dto;
     }
 

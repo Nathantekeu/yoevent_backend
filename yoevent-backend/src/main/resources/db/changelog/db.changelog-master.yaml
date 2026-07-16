@@ -29,6 +29,8 @@ databaseChangeLog:
       file: db/changelog/auth/db.changelog-013-tenant-stats-faqs.sql
   - include:
       file: db/changelog/auth/db.changelog-014-api-keys.sql
+  - include:
+      file: db/changelog/auth/db.changelog-015-subscription-plan-details.sql
 
   # ── event-service ──────────────────────────────────────────────────────────
   - include:
@@ -61,6 +63,18 @@ databaseChangeLog:
       file: db/changelog/event/db.changelog-014-event-section-type.sql
   - include:
       file: db/changelog/event/db.changelog-015-add-location-to-session-speaker.sql
+  - include:
+      file: db/changelog/event/db.changelog-016-event-max-exhibitors.sql
+  - include:
+      file: db/changelog/event/db.changelog-017-multi-location-fields.sql
+  - include:
+      file: db/changelog/event/db.changelog-018-resource-and-room-enhancements.sql
+  - include:
+      file: db/changelog/event/db.changelog-019-people-consolidation.sql
+  - include:
+      file: db/changelog/event/db.changelog-020-theme-motto.sql
+  - include:
+      file: db/changelog/event/db.changelog-021-announcement-session.sql
 
   # ── ticketing-service ──────────────────────────────────────────────────────
   - include:
@@ -89,6 +103,8 @@ databaseChangeLog:
       file: db/changelog/payment/db.changelog-005-shedlock.sql
   - include:
       file: db/changelog/payment/db.changelog-006-subscription-momo.sql
+  - include:
+      file: db/changelog/payment/db.changelog-007-payments-and-refunds.sql
 
   # ── notification-service ───────────────────────────────────────────────────
   - include:

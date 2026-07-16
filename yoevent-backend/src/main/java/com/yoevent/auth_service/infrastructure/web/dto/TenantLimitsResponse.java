@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -17,4 +18,5 @@ public class TenantLimitsResponse {
     private Integer maxEvents;
     private Integer maxUsers;
     private Integer maxAttendeesPerEvent;
+    private Set<String> featuresEnabled;
 }

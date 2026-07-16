@@ -19,6 +19,25 @@ public class EventResourceMapper {
         dto.setLocation(entity.getLocation());
         dto.setStatus(entity.getStatus());
         dto.setLocationId(entity.getLocationId());
+        dto.setCategory(entity.getCategory());
+        dto.setQuantityAvailable(entity.getQuantityAvailable());
+        dto.setQuantityReserved(entity.getQuantityReserved());
+        dto.setQuantityRemaining(entity.getQuantityRemaining());
+        dto.setUnit(entity.getUnit());
+        dto.setCondition(entity.getCondition());
+        dto.setAssignedRoomId(entity.getAssignedRoom() != null ? entity.getAssignedRoom().getRoomId() : null);
+        dto.setAssignedToStaffId(entity.getAssignedTo() != null ? entity.getAssignedTo().getId() : null);
+        dto.setPurchaseDate(entity.getPurchaseDate());
+        dto.setPurchaseCost(entity.getPurchaseCost());
+        dto.setSupplier(entity.getSupplier());
+        dto.setWarrantyExpiry(entity.getWarrantyExpiry());
+        dto.setLastMaintenance(entity.getLastMaintenance());
+        dto.setNextMaintenance(entity.getNextMaintenance());
+        dto.setBarcode(entity.getBarcode());
+        dto.setImage(entity.getImage());
+        dto.setNotes(entity.getNotes());
+        dto.setCreatedAt(entity.getCreatedAt());
+        dto.setUpdatedAt(entity.getUpdatedAt());
         return dto;
     }
 
@@ -38,6 +57,33 @@ public class EventResourceMapper {
         entity.setLocation(request.getLocation());
         entity.setStatus(request.getStatus());
         entity.setLocationId(request.getLocationId());
+        entity.setCategory(request.getCategory());
+        entity.setQuantityAvailable(request.getQuantityAvailable());
+        entity.setQuantityReserved(request.getQuantityReserved());
+        entity.setQuantityRemaining(request.getQuantityRemaining());
+        entity.setUnit(request.getUnit());
+        entity.setCondition(request.getCondition());
+        if (request.getAssignedRoomId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Room room = new com.yoevent.event_service.infrastructure.persistence.entity.Room();
+            room.setRoomId(request.getAssignedRoomId());
+            entity.setAssignedRoom(room);
+        }
+        if (request.getAssignedToStaffId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Person person = new com.yoevent.event_service.infrastructure.persistence.entity.Person();
+            person.setId(request.getAssignedToStaffId());
+            entity.setAssignedTo(person);
+        }
+        entity.setPurchaseDate(request.getPurchaseDate());
+        entity.setPurchaseCost(request.getPurchaseCost());
+        entity.setSupplier(request.getSupplier());
+        entity.setWarrantyExpiry(request.getWarrantyExpiry());
+        entity.setLastMaintenance(request.getLastMaintenance());
+        entity.setNextMaintenance(request.getNextMaintenance());
+        entity.setBarcode(request.getBarcode());
+        entity.setImage(request.getImage());
+        entity.setNotes(request.getNotes());
+        entity.setCreatedAt(request.getCreatedAt());
+        entity.setUpdatedAt(request.getUpdatedAt());
         return entity;
     }
 }

@@ -20,4 +20,5 @@ public class EventScheduleResponse {
     private String timezone;
     private String recurrenceRule;
     private UUID locationId;
+    private UUID tenantId;
 }

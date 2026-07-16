@@ -25,4 +25,5 @@ public class NetworkingRequest {
     private String skills;
     private String availability;
     private String photoUrl;
+    private UUID locationId;
 }

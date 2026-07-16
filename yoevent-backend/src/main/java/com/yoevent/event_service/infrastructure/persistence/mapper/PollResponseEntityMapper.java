@@ -16,6 +16,8 @@ public final class PollResponseEntityMapper {
                 .selectedOption(e.getSelectedOption())
                 .respondedAt(e.getRespondedAt())
                 .poll(e.getPoll() != null ? RelationRefs.pollDomain(e.getPoll().getPollId()) : null)
+                .locationId(e.getLocationId())
+                .sessionId(e.getSessionId())
                 .build();
     }
 
@@ -28,6 +30,8 @@ public final class PollResponseEntityMapper {
                 .selectedOption(d.getSelectedOption())
                 .respondedAt(d.getRespondedAt())
                 .poll(d.getPoll() != null ? RelationRefs.pollEntity(d.getPoll().getPollId()) : null)
+                .locationId(d.getLocationId())
+                .sessionId(d.getSessionId())
                 .build();
     }
 }

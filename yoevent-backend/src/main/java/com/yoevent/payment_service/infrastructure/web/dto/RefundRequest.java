@@ -19,4 +19,5 @@ public class RefundRequest {
     private String reason;
     private String status;
     private LocalDateTime processedAt;
+    private UUID userId;
 }

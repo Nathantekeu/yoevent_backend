@@ -53,4 +53,6 @@ public class EventAnalytics {
     @Column(name = "record_date")
     private LocalDate recordDate;
 
+    @Column(name = "location_id")
+    private UUID locationId;
 }

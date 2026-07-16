@@ -23,4 +23,7 @@ public class SubscriptionPlanResponse {
     private Integer maxAttendeesPerEvent;
     private String featuresEnabled;
     private LocalDateTime createdAt;
+    private String description;
+    private String currency;
+    private String status;
 }

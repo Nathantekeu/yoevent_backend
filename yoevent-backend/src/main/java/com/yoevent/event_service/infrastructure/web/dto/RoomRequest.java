@@ -20,4 +20,9 @@ public class RoomRequest {
     private String floor;
     private String amenities;
     private String status;
+    private String roomNumber;
+    private String roomType;
+    private String accessibilityFeatures;
+    private UUID assignedSessionId;
+    private UUID roomManagerId;
 }

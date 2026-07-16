@@ -14,17 +14,21 @@ public class SponsorMapper {
         dto.setEventId(entity.getEvent() != null ? entity.getEvent().getEventId() : null);
         dto.setUserId(entity.getUserId());
         dto.setPackageId(entity.getSponsorshipPackage() != null ? entity.getSponsorshipPackage().getPackageId() : null);
-        dto.setCompanyName(entity.getCompanyName());
-        dto.setLogo(entity.getLogo());
+        if (entity.getOrganization() != null) {
+            dto.setOrganizationId(entity.getOrganization().getId());
+            dto.setCompanyName(entity.getOrganization().getName());
+            dto.setName(entity.getOrganization().getName());
+            dto.setLogo(entity.getOrganization().getLogo());
+            dto.setLogoUrl(entity.getOrganization().getLogo());
+            dto.setWebsite(entity.getOrganization().getWebsite());
+        }
         dto.setSponsorshipAmount(entity.getSponsorshipAmount());
         dto.setStatus(entity.getStatus());
         dto.setContactName(entity.getContactName());
         dto.setEmail(entity.getEmail());
         dto.setPhone(entity.getPhone());
         dto.setMessage(entity.getMessage());
-        dto.setName(entity.getCompanyName());
-        dto.setLogoUrl(entity.getLogo());
-        dto.setWebsite(entity.getWebsite());
+        dto.setTenantId(entity.getTenantId());
         return dto;
     }
 
@@ -42,15 +46,17 @@ public class SponsorMapper {
             related.setPackageId(request.getPackageId());
             entity.setSponsorshipPackage(related);
         }
-        entity.setCompanyName(request.getCompanyName() != null ? request.getCompanyName() : request.getName());
-        entity.setLogo(request.getLogo() != null ? request.getLogo() : request.getLogoUrl());
+        if (request.getOrganizationId() != null) {
+            com.yoevent.event_service.infrastructure.persistence.entity.Organization org = new com.yoevent.event_service.infrastructure.persistence.entity.Organization();
+            org.setId(request.getOrganizationId());
+            entity.setOrganization(org);
+        }
         entity.setSponsorshipAmount(request.getSponsorshipAmount());
         entity.setStatus(request.getStatus());
         entity.setContactName(request.getContactName());
         entity.setEmail(request.getEmail());
         entity.setPhone(request.getPhone());
         entity.setMessage(request.getMessage());
-        entity.setWebsite(request.getWebsite());
         return entity;
     }
 }

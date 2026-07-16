@@ -22,4 +22,5 @@ public class SponsorshipPackageResponse {
     private Integer maxSponsors;
     private LocalDateTime applicationStart;
     private LocalDateTime applicationEnd;
+    private UUID tenantId;
 }

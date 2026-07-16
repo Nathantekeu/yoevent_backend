@@ -28,6 +28,10 @@ public class EventRequest {
     private String coverImage;
     @Min(value = 1, message = "maxCapacity must be at least 1")
     private Integer maxCapacity;
+    @Min(value = 0, message = "maxExhibitors must be zero or more")
+    private Integer maxExhibitors;
     private Boolean isPaid;
     private String currency;
+    private String themes;
+    private String motto;
 }

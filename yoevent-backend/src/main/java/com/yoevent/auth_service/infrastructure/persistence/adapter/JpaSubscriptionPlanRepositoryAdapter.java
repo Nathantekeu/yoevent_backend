@@ -59,6 +59,9 @@ public class JpaSubscriptionPlanRepositoryAdapter implements SubscriptionPlanRep
                 .maxAttendeesPerEvent(e.getMaxAttendeesPerEvent())
                 .featuresEnabled(e.getFeaturesEnabled())
                 .createdAt(e.getCreatedAt())
+                .description(e.getDescription())
+                .currency(e.getCurrency())
+                .status(e.getStatus())
                 .build();
     }
 
@@ -74,6 +77,9 @@ public class JpaSubscriptionPlanRepositoryAdapter implements SubscriptionPlanRep
                 .maxAttendeesPerEvent(d.getMaxAttendeesPerEvent())
                 .featuresEnabled(d.getFeaturesEnabled())
                 .createdAt(d.getCreatedAt())
+                .description(d.getDescription())
+                .currency(d.getCurrency())
+                .status(d.getStatus())
                 .build();
     }
 }

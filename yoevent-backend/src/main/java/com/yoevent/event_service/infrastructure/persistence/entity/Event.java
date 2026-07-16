@@ -59,6 +59,9 @@ public class Event {
     @Column(name = "max_capacity")
     private Integer maxCapacity;
 
+    @Column(name = "max_exhibitors")
+    private Integer maxExhibitors;
+
     @Column(name = "is_paid")
     private Boolean isPaid;
 
@@ -70,6 +73,12 @@ public class Event {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Column(name = "themes")
+    private String themes;
+
+    @Column(name = "motto")
+    private String motto;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

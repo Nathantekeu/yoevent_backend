@@ -12,6 +12,7 @@ public class PlatformWithdrawalMapper {
                 .amount(domain.getAmount())
                 .note(domain.getNote())
                 .recordedAt(domain.getRecordedAt())
+                .tenantId(domain.getTenantId())
                 .build();
     }
 }

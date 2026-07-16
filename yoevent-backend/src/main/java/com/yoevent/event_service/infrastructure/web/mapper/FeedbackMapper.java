@@ -17,6 +17,8 @@ public class FeedbackMapper {
         dto.setRating(entity.getRating());
         dto.setComment(entity.getComment());
         dto.setSubmittedAt(entity.getSubmittedAt());
+        dto.setTenantId(entity.getTenantId());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -37,6 +39,7 @@ public class FeedbackMapper {
         entity.setRating(request.getRating());
         entity.setComment(request.getComment());
         entity.setSubmittedAt(request.getSubmittedAt());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

@@ -18,6 +18,7 @@ public class SponsorRequest {
     private UUID eventId;
     private UUID userId;
     private UUID packageId;
+    private UUID organizationId;
     private String companyName;
     private String name;
     private String logo;

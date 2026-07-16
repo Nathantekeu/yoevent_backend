@@ -15,4 +15,5 @@ public class EventTypeResponse {
     private UUID typeId;
     private String name;
     private String description;
+    private UUID tenantId;
 }

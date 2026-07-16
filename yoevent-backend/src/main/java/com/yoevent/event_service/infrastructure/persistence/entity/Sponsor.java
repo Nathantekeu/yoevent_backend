@@ -38,11 +38,9 @@ public class Sponsor {
     @JoinColumn(name = "package_id")
     private SponsorshipPackage sponsorshipPackage;
 
-    @Column(name = "company_name")
-    private String companyName;
-
-    @Column(name = "logo")
-    private String logo;
+    @ManyToOne
+    @JoinColumn(name = "organization_id")
+    private Organization organization;
 
     @Column(name = "sponsorship_amount")
     private BigDecimal sponsorshipAmount;
@@ -61,7 +59,4 @@ public class Sponsor {
 
     @Column(name = "message")
     private String message;
-
-    @Column(name = "website")
-    private String website;
 }

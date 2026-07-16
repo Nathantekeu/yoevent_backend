@@ -21,4 +21,6 @@ public class EventAnalyticsResponse {
     private BigDecimal totalRevenue;
     private Integer pageViews;
     private LocalDate recordDate;
+    private UUID tenantId;
+    private UUID locationId;
 }

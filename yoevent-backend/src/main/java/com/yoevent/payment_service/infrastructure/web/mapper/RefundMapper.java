@@ -15,6 +15,8 @@ public class RefundMapper {
         dto.setReason(domain.getReason());
         dto.setStatus(domain.getStatus());
         dto.setProcessedAt(domain.getProcessedAt());
+        dto.setTenantId(domain.getTenantId());
+        dto.setUserId(domain.getUserId());
         return dto;
     }
 
@@ -25,6 +27,7 @@ public class RefundMapper {
                 .reason(request.getReason())
                 .status(request.getStatus())
                 .processedAt(request.getProcessedAt())
+                .userId(request.getUserId())
                 .build();
     }
 }

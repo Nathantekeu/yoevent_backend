@@ -83,6 +83,7 @@ services:
     api-key: ${KERNEL_API_KEY:VbWi225xzYPoD8rQ2FRniTAqkylh34XYeWxa9HCU}
     username: ${KERNEL_USERNAME:platform-admin}
     password: ${KERNEL_PASSWORD:}
+    jwks-uri: ${KERNEL_JWKS_URI:}
   # All inter-service calls now loopback to the same process
   event:
     url: http://localhost:8080
@@ -111,6 +112,7 @@ campay:
   app-username: ${CAMPAY_APP_USERNAME:}
   app-password: ${CAMPAY_APP_PASSWORD:}
   access-token: ${CAMPAY_ACCESS_TOKEN:}
+  webhook-key: ${CAMPAY_WEBHOOK_KEY:}
   base-url: ${CAMPAY_BASE_URL:https://demo.campay.net/api}
 
 # Frontend URL (auth-service, notification-service)
@@ -141,7 +143,7 @@ resilience4j:
 # Swagger/OpenAPI — disabled by default
 springdoc:
   api-docs:
-    path: /api/v3/api-docs
+    path: /v3/api-docs
     enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:true}

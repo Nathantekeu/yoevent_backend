@@ -17,6 +17,8 @@ public class PollMapper {
         dto.setOptions(entity.getOptions());
         dto.setIsActive(entity.getIsActive());
         dto.setCreatedAt(entity.getCreatedAt());
+        dto.setTenantId(entity.getTenantId());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -36,6 +38,7 @@ public class PollMapper {
         entity.setQuestion(request.getQuestion());
         entity.setOptions(request.getOptions());
         entity.setIsActive(request.getIsActive());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

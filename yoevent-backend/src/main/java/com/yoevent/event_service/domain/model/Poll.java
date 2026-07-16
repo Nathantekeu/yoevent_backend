@@ -29,4 +29,5 @@ public class Poll {
 
     private LocalDateTime createdAt;
 
+    private UUID locationId;
 }

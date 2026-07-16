@@ -25,4 +25,6 @@ public class PollResponse {
 
     private LocalDateTime respondedAt;
 
+    private UUID locationId;
+    private UUID sessionId;
 }

@@ -20,4 +20,6 @@ public class FeedbackResponse {
     private Integer rating;
     private String comment;
     private LocalDateTime submittedAt;
+    private UUID tenantId;
+    private UUID locationId;
 }

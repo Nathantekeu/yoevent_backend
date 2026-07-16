@@ -23,4 +23,5 @@ public class EventLocationResponse {
     private Double longitude;
     private String virtualPlatform;
     private String virtualLink;
+    private UUID tenantId;
 }

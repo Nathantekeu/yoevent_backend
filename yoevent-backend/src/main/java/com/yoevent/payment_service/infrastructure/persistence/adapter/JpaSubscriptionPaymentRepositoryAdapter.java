@@ -64,6 +64,11 @@ public class JpaSubscriptionPaymentRepositoryAdapter implements SubscriptionPaym
         return repository.findByStatus(status).stream().map(this::toDomain).collect(Collectors.toList());
     }
 
+    @Override
+    public Optional<SubscriptionPayment> findByProviderReference(String providerReference) {
+        return repository.findByProviderReference(providerReference).map(this::toDomain);
+    }
+
     private SubscriptionPayment toDomain(com.yoevent.payment_service.infrastructure.persistence.entity.SubscriptionPayment e) {
         return SubscriptionPayment.builder()
                 .id(e.getId())

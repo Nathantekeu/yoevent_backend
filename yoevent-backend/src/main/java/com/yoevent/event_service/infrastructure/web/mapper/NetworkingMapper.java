@@ -23,6 +23,8 @@ public class NetworkingMapper {
         dto.setSkills(entity.getSkills());
         dto.setAvailability(entity.getAvailability());
         dto.setPhotoUrl(entity.getPhotoUrl());
+        dto.setTenantId(entity.getTenantId());
+        dto.setLocationId(entity.getLocationId());
         return dto;
     }
 
@@ -45,6 +47,7 @@ public class NetworkingMapper {
         entity.setSkills(request.getSkills());
         entity.setAvailability(request.getAvailability());
         entity.setPhotoUrl(request.getPhotoUrl());
+        entity.setLocationId(request.getLocationId());
         return entity;
     }
 }

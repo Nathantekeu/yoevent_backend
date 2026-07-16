@@ -18,6 +18,7 @@ public final class PollEntityMapper {
                 .createdAt(e.getCreatedAt())
                 .event(e.getEvent() != null ? RelationRefs.eventDomain(e.getEvent().getEventId()) : null)
                 .session(e.getSession() != null ? RelationRefs.sessionDomain(e.getSession().getSessionId()) : null)
+                .locationId(e.getLocationId())
                 .build();
     }
 
@@ -32,6 +33,7 @@ public final class PollEntityMapper {
                 .createdAt(d.getCreatedAt())
                 .event(d.getEvent() != null ? RelationRefs.eventEntity(d.getEvent().getEventId()) : null)
                 .session(d.getSession() != null ? RelationRefs.sessionEntity(d.getSession().getSessionId()) : null)
+                .locationId(d.getLocationId())
                 .build();
     }
 }

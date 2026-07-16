@@ -55,6 +55,7 @@ public class JpaPlatformWithdrawalRepositoryAdapter implements PlatformWithdrawa
                 .amount(e.getAmount())
                 .note(e.getNote())
                 .recordedAt(e.getRecordedAt())
+                .tenantId(e.getTenantId())
                 .build();
     }
 
@@ -64,6 +65,7 @@ public class JpaPlatformWithdrawalRepositoryAdapter implements PlatformWithdrawa
                 .amount(d.getAmount())
                 .note(d.getNote())
                 .recordedAt(d.getRecordedAt())
+                .tenantId(d.getTenantId())
                 .build();
     }
 }

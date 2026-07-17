@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scanner YoEvent Mobile</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- HTML5 QR Code library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">Yo<span>Event</span></h1>
+            <p class="subtitle">Check-in Mobile</p>
+        </header>
+
+        <!-- Setup Section (Event ID Input) -->
+        <section id="setup-section" class="card glass">
+            <h2>Configuration</h2>
+            <p>Saisissez l'ID de l'événement pour charger les participants.</p>
+            <div class="input-group">
+                <input type="text" id="event-id-input" placeholder="ID de l'Événement (UUID)" />
+            </div>
+            <button id="load-event-btn" class="btn primary">Charger les inscriptions</button>
+            <div id="setup-status" class="status-message"></div>
+        </section>
+
+        <!-- Scanner Section (Hidden initially) -->
+        <section id="scanner-section" class="card glass hidden">
+            <div class="stats">
+                <div class="stat-box">
+                    <span id="stat-total">0</span>
+                    <label>Total</label>
+                </div>
+                <div class="stat-box highlight">
+                    <span id="stat-checked">0</span>
+                    <label>Présents</label>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" data-target="tab-camera">Scanner QR</button>
+                <button class="tab" data-target="tab-manual">Saisie Manuelle</button>
+            </div>
+
+            <!-- Camera Scanner Tab -->
+            <div id="tab-camera" class="tab-content active">
+                <div id="reader" class="scanner-container"></div>
+                <div id="scan-feedback" class="status-message">En attente d'un scan...</div>
+            </div>
+
+            <!-- Manual Input Tab -->
+            <div id="tab-manual" class="tab-content hidden">
+                <div class="input-group">
+                    <input type="text" id="manual-code-input" placeholder="Code de confirmation ou QR text">
+                </div>
+                <button id="verify-manual-btn" class="btn secondary">Vérifier le Code</button>
+                <div id="manual-feedback" class="status-message"></div>
+            </div>
+        </section>
+
+        <!-- Full Screen Success/Error Overlay -->
+        <div id="overlay-feedback" class="overlay hidden">
+            <div class="overlay-content">
+                <div class="icon-pulse">
+                    <svg id="icon-success" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    <svg id="icon-error" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                </div>
+                <h2 id="overlay-title">Statut</h2>
+                <p id="overlay-desc">Description</p>
+                <button id="overlay-close-btn" class="btn outline">Continuer</button>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
